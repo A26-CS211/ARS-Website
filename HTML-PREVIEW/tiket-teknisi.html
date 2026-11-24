@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "tertiary-fixed-dim": "#ffb95f", "surface-bright": "#f9f9ff", "surface-container-low": "#f0f3ff", "inverse-surface": "#263143", "surface-container-highest": "#d8e3fb", "on-tertiary-container": "#fff2e7", "on-secondary": "#ffffff", "surface-tint": "#0053da", "surface-container-lowest": "#ffffff", "on-error-container": "#93000a", "error-container": "#ffdad6", "on-secondary-fixed": "#0d1c32", "on-primary-fixed": "#00174b", "error": "#ba1a1a", "on-error": "#ffffff", "tertiary-container": "#9c6300", "primary": "#004cca", "on-primary": "#ffffff", "surface-dim": "#cfdaf2", "tertiary": "#7b4d00", "on-secondary-container": "#55637d", "on-surface": "#111c2d", "on-background": "#111c2d", "on-secondary-fixed-variant": "#39475f", "primary-fixed-dim": "#b4c5ff", "inverse-primary": "#b4c5ff", "outline-variant": "#c2c6d9", "on-tertiary-fixed-variant": "#653e00", "inverse-on-surface": "#ecf1ff", "on-tertiary-fixed": "#2a1700", "on-tertiary": "#ffffff", "secondary-fixed": "#d6e3ff", "on-primary-fixed-variant": "#003ea8", "secondary-fixed-dim": "#b9c7e4", "surface-variant": "#d8e3fb", "primary-fixed": "#dbe1ff", "surface-container": "#e7eeff", "primary-container": "#0062ff", "tertiary-fixed": "#ffddb8", "background": "#f9f9ff", "surface-container-high": "#dee8ff", "outline": "#737687", "on-surface-variant": "#424656", "surface": "#f9f9ff", "on-primary-container": "#f3f3ff", "secondary-container": "#d2e0fe", "secondary": "#515f78" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "margin-desktop": "3rem", "gutter-desktop": "1.75rem", "space-xl": "2.5rem", "margin": "1rem", "space-lg": "1.5rem", "gutter": "1.25rem", "space-xs": "0.25rem", "space-md": "1rem", "space-sm": "0.5rem", "space-2xl": "4rem", "space-2xs": "0.125rem", "margin-tablet": "2rem" }, "fontFamily": { "tech-data-md": [ "JetBrains Mono" ], "tech-data-sm": [ "JetBrains Mono" ], "headline-xl": [ "Space Grotesk" ], "headline-md": [ "Space Grotesk" ], "body-sm": [ "Plus Jakarta Sans" ], "display-lg-mobile": [ "Space Grotesk" ], "display-lg": [ "Space Grotesk" ], "body-md": [ "Plus Jakarta Sans" ], "label-caps": [ "JetBrains Mono" ], "headline-xl-mobile": [ "Space Grotesk" ], "tech-data-lg": [ "JetBrains Mono" ], "headline-lg": [ "Space Grotesk" ], "headline-sm": [ "Space Grotesk" ], "body-lg": [ "Plus Jakarta Sans" ] }, "fontSize": { "tech-data-md": [ "13px", { "lineHeight": "18px", "letterSpacing": "-0.01em", "fontWeight": "500" } ], "tech-data-sm": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" } ], "headline-xl": [ "40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" } ], "headline-md": [ "22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" } ], "body-sm": [ "12px", { "lineHeight": "18px", "letterSpacing": "0.005em", "fontWeight": "400" } ], "display-lg-mobile": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "display-lg": [ "56px", { "lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "700" } ], "body-md": [ "14px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" } ], "label-caps": [ "10px", { "lineHeight": "12px", "letterSpacing": "0.08em", "fontWeight": "700" } ], "headline-xl-mobile": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" } ], "tech-data-lg": [ "15px", { "lineHeight": "20px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "headline-lg": [ "30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "headline-sm": [ "18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "body-lg": [ "16px", { "lineHeight": "26px", "letterSpacing": "-0.005em", "fontWeight": "400" } ] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-sm bg-surface-container-lowest"><img alt="ARS_Logo.png" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBLyvDuQz4KqlpK6UTF77giSfOlIqcerSVTvE7Yp4JnyB7ifr_eR6vRM0W0xwvh8miniXHyC3n69bzHH9nfbDDYrX3QfYYtLaZIVBHfFH-AZNTmYZQV28d21laVOzDZDHi4HAKYj6jTcUt38G6nEXngoDl_FQPcLlqAFfFwXg7AtXWZoNEeT8rUhCJ3_A6zThsoQgTkn7kRERZNqISQkRfMmRhI2BKOPjNLA-FiMWU_3mHiuOYnVh33Y2D7"/><div class="flex flex-col leading-tight"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface uppercase">ARS Platform</span><span class="font-label-caps text-label-caps text-primary tracking-wider uppercase">Engineering &amp; Ops</span></div></div><div class="px-space-md py-space-sm"><div class="p-space-xs bg-surface-container rounded-lg flex items-center justify-between"><span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Core Telemetry</span><span class="flex items-center gap-space-2xs text-primary font-tech-data-sm text-tech-data-sm"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>Online</span></div></div><nav class="flex flex-col gap-space-2xs px-space-md mt-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg shadow-[0_1px_2px_rgba(0,98,255,0.3)]"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="overview" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-body-md text-body-md font-medium">Overview</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="riwayat-cetak-&amp;-pesanan" href="#"><span class="material-symbols-outlined text-[20px]">view_in_ar</span><span class="font-body-md text-body-md font-medium">Riwayat Cetak &amp; Pesanan</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-space-sm transition-all group bg-primary-container text-on-primary-container font-semibold rounded-lg shadow-[0_1px_2px_rgba(0,98,255,0.3)]" data-path="jadwal-&amp;-tiket-it" href="#"><span class="material-symbols-outlined text-[20px]">confirmation_number</span><span class="font-body-md text-body-md font-medium">Jadwal &amp; Tiket IT</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="invoice-&amp;-pembayaran" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-body-md text-body-md font-medium">Invoice &amp; Pembayaran</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="konsultasi-chatbot" href="#"><span class="material-symbols-outlined text-[20px]">smart_toy</span><span class="font-body-md text-body-md font-medium">Konsultasi Chatbot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="pengaturan" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-body-md text-body-md font-medium">Pengaturan</span></a></nav></div><div class="p-space-md m-space-md bg-surface-container-lowest rounded-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center justify-between mb-space-2xs"><span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Cluster Status</span><span class="font-tech-data-sm text-tech-data-sm text-primary">JKT-DC01</span></div><div class="flex items-center justify-between text-on-surface"><span class="font-body-sm text-body-sm">Rack Temp</span><span class="font-tech-data-md text-tech-data-md font-semibold">21.4°C</span></div><div class="flex items-center justify-between text-on-surface"><span class="font-body-sm text-body-sm">Extruder Bed</span><span class="font-tech-data-md text-tech-data-md font-semibold">60.0°C</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="inline-flex items-center gap-space-xs px-space-sm py-space-2xs bg-surface-container-high rounded-full font-tech-data-sm text-tech-data-sm text-on-surface"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="tracking-tight font-medium">ISO 2768-m Precision Verified</span><span class="text-outline-variant font-normal">|</span><span class="text-on-surface-variant">Jakarta Ops</span></div><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-space-sm text-outline text-[18px]">search</span><input class="w-80 h-9 pl-9 pr-space-md bg-surface-container-low rounded-lg font-tech-data-sm text-tech-data-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="Lookup Ticket ID, CAD Job, or Part #..." type="text"/></div></div><div class="flex items-center gap-space-md"><button class="relative p-space-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-lg transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span></button><button class="p-space-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low rounded-lg transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">terminal</span></button><div class="h-6 w-px bg-surface-container-high"></div><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right leading-tight"><span class="font-headline-sm text-[13px] font-semibold text-on-surface">ARS Client ID</span><span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">admin@ars.co.id</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Blueprint Dot Matrix Style Context (Local CSS) -->
+<style>
+    .ars-blueprint-grid {
+      background-image: radial-gradient(rgba(0, 98, 255, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+<!-- Top Breadcrumb & Technical Coordinate Bar -->
+<div class="w-full px-space-lg py-space-sm bg-surface-container-low flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs font-tech-data-sm text-tech-data-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[16px]">confirmation_number</span>
+        Jadwal &amp; Tiket IT
+      </a>
+<span>/</span>
+<span class="text-primary font-semibold">TASK-IT-402</span>
+<span>/</span>
+<span class="text-on-surface">Dispatch ID: #ARS-DISP-0841</span>
+</div>
+<div class="flex items-center gap-space-md font-tech-data-sm text-tech-data-sm">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+<span class="font-medium text-primary">GPS TELEMETRY ACTIVE</span>
+</div>
+<div class="text-outline-variant">|</div>
+<div class="text-on-surface-variant">
+        Lat: <span class="text-on-surface font-semibold">-6.2146°</span>, Lon: <span class="text-on-surface font-semibold">106.8451°</span>
+</div>
+<div class="text-outline-variant">|</div>
+<div class="text-on-surface-variant">
+        Base: <span class="text-on-surface font-semibold">Workshop Cengkareng Ops</span>
+</div>
+</div>
+</div>
+<div class="w-full px-space-lg py-space-md max-w-[1440px] mx-auto flex flex-col gap-space-lg">
+<!-- Ticket Primary Control Header -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg relative overflow-hidden">
+<!-- Top Decorative Calibration Line -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-primary-container to-tertiary-fixed-dim"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+<div class="flex flex-col gap-space-xs">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="px-space-xs py-0.5 bg-surface-container-high rounded text-on-surface font-tech-data-sm text-tech-data-sm font-semibold tracking-wider">
+              TASK-IT-402
+            </span>
+<span class="px-space-xs py-0.5 bg-surface-container-low rounded text-on-surface-variant font-tech-data-sm text-tech-data-sm">
+              Ref: <a class="text-primary hover:underline font-semibold" href="#">#ARS-ORD-1082</a>
+</span>
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-primary/10 text-primary font-tech-data-sm text-tech-data-sm font-bold tracking-tight">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+              SIAP ONSITE / DIJADWALKAN
+            </span>
+<span class="px-space-xs py-0.5 rounded bg-tertiary-fixed/30 text-tertiary font-tech-data-sm text-tech-data-sm font-semibold">
+              SLA Level: Priority-1 Tier
+            </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-space-xs">
+            Jasa Onsite: Racking 4U Server, Pasang Custom Fan Bracket 3D &amp; Setup Debian Linux Headless
+          </h1>
+<div class="flex flex-wrap items-center gap-y-1 gap-x-space-md text-on-surface-variant font-body-sm text-body-sm mt-space-2xs">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">apartment</span>
+              PT Data Integra Nusantara (Gedung Cyber 1, Lantai 4, Kuningan Barat, Jaksel)
+            </span>
+<span class="text-outline-variant hidden sm:inline">•</span>
+<span class="flex items-center gap-1 text-on-surface font-medium">
+<span class="material-symbols-outlined text-[16px] text-tertiary">calendar_clock</span>
+              Hari ini, 24 Mei 2025 (13:30 – 16:30 WIB)
+            </span>
+<span class="text-outline-variant hidden sm:inline">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">layers</span>
+              4U Chassis Mount #CK-4U-09
+            </span>
+</div>
+</div>
+<!-- Action Actuators Group -->
+<div class="flex flex-wrap items-center gap-space-sm shrink-0">
+<button class="h-10 px-space-md bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-[13px] font-semibold rounded-lg flex items-center gap-2 transition-all active:scale-95 shadow-sm" id="btn-reschedule" type="button">
+<span class="material-symbols-outlined text-[18px]">event_repeat</span>
+            Reschedule
+          </button>
+<a class="h-10 px-space-md bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-headline-sm text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-sm transition-all active:scale-95" href="https://wa.me/6281234567890?text=Halo%20Teknisi%20ARS,%20konfirmasi%20jadwal%20tiket%20TASK-IT-402%20atas%20nama%20PT%20Data%20Integra" rel="noopener noreferrer" target="_blank">
+<span class="material-symbols-outlined text-[18px] text-[#25D366]" style="font-variation-settings: 'FILL' 1;">chat</span>
+            Hubungi Teknisi
+          </a>
+<button class="h-10 px-space-md bg-primary-container hover:bg-primary text-on-primary font-headline-sm text-[13px] font-semibold rounded-lg flex items-center gap-2 shadow-md transition-all active:scale-95" id="btn-bast-download" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+            Cetak Form BAST
+          </button>
+</div>
+</div>
+</div>
+<!-- Live Milestone Operational Tracker (Horizontal Card Array) -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md relative overflow-hidden">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">alt_route</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Live Milestone Operasional Lapangan</span>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Real-time sync dari mobile device teknisi ARS</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs font-tech-data-sm text-tech-data-sm bg-surface-container px-space-sm py-1 rounded">
+<span class="text-on-surface-variant">Durasi Operasional Target:</span>
+<span class="font-semibold text-on-surface">3 Jam 00 Menit</span>
+</div>
+</div>
+<!-- Step Rail & Nodes -->
+<div class="grid grid-cols-1 md:grid-cols-5 gap-space-sm relative">
+<!-- Step 1: Complete -->
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col justify-between gap-space-sm transition-all hover:bg-surface-container">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">STEP 01</span>
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px] font-bold">check</span>
+</span>
+</div>
+<div>
+<span class="font-tech-data-md text-tech-data-md font-bold text-on-surface block">Briefing &amp; Validasi</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-1 block">Konfirmasi port switch &amp; profil debian server</span>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-tech-data-sm text-tech-data-sm text-on-surface-variant">
+<span>09:00 WIB</span>
+<span class="text-primary font-semibold">Tervalidasi</span>
+</div>
+</div>
+<!-- Step 2: Complete -->
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col justify-between gap-space-sm transition-all hover:bg-surface-container">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">STEP 02</span>
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px] font-bold">check</span>
+</span>
+</div>
+<div>
+<span class="font-tech-data-md text-tech-data-md font-bold text-on-surface block">3D Bracket QC Done</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-1 block">PETG Carbon Fiber, Toleransi ±0.02mm Lolos</span>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-tech-data-sm text-tech-data-sm text-on-surface-variant">
+<span>11:30 WIB</span>
+<span class="text-primary font-semibold">QC Lolos</span>
+</div>
+</div>
+<!-- Step 3: Active In Transit -->
+<div class="bg-primary-container text-on-primary-container p-space-md rounded-lg flex flex-col justify-between gap-space-sm shadow-md relative overflow-hidden">
+<div class="absolute -right-4 -bottom-4 w-16 h-16 bg-white/10 rounded-full blur-sm"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-primary-container/80 uppercase">STEP 03 • AKTIF</span>
+<span class="w-5 h-5 rounded-full bg-white text-primary flex items-center justify-center shadow">
+<span class="material-symbols-outlined text-[14px] animate-spin">navigation</span>
+</span>
+</div>
+<div>
+<span class="font-tech-data-md text-tech-data-md font-bold text-white block">Menuju Lokasi Klien</span>
+<span class="font-body-sm text-[11px] text-on-primary-container/90 mt-1 block">Rute Tol Cawang &gt; Kuningan (Lancar)</span>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-tech-data-sm text-tech-data-sm text-white">
+<span>ETA: 13:15 WIB</span>
+<span class="font-bold underline">12 Menit Lagi</span>
+</div>
+</div>
+<!-- Step 4: Pending -->
+<div class="bg-surface-container-low/70 p-space-md rounded-lg flex flex-col justify-between gap-space-sm opacity-80">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase">STEP 04</span>
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-outline flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px]">pending</span>
+</span>
+</div>
+<div>
+<span class="font-tech-data-md text-tech-data-md font-bold text-on-surface block">Racking &amp; Setup OS</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-1 block">Bracket mount, trunking, Debian 12 headless</span>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-tech-data-sm text-tech-data-sm text-outline">
+<span>Est. 13:30 WIB</span>
+<span>Menunggu</span>
+</div>
+</div>
+<!-- Step 5: Pending -->
+<div class="bg-surface-container-low/70 p-space-md rounded-lg flex flex-col justify-between gap-space-sm opacity-80">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase">STEP 05</span>
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-outline flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px]">verified</span>
+</span>
+</div>
+<div>
+<span class="font-tech-data-md text-tech-data-md font-bold text-on-surface block">Stress Test &amp; BAST</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-1 block">Benchmark termal 30 menit &amp; TTD Berita Acara</span>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-tech-data-sm text-tech-data-sm text-outline">
+<span>Est. 16:00 WIB</span>
+<span>Finalisasi</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Content 2-Column Asymmetric Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left Column (Scope, Checklist, Telemetry, Hardware Specs): 8 Cols -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Scope of Work & Checklist Module -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between flex-wrap gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">checklist_rtl</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Lingkup Kerja &amp; Checklist Onsite (SOW)</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Verifikasi langsung tiap tahapan intervensi teknis server 4U</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-container px-space-sm py-1 rounded">
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Progress:</span>
+<span class="font-tech-data-sm text-tech-data-sm font-bold text-primary" id="checklist-progress-text">2 / 5 Selesai</span>
+</div>
+</div>
+<!-- Progress Micro-bar -->
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-300" id="checklist-progress-bar" style="width: 40%;"></div>
+</div>
+<!-- Interactive SOW List -->
+<div class="flex flex-col gap-space-xs mt-space-2xs">
+<!-- Item 1 -->
+<label class="flex items-start gap-space-sm p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg cursor-pointer transition-colors group">
+<input checked="" class="sow-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-0 accent-primary cursor-pointer" data-id="1" type="checkbox"/>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-headline-sm text-[14px] text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  Perakitan bracket kipas custom hasil cetak 3D ke chassis server 4U klien
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Instalasi unit fan 120mm dual-mount dengan sekrup anti-vibrasi silikon, penyesuaian arah airflow intake-exhaust.
+                </span>
+</div>
+<span class="font-label-caps text-label-caps px-2 py-0.5 rounded bg-primary/10 text-primary font-bold self-center">WORKSHOP DONE</span>
+</label>
+<!-- Item 2 -->
+<label class="flex items-start gap-space-sm p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg cursor-pointer transition-colors group">
+<input checked="" class="sow-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-0 accent-primary cursor-pointer" data-id="2" type="checkbox"/>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-headline-sm text-[14px] text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  Manajemen perkabelan internal &amp; external (cable trunking &amp; routing silikon)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Pemasangan Velcro strap tahan panas di sepanjang jalur PSU ke motherboard agar tidak memblokir zona termal VRM.
+                </span>
+</div>
+<span class="font-label-caps text-label-caps px-2 py-0.5 rounded bg-primary/10 text-primary font-bold self-center">READY</span>
+</label>
+<!-- Item 3 -->
+<label class="flex items-start gap-space-sm p-space-sm bg-surface-container-lowest hover:bg-surface-container-low rounded-lg cursor-pointer transition-colors group shadow-sm">
+<input class="sow-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-0 accent-primary cursor-pointer" data-id="3" type="checkbox"/>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-headline-sm text-[14px] text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  Instalasi &amp; konfigurasi OS Debian Linux 12 Headless (partisi RAID-1 software)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Deployment via flashdisk USB terenkripsi ARS, skema dual NVMe SSD 1TB mirror via `mdadm`, SSH key setup hardening.
+                </span>
+</div>
+<span class="font-label-caps text-label-caps px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-bold self-center">PENDING</span>
+</label>
+<!-- Item 4 -->
+<label class="flex items-start gap-space-sm p-space-sm bg-surface-container-lowest hover:bg-surface-container-low rounded-lg cursor-pointer transition-colors group shadow-sm">
+<input class="sow-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-0 accent-primary cursor-pointer" data-id="4" type="checkbox"/>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-headline-sm text-[14px] text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  Uji coba bonding interface ethernet dual-gigabit (LACP IEEE 802.3ad)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Link failover testing pada switch port ge-0/0/12 dan ge-0/0/13 rack cabinet DC-04 Cyber 1.
+                </span>
+</div>
+<span class="font-label-caps text-label-caps px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-bold self-center">PENDING</span>
+</label>
+<!-- Item 5 -->
+<label class="flex items-start gap-space-sm p-space-sm bg-surface-container-lowest hover:bg-surface-container-low rounded-lg cursor-pointer transition-colors group shadow-sm">
+<input class="sow-checkbox mt-1 w-4 h-4 rounded text-primary focus:ring-0 accent-primary cursor-pointer" data-id="5" type="checkbox"/>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-headline-sm text-[14px] text-on-surface font-semibold group-hover:text-primary transition-colors">
+                  Pengukuran toleransi suhu airflow server rack (stress test &amp; telemetry benchmark)
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+                  Benchmark 30 menit 100% CPU load dengan `mprime/stress-ng`. Pastikan ambien intake &lt; 24°C dan exhaust Delta-T stabil.
+                </span>
+</div>
+<span class="font-label-caps text-label-caps px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-bold self-center">PENDING</span>
+</label>
+</div>
+<!-- Special Engineering Notice Box -->
+<div class="p-space-md bg-surface-container-high/60 rounded-lg flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[20px] shrink-0 mt-0.5">info</span>
+<div class="flex flex-col text-on-surface">
+<span class="font-headline-sm text-[13px] font-bold">Catatan Khusus Klien (PT Data Integra Nusantara):</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-relaxed">
+                "Hardware server chassis 4U, modul RAM ECC 64GB DDR5, dan kabel power dual-C13 sudah tersedia di ruang NOC Gedung Cyber 1. Teknisi ARS hanya membawa toolkit presisi, crimping tool RJ45, flashdisk bootable Debian terenkripsi, serta custom fan bracket 3D."
+              </p>
+</div>
+</div>
+</div>
+<!-- Real-Time Hardware & Telemetry Grid (Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Card: 3D Part Fabrication Telemetry -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col justify-between ars-blueprint-grid relative">
+<div>
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">view_in_ar</span>
+<span class="font-headline-sm text-[14px] font-semibold text-on-surface">Komponen Terpasang: 3D Bracket</span>
+</div>
+<span class="font-tech-data-sm text-tech-data-sm text-primary font-bold">±0.02mm ISO 2768-m</span>
+</div>
+<div class="mt-space-sm p-space-sm bg-surface-container-lowest/90 backdrop-blur rounded-lg flex items-center gap-space-sm">
+<img class="w-16 h-16 rounded object-cover shrink-0 shadow-sm" data-alt="A macro industrial studio photo of an engineered precision 3D printed mechanical fan bracket in matte black carbon-fiber reinforced PETG polymer, featuring milled brass heat-set threaded inserts, smooth clean layer lines, resting on an anodized blue aluminum engineer measurement layout block with crisp clinical lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHDNIwUp6dwyp3IQ08LFRnPmx6jeSHgHyNPdOcW6c16hLpE9A-eokUysVokhjKbBW5QJQa09fD6l48f8WpNe1Xgofc_i-NdeqhIuSxGPHIG-Xkk6zKzf7qTzaIr-wQnE4SmcDVdeGkpiMOYg_R_PsyLi79pxYqKrUfwLlzCc_0oCKdLWRNg-9PfS7Nxu5_VC7QOGeJ9DpB0ozOVlN2yrGbiDIqRITe-7k6S8ssNBdl"/>
+<div class="flex flex-col min-w-0">
+<span class="font-tech-data-md text-tech-data-md font-bold text-on-surface truncate">mount_bracket_dual_120.stl</span>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Material: PETG-CF (Carbon Fiber)</span>
+<span class="font-tech-data-sm text-tech-data-sm text-primary">Infill: 40% Gyroid • Nozzle: 0.4mm</span>
+</div>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between font-tech-data-sm text-tech-data-sm text-on-surface-variant">
+<span>S/N: ARS-3D-99401</span>
+<a class="text-primary hover:underline font-semibold flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[14px]">open_in_new</span> CAD View
+              </a>
+</div>
+</div>
+<!-- Card: Rack Environment Sensors (Simulated Telemetry) -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-tertiary text-[18px]">thermostat</span>
+<span class="font-headline-sm text-[14px] font-semibold text-on-surface">Target Enclosure Cyber 1</span>
+</div>
+<span class="font-tech-data-sm text-tech-data-sm text-tertiary font-bold">RACK #4-DC04</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm mt-space-sm">
+<div class="p-space-sm bg-surface-container rounded-lg flex flex-col">
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Ambient Air</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface">20.8°C</span>
+<span class="font-tech-data-sm text-tech-data-sm text-primary mt-1">✓ Precision Range</span>
+</div>
+<div class="p-space-sm bg-surface-container rounded-lg flex flex-col">
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Rel. Humidity</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface">47%</span>
+<span class="font-tech-data-sm text-tech-data-sm text-primary mt-1">✓ Non-condensing</span>
+</div>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between font-tech-data-sm text-tech-data-sm text-on-surface-variant">
+<span>Sensor Feed: SNMP v3 NOC</span>
+<span class="text-on-surface font-semibold">Latency: 4ms</span>
+</div>
+</div>
+</div>
+<!-- Interactive Technician Live Map & Route Tracker -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">pin_drop</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Lokasi Penugasan &amp; Rute Teknisi</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Gedung Cyber 1, Jl. Kuningan Barat No.8, Jakarta Selatan</span>
+</div>
+</div>
+<span class="font-tech-data-sm text-tech-data-sm bg-surface-container px-space-sm py-1 rounded text-primary font-bold">
+              Jarak: 3.2 KM Lagi
+            </span>
+</div>
+<!-- Map Container with Data-Location Pipeline -->
+<div class="w-full h-64 bg-cover bg-center rounded-lg relative overflow-hidden flex flex-col justify-end p-space-md shadow-inner" data-location="Gedung Cyber 1, Kuningan Barat, Jakarta Selatan, Indonesia" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBPeGg1qdrZq-JzNqtOHv-DmYJR52KR2krQ-XHHs1I4-bgAXiP6V3DrkrfeGCnWC1JYEZpWUlNjHFP2nXTpWNkvuaVg-mtK3tojfsON3OWFSTfc7CmUemtgxDd6aoxhclCQsBFfqdWpO-VnvqRtsf7kWgCmVZZ7opjcPYkA_7vF3IwjLNa6BXrU_jXCFcCCvdcXrs89_eiUGaNeLjiFSQqYx1I7htuP-_kzMnNfsD05');">
+<!-- Overlay Heads-up Tag -->
+<div class="bg-surface-container-lowest/95 backdrop-blur-md p-space-sm rounded-lg max-w-sm shadow-md flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">two_wheeler</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-tech-data-sm text-tech-data-sm font-bold text-on-surface truncate">Armada Mobil ARS Field Ops #02</span>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Pengemudi: Fajar S. (Field Assistant)</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-tech-data-sm text-tech-data-sm font-semibold">45 km/h</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column (Assigned Engineers, Documentation, Quick Actions): 4 Cols -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Field Personnel Assigned Profile Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-2xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">engineering</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Personel Onsite</span>
+</div>
+<span class="font-label-caps text-label-caps px-2 py-0.5 rounded bg-primary/10 text-primary font-bold">VERIFIED CREW</span>
+</div>
+<!-- Lead Technician -->
+<div class="p-space-md bg-surface-container-low rounded-lg flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<img class="w-12 h-12 rounded-full object-cover shadow-sm" data-alt="A portrait of an Indonesian male IT systems engineer in his early 30s wearing a high-tech neat dark navy polo shirt with ARS embroidery, cleanroom ID lanyard, intelligent confident expression, shot in a softly lit clean server room background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-m7dVYPotbp6Uxj5qcTQe-NjP_fgHkNjwQIGabgbcXazXE2K-eyhWP6nebq72FRUG0OdKgOI5sPszV_AAil2zESBeCZmPw8G8UIfcY48hnc_efDyXV0Ddn2vlf_x6GYHpInKzm7uixCbirSGXLTsCHsf1slW4kcvRtOnZ_qIBTtVqQO8-uWQcV5Plms64umI4ABVzKlfFBzgWFv9G8MnP9VMVIJRyAlTpFbj1spl0"/>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-[15px] font-bold text-on-surface truncate">Rizky Aditya</span>
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<span class="font-tech-data-sm text-tech-data-sm text-primary font-medium">Lead Server Technician</span>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">ID: ARS-ENG-204</span>
+</div>
+</div>
+<!-- Credentials Pill Tags -->
+<div class="flex flex-wrap gap-1 mt-1">
+<span class="px-2 py-0.5 bg-surface-container rounded font-tech-data-sm text-tech-data-sm text-on-surface">
+                LPIC-2 Linux Admin
+              </span>
+<span class="px-2 py-0.5 bg-surface-container rounded font-tech-data-sm text-tech-data-sm text-on-surface">
+                ISO 2768 QC Spec
+              </span>
+</div>
+<div class="pt-space-xs flex items-center justify-between">
+<a class="h-8 px-space-sm bg-surface-container-lowest hover:bg-surface-container text-on-surface font-headline-sm text-[12px] font-semibold rounded flex items-center gap-1.5 shadow-sm transition-colors" href="tel:+6281234567890">
+<span class="material-symbols-outlined text-[15px] text-primary">call</span>
+                Telepon
+              </a>
+<a class="h-8 px-space-sm bg-primary hover:bg-primary-container text-on-primary font-headline-sm text-[12px] font-semibold rounded flex items-center gap-1.5 shadow-sm transition-colors" href="https://wa.me/6281234567890" target="_blank">
+<span class="material-symbols-outlined text-[15px]">chat</span>
+                WhatsApp
+              </a>
+</div>
+</div>
+<!-- Assistant Technician -->
+<div class="p-space-md bg-surface-container-low rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<img class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="Close up professional headshot of a friendly Indonesian field technician assistant in crisp navy tactical polo uniform with ARS insignia, indoor tech workshop ambient." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDreiyaWZwSsPJEYdltWlbPlrQa2dVroPnO7TEO48Yr7zMhvaGMH8CuD_5wsNtyFPF8FWIdW2JfGXgMxlX2dMjAksscSitdehiIn7IlsA1vjBWSXJBFN6L-FHTw07yQYiZgZ55HaE6ijpYUWm0yTFPCIujMbo33HUBmJifQ-JsA_JYRC37tkq4XwXpfGOWT49HStHmoMliolGH3s-uwXiUPQ5Gg5euWeKF248qZsK-n"/>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-[13px] font-bold text-on-surface truncate">Fajar S.</span>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Field Hardware Assistant</span>
+</div>
+</div>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">On Vehicle</span>
+</div>
+<!-- Standby Dispatch Region -->
+<div class="p-space-sm bg-surface-container rounded flex items-center justify-between font-tech-data-sm text-tech-data-sm">
+<span class="text-on-surface-variant">Wilayah Operasi:</span>
+<span class="font-semibold text-on-surface">Jabodetabek Zone 1</span>
+</div>
+</div>
+<!-- Documents & Attachments Hub -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-2xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">folder_open</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Dokumen Terkait</span>
+</div>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">3 Berkas</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- File 1: STL 3D Model -->
+<a class="p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg flex items-center justify-between group transition-colors" href="#">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">deployed_code</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-tech-data-md text-tech-data-md font-semibold text-on-surface group-hover:text-primary transition-colors truncate">
+                    mount_bracket_dual_120.stl
+                  </span>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">CAD Mesh • 4.2 MB</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary text-[18px]">download</span>
+</a>
+<!-- File 2: Invoice -->
+<a class="p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg flex items-center justify-between group transition-colors" href="#">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">receipt</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-tech-data-md text-tech-data-md font-semibold text-on-surface group-hover:text-primary transition-colors truncate">
+                      INV-ARS-2025-0089.pdf
+                    </span>
+<span class="px-1.5 py-0.2 bg-primary/10 text-primary font-tech-data-sm text-[10px] font-bold rounded">LUNAS</span>
+</div>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Faktur Pajak Terbit • 218 KB</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary text-[18px]">visibility</span>
+</a>
+<!-- File 3: BAST Template -->
+<a class="p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg flex items-center justify-between group transition-colors" href="#">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded bg-tertiary-fixed/40 text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-tech-data-md text-tech-data-md font-semibold text-on-surface group-hover:text-tertiary transition-colors truncate">
+                    Template_BAST_TASK-IT-402.pdf
+                  </span>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Berita Acara Siap Cetak TTD • 540 KB</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-tertiary text-[18px]">print</span>
+</a>
+</div>
+<!-- BAST Direct Digital Sign Callout -->
+<div class="p-space-sm bg-primary/5 rounded-lg flex flex-col gap-space-xs">
+<span class="font-tech-data-sm text-tech-data-sm font-bold text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">draw</span> Tanda Tangan Digital BAST
+            </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Setelah checklist selesai dan benchmark lolos, PIC klien dapat menandatangani berita acara secara langsung pada tablet teknisi atau melalui portal web ARS.
+            </p>
+</div>
+</div>
+<!-- Emergency / Escalation Contact Widget -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-error text-[20px]">support_agent</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-[13px] font-bold text-on-surface">Eskalasi NOC ARS Jakarta</span>
+<span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Hubungi jika ada perubahan akses perizinan lift / security DC Cyber 1</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-2xs">
+<span class="font-tech-data-md text-tech-data-md font-bold text-on-surface">+62 21 5592 8812</span>
+<span class="font-tech-data-sm text-tech-data-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">Ext. 402</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Client-side Script for Checklist and Notification Mock -->
+<script>
+    (function initTaskApp() {
+      const checkboxes = document.querySelectorAll('.sow-checkbox');
+      const progressText = document.getElementById('checklist-progress-text');
+      const progressBar = document.getElementById('checklist-progress-bar');
+      const btnBastDownload = document.getElementById('btn-bast-download');
+      const btnReschedule = document.getElementById('btn-reschedule');
+
+      function updateProgress() {
+        const total = checkboxes.length;
+        let checked = 0;
+        checkboxes.forEach(cb => {
+          if (cb.checked) checked++;
+        });
+
+        const percent = Math.round((checked / total) * 100);
+        if (progressText) {
+          progressText.textContent = `${checked} / ${total} Selesai (${percent}%)`;
+        }
+        if (progressBar) {
+          progressBar.style.width = `${percent}%`;
+        }
+      }
+
+      checkboxes.forEach(cb => {
+        cb.addEventListener('change', updateProgress);
+      });
+
+      if (btnBastDownload) {
+        btnBastDownload.addEventListener('click', () => {
+          const originalText = btnBastDownload.innerHTML;
+          btnBastDownload.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span> Mengunduh BAST...`;
+          setTimeout(() => {
+            btnBastDownload.innerHTML = `<span class="material-symbols-outlined text-[18px]">check</span> Berhasil Diunduh!`;
+            setTimeout(() => {
+              btnBastDownload.innerHTML = originalText;
+            }, 2500);
+          }, 800);
+        });
+      }
+
+      if (btnReschedule) {
+        btnReschedule.addEventListener('click', () => {
+          alert("Permintaan Perubahan Jadwal untuk Tiket TASK-IT-402 telah diajukan ke Dispatcher ARS. Customer support kami akan menghubungi Anda via WhatsApp.");
+        });
+      }
+    })();
+  </script>
+</div></main></div></body></html>
