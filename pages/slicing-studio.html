@@ -1,0 +1,1018 @@
+<!doctype html>
+<html class="light" lang="en">
+  <svg class="inline-defs-container" aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden"></svg
+  ><head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="web_dashboard" name="shell-type" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <style>
+      @layer base {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        body {
+          overscroll-behavior: none;
+        }
+        main > :first-child {
+          margin-top: 0 !important;
+        }
+        main > :last-child {
+          margin-bottom: 0 !important;
+        }
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+      .btn-micro-hover {
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .btn-micro-hover:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px -2px rgba(0, 98, 255, 0.12);
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary-fixed-dim": "#b4c5ff",
+              "on-secondary-fixed-variant": "#39475f",
+              tertiary: "#7b4d00",
+              "tertiary-container": "#9c6300",
+              "surface-variant": "#d8e3fb",
+              "on-background": "#111c2d",
+              "tertiary-fixed-dim": "#ffb95f",
+              "on-tertiary-fixed": "#2a1700",
+              "inverse-surface": "#263143",
+              "surface-container-lowest": "#ffffff",
+              "tertiary-fixed": "#ffddb8",
+              "on-primary-fixed": "#00174b",
+              "on-secondary-container": "#55637d",
+              "on-tertiary-container": "#fff2e7",
+              outline: "#737687",
+              "error-container": "#ffdad6",
+              "secondary-container": "#d2e0fe",
+              surface: "#faf8ff",
+              "surface-tint": "#0062ff",
+              "on-tertiary": "#ffffff",
+              "inverse-primary": "#b4c5ff",
+              "on-error": "#ffffff",
+              "surface-dim": "#cfdaf2",
+              "on-primary-fixed-variant": "#003ea8",
+              "surface-container-low": "#f0f3ff",
+              "outline-variant": "#e2e8f0",
+              "secondary-fixed": "#d6e3ff",
+              "on-tertiary-fixed-variant": "#653e00",
+              "inverse-on-surface": "#ecf1ff",
+              "primary-container": "#0062ff",
+              "surface-container-high": "#dee8ff",
+              primary: "#0062ff",
+              "on-primary-container": "#f3f3ff",
+              "on-surface-variant": "#424656",
+              "secondary-fixed-dim": "#b9c7e4",
+              background: "#faf8ff",
+              "surface-container-highest": "#d8e3fb",
+              "surface-container": "#f1f5f9",
+              "on-primary": "#ffffff",
+              "on-secondary": "#ffffff",
+              "on-surface": "#111c2d",
+              "on-secondary-fixed": "#0d1c32",
+              "primary-fixed": "#dbe1ff",
+              secondary: "#e5a000",
+              "on-error-container": "#93000a",
+              "surface-bright": "#ffffff",
+              error: "#ba1a1a",
+            },
+            borderRadius: {
+              DEFAULT: "0.125rem",
+              lg: "0.375rem",
+              xl: "0.5rem",
+              full: "0.75rem",
+            },
+            spacing: {
+              "space-2xs": "0.125rem",
+              "margin-tablet": "2rem",
+              "space-2xl": "4rem",
+              "space-xl": "2.5rem",
+              "space-xs": "0.25rem",
+              "space-sm": "0.5rem",
+              gutter: "1.25rem",
+              "space-md": "1rem",
+              "margin-desktop": "3rem",
+              "space-lg": "1.5rem",
+              margin: "1rem",
+              "gutter-desktop": "1.75rem",
+            },
+            fontFamily: {
+              "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+              "tech-data-md": ["JetBrains Mono", "monospace"],
+              "body-md": ["Plus Jakarta Sans", "sans-serif"],
+              "display-lg-mobile": ["Space Grotesk", "sans-serif"],
+              "headline-md": ["Space Grotesk", "sans-serif"],
+              "headline-xl-mobile": ["Space Grotesk", "sans-serif"],
+              "tech-data-sm": ["JetBrains Mono", "monospace"],
+              "label-caps": ["JetBrains Mono", "monospace"],
+              "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+              "display-lg": ["Space Grotesk", "sans-serif"],
+              "tech-data-lg": ["JetBrains Mono", "monospace"],
+              "headline-lg": ["Space Grotesk", "sans-serif"],
+              "headline-xl": ["Space Grotesk", "sans-serif"],
+              "headline-sm": ["Space Grotesk", "sans-serif"],
+            },
+            fontSize: {
+              "body-lg": [
+                "16px",
+                {
+                  lineHeight: "26px",
+                  letterSpacing: "-0.005em",
+                  fontWeight: "400",
+                },
+              ],
+              "tech-data-md": [
+                "13px",
+                {
+                  lineHeight: "18px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "500",
+                },
+              ],
+              "body-md": ["14px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "400" }],
+              "display-lg-mobile": [
+                "36px",
+                {
+                  lineHeight: "44px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              "headline-md": [
+                "22px",
+                {
+                  lineHeight: "30px",
+                  letterSpacing: "-0.015em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-xl-mobile": [
+                "28px",
+                {
+                  lineHeight: "36px",
+                  letterSpacing: "-0.015em",
+                  fontWeight: "600",
+                },
+              ],
+              "tech-data-sm": [
+                "11px",
+                {
+                  lineHeight: "14px",
+                  letterSpacing: "0.02em",
+                  fontWeight: "500",
+                },
+              ],
+              "label-caps": [
+                "10px",
+                {
+                  lineHeight: "12px",
+                  letterSpacing: "0.08em",
+                  fontWeight: "700",
+                },
+              ],
+              "body-sm": [
+                "12px",
+                {
+                  lineHeight: "18px",
+                  letterSpacing: "0.005em",
+                  fontWeight: "400",
+                },
+              ],
+              "display-lg": [
+                "56px",
+                {
+                  lineHeight: "64px",
+                  letterSpacing: "-0.03em",
+                  fontWeight: "700",
+                },
+              ],
+              "tech-data-lg": [
+                "15px",
+                {
+                  lineHeight: "20px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-lg": [
+                "30px",
+                {
+                  lineHeight: "38px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-xl": [
+                "40px",
+                {
+                  lineHeight: "48px",
+                  letterSpacing: "-0.025em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-sm": [
+                "18px",
+                {
+                  lineHeight: "26px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-surface font-body-md text-body-md text-on-surface antialiased">
+    <aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest border-r border-outline-variant z-50 flex flex-col pt-space-lg pb-space-lg shadow-sm">
+      <div class="px-space-lg mb-space-xl">
+        <a class="flex items-center gap-space-sm group" data-path="home" href="#"
+          ><img
+            alt="ARS - Andalan Rapi Sejahtera"
+            class="h-9 w-auto object-contain transition-transform group-hover:scale-105"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCbYrj2ljJp3fQdzwmPbWRq0Xz0VG2zHViQuCEn7X6mweHjibkqzTA2Q6_8y2BjwSfEgam3jY8-zNdPF5frs82ASRMCq9WnzPOn_vIZ95862nHv1NfNuzom_bfyqMRAaXR-nUGy1aFd2c_iCNM7ZMH0JvtkM7xQKcBAvc9XX3_GWE4sQ_tVIEgM-roBzdlMXU_JthFfrUprd4hJnPQTEU0y9IYoA2zDv4_MSvexy8LsBcN8pk3MKMFRw"
+          />
+          <div class="flex flex-col">
+            <span class="font-headline-sm text-headline-sm text-on-surface leading-none tracking-tight">Andalan Rapi Sejahtera</span
+            ><span class="font-tech-data-sm text-tech-data-sm text-secondary uppercase tracking-widest mt-space-xs leading-none font-semibold">Jasa 3D Printing &amp; Slicing</span>
+          </div></a
+        >
+      </div>
+      <nav class="flex-1 px-space-md flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-semibold">
+        <a
+          aria-current="page"
+          class="btn-micro-hover flex items-center gap-space-sm px-space-md py-space-sm rounded-lg transition-all bg-primary-container text-on-primary-container font-semibold shadow-sm"
+          data-path="slicing-3d-tool"
+          href="#"
+          ><span class="material-symbols-outlined text-[20px]">view_in_ar</span><span class="font-body-md text-body-md">Slicing Tool</span></a
+        ><a
+          class="btn-micro-hover flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all"
+          data-path="ai-assistant"
+          href="#"
+          ><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-body-md text-body-md">AI Assistant</span></a
+        ><a
+          class="btn-micro-hover flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all"
+          data-path="orders-payment"
+          href="#"
+          ><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-body-md text-body-md">Orders &amp; Payments</span></a
+        ><a
+          class="btn-micro-hover flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all"
+          data-path="services"
+          href="#"
+          ><span class="material-symbols-outlined text-[20px]">precision_manufacturing</span><span class="font-body-md text-body-md">IT &amp; 3D Services</span></a
+        >
+      </nav>
+      <div class="px-space-md mt-auto">
+        <div class="bg-surface-container rounded-xl p-space-md flex items-center gap-space-sm border border-outline-variant">
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+          </div>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="font-tech-data-md text-tech-data-md text-on-surface font-semibold truncate">Lead Engineer</span
+            ><span class="font-tech-data-sm text-tech-data-sm text-outline truncate flex items-center gap-1"
+              ><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Active Session</span
+            >
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="pl-64">
+      <header class="fixed top-0 left-64 right-0 h-20 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant z-40 flex items-center justify-between px-space-xl">
+        <nav class="flex items-center gap-space-lg" data-active-classes="text-primary font-headline-sm font-semibold">
+          <a class="btn-micro-hover font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="home" href="#">Home</a
+          ><a class="btn-micro-hover font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="services" href="#">Services</a
+          ><a aria-current="page" class="transition-colors text-primary font-headline-sm font-semibold" data-path="slicing-3d-tool" href="#">Slicing 3D Tool</a
+          ><a class="btn-micro-hover font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="ai-assistant" href="#">AI Assistant</a
+          ><a class="btn-micro-hover font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="orders-payment" href="#">Orders/Payment</a>
+        </nav>
+        <div class="flex items-center gap-space-md">
+          <div class="hidden sm:flex items-center gap-space-sm">
+            <a
+              class="btn-micro-hover px-space-md py-space-sm rounded-lg font-tech-data-md text-tech-data-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all"
+              data-path="login"
+              href="#"
+              >Log In</a
+            ><a
+              class="btn-micro-hover px-space-md py-space-sm rounded-lg font-tech-data-md text-tech-data-md bg-secondary text-on-secondary hover:bg-amber-600 transition-all shadow-sm font-semibold"
+              data-path="register"
+              href="#"
+              >Register</a
+            >
+          </div>
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+          </div>
+        </div>
+      </header>
+      <main class="w-full pt-20 px-space-xl py-space-xl bg-surface min-h-screen">
+        <div class="flex flex-col w-full">
+          <div class="flex flex-col gap-space-md">
+            <!-- Top HUD Status Strip -->
+            <div class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-wrap items-center justify-between gap-space-md shadow-sm">
+              <div class="flex items-center gap-space-md min-w-0">
+                <div class="flex items-center gap-space-xs bg-blue-50 border border-blue-200 px-space-sm py-space-xs rounded text-primary">
+                  <span class="material-symbols-outlined text-[18px]">view_in_ar</span
+                  ><span class="font-tech-data-md text-tech-data-md uppercase tracking-wider font-semibold">Langkah 2: Slicing &amp; Estimasi</span>
+                </div>
+                <div class="h-4 w-px bg-outline-variant"></div>
+                <div class="flex items-center gap-space-xs">
+                  <span class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span
+                  ><span class="font-tech-data-sm text-tech-data-sm text-amber-600 uppercase font-semibold">Siap Di-Slice &amp; Cetak</span>
+                </div>
+                <div class="hidden xl:flex items-center gap-space-xs font-tech-data-sm text-tech-data-sm text-on-surface-variant">
+                  <span class="text-outline">File Terpilih:</span><span class="text-on-surface font-semibold">Turbine_Housing_v4.stl</span><span class="text-outline">|</span
+                  ><span class="text-primary font-tech-data-md font-semibold">148,220 Poligon</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-space-sm">
+                <button
+                  class="btn-micro-hover px-space-sm py-space-xs bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface text-tech-data-sm font-tech-data-sm rounded transition-all flex items-center gap-space-xs"
+                  id="viewToggleGcode"
+                >
+                  <span class="material-symbols-outlined text-[16px] text-primary">code</span><span>Lihat G-Code</span></button
+                ><button
+                  class="btn-micro-hover px-space-sm py-space-xs bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface text-tech-data-sm font-tech-data-sm rounded transition-all flex items-center gap-space-xs"
+                  id="recenterCamBtn"
+                >
+                  <span class="material-symbols-outlined text-[16px] text-secondary">crop_free</span><span>Reset Sudut Bed</span>
+                </button>
+                <div
+                  class="px-space-sm py-space-xs bg-surface-container border border-outline-variant rounded font-tech-data-sm text-tech-data-sm text-on-surface-variant flex items-center gap-space-xs"
+                >
+                  <span class="material-symbols-outlined text-[16px] text-primary animate-pulse">thermostat</span><span class="text-on-surface font-tech-data-sm">215°C Nozzle</span
+                  ><span class="text-outline">/</span><span class="text-on-surface font-tech-data-sm">60°C Bed</span>
+                </div>
+              </div>
+            </div>
+            <!-- Workspace Main Grid: 3-Column Studio Layout -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-md w-full items-start">
+              <!-- COLUMN 1: Slicing Parameters & Machine Config (3 cols) -->
+              <aside class="xl:col-span-3 flex flex-col gap-space-md">
+                <!-- File Dropzone & Current Mesh Card -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-sm shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-tech-data-sm text-tech-data-sm uppercase tracking-wider text-outline font-semibold">Upload File 3D (.STL / .OBJ / .STEP)</span
+                    ><span class="font-tech-data-sm text-tech-data-sm px-space-xs py-0.5 rounded bg-primary-container text-on-primary-container font-mono font-bold">FILE TERPASANG</span>
+                  </div>
+                  <div
+                    class="relative bg-surface-container rounded-lg p-space-md text-center hover:bg-surface-container-high transition-all cursor-pointer group border border-dashed border-slate-300"
+                  >
+                    <input accept=".stl,.obj,.3mf,.step" class="absolute inset-0 opacity-0 cursor-pointer" type="file" />
+                    <div class="flex flex-col items-center gap-space-xs">
+                      <div
+                        class="w-10 h-10 rounded-full bg-white border border-outline-variant group-hover:scale-110 group-hover:border-primary transition-all flex items-center justify-center text-primary shadow-sm"
+                      >
+                        <span class="material-symbols-outlined text-[22px]">upload_file</span>
+                      </div>
+                      <div class="font-body-md text-body-md text-on-surface font-semibold truncate max-w-[200px]">Turbine_Housing_v4.stl</div>
+                      <div class="flex items-center gap-space-xs font-tech-data-sm text-tech-data-sm text-outline">
+                        <span>42.8 MB</span><span>•</span><span>148.2k Polys</span><span>•</span><span class="text-amber-600 font-mono font-semibold">STL Selesai</span>
+                      </div>
+                      <div
+                        class="btn-micro-hover mt-space-xs px-space-md py-1 rounded bg-white border border-outline-variant text-primary font-tech-data-sm text-tech-data-sm font-semibold group-hover:bg-primary-container group-hover:text-on-primary-container group-hover:border-primary-container transition-all flex items-center gap-space-xs shadow-sm"
+                      >
+                        <span class="material-symbols-outlined text-[16px]">sync_saved_loc</span><span>Pilih / Ganti File 3D</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-space-xs text-center font-tech-data-sm text-tech-data-sm">
+                    <div class="bg-surface-container border border-outline-variant px-space-xs py-space-xs rounded">
+                      <span class="text-outline block">Panjang (X)</span><span class="text-on-surface font-mono font-semibold">184.2 mm</span>
+                    </div>
+                    <div class="bg-surface-container border border-outline-variant px-space-xs py-space-xs rounded">
+                      <span class="text-outline block">Lebar (Y)</span><span class="text-on-surface font-mono font-semibold">184.2 mm</span>
+                    </div>
+                    <div class="bg-surface-container border border-outline-variant px-space-xs py-space-xs rounded">
+                      <span class="text-outline block">Tinggi (Z)</span><span class="text-amber-600 font-mono font-semibold">150.0 mm</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- Hardware & Filament Config -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-tech-data-sm text-tech-data-sm uppercase tracking-wider text-outline font-semibold">Pilihan Mesin &amp; Material</span
+                    ><span class="material-symbols-outlined text-[18px] text-primary">precision_manufacturing</span>
+                  </div>
+                  <div class="flex flex-col gap-space-xs">
+                    <label class="font-tech-data-sm text-tech-data-sm text-on-surface-variant uppercase font-semibold">Jenis Mesin Cetak (Workshop ARS)</label>
+                    <div class="relative">
+                      <select
+                        class="w-full bg-surface-container border border-outline-variant text-on-surface font-body-md text-body-md rounded-lg px-space-md py-space-sm appearance-none focus:outline-none focus:border-primary transition-colors cursor-pointer"
+                      >
+                        <option selected="">ARS FDM Precision Pro (Nozzle 0.4mm)</option>
+                        <option>ARS Resin SLA 4K High Detail</option>
+                        <option>ARS Industrial SLS Nylon Series</option></select
+                      ><span class="material-symbols-outlined absolute right-space-sm top-1/2 -translate-y-1/2 pointer-events-none text-outline text-[20px]">expand_more</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-space-xs">
+                    <label class="font-tech-data-sm text-tech-data-sm text-on-surface-variant uppercase font-semibold flex justify-between"
+                      ><span>Pilih Material Filamen / Resin</span><span class="text-amber-600 font-mono font-semibold" id="materialCostTag">Rp 1.200 / gram</span></label
+                    >
+                    <div class="grid grid-cols-2 gap-space-xs" id="materialGrid">
+                      <button
+                        class="btn-micro-hover mat-option active-mat p-space-xs text-left rounded-lg bg-blue-50 border border-primary text-primary flex flex-col transition-all"
+                        data-cost="1200"
+                        data-hdt="65°C"
+                        data-mat="PLA+"
+                        data-temp="210"
+                        type="button"
+                      >
+                        <span class="font-tech-data-md text-tech-data-md font-bold">PLA+ Pro</span><span class="font-tech-data-sm text-tech-data-sm text-on-surface-variant">Rp 1.200/g • Presisi</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <!-- Slicing Slicer Parameters -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-tech-data-sm text-tech-data-sm uppercase tracking-wider text-outline font-semibold">Pengaturan Slicing Cetak</span
+                    ><span class="material-symbols-outlined text-[18px] text-secondary">tune</span>
+                  </div>
+                  <div class="flex flex-col gap-space-xs">
+                    <label class="font-tech-data-sm text-tech-data-sm text-on-surface-variant uppercase font-semibold flex items-center justify-between"
+                      ><span>Preset Profil Cetak / Layer Height</span><span class="text-[11px] font-mono text-primary font-semibold">BBL P2S</span></label
+                    >
+                    <div class="relative flex flex-col bg-white border border-outline-variant rounded-lg shadow-sm">
+                      <div class="flex items-center justify-between px-space-sm py-1.5 border-b border-outline-variant bg-surface-container-low cursor-pointer rounded-t-lg">
+                        <div class="flex items-center gap-1.5 text-on-surface font-body-md text-[13px] font-medium truncate">
+                          <span class="material-symbols-outlined text-[16px] text-outline">keyboard_arrow_down</span><span class="font-mono text-on-surface">* 0.20mm Standard @BBL P2S</span>
+                        </div>
+                      </div>
+                      <div class="flex flex-col p-1 bg-white rounded-b-lg font-body-md text-[13px]">
+                        <div class="flex items-center gap-2 px-2 py-1 text-[11px] font-mono text-outline font-medium">
+                          <span>System presets</span>
+                          <div class="flex-1 h-px bg-outline-variant"></div>
+                        </div>
+                        <div class="flex flex-col gap-0.5 mt-0.5">
+                          <div class="flex items-center gap-1.5 px-2 py-1.5 rounded bg-emerald-50 text-emerald-800 font-medium cursor-pointer transition-colors">
+                            <span class="material-symbols-outlined text-[16px] text-emerald-600">check</span><span class="font-mono">* 0.20mm Standard @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.08mm High Quality @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.12mm High Quality @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.16mm High Quality @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.16mm Standard @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.20mm High Quality @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.24mm Standard @BBL P2S</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-space-sm">
+                    <div class="flex flex-col gap-space-xs">
+                      <label class="font-tech-data-sm text-tech-data-sm text-on-surface-variant uppercase font-semibold">Kerapatan Infill</label>
+                      <div class="flex items-center gap-space-xs bg-surface-container border border-outline-variant rounded-lg px-space-sm py-space-xs">
+                        <input
+                          class="w-12 bg-transparent text-amber-600 font-mono font-bold text-body-md focus:outline-none border-0 p-0"
+                          id="infillPercent"
+                          max="100"
+                          min="10"
+                          type="number"
+                          value="25"
+                        /><span class="font-tech-data-sm text-tech-data-sm text-outline font-semibold">% Padat</span>
+                      </div>
+                    </div>
+                    <div class="flex flex-col gap-space-xs">
+                      <label class="font-tech-data-sm text-tech-data-sm text-on-surface-variant uppercase font-semibold">Pola Infill</label
+                      ><select
+                        class="w-full bg-surface-container border border-outline-variant text-on-surface font-tech-data-md text-tech-data-md rounded-lg px-space-sm py-space-xs focus:outline-none focus:border-primary"
+                      >
+                        <option selected="">Gyroid (Kuat Rata)</option>
+                        <option>Honeycomb (Sarang Lebah)</option>
+                        <option>Grid Simetris</option>
+                        <option>Konsentris</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-space-sm"></div>
+                  <button
+                    class="btn-micro-hover mt-space-xs w-full py-space-md rounded-lg font-headline-sm text-headline-sm bg-secondary text-on-secondary hover:bg-amber-600 transition-all flex items-center justify-center gap-space-sm shadow-sm group font-semibold"
+                    id="sliceBtn"
+                  >
+                    <span class="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500">refresh</span><span>Hitung Ulang Slicing &amp; Estimasi Biaya</span>
+                  </button>
+                </div>
+              </aside>
+              <!-- COLUMN 2: 3D Build Volume & Slicing Viewport (6 cols) -->
+              <main class="xl:col-span-6 flex flex-col gap-space-md">
+                <!-- Viewport Container with 3D Canvas Visuals -->
+                <div class="relative w-full h-[620px] bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col shadow-sm select-none">
+                  <!-- Viewport Floating Top Toolbar -->
+                  <div class="absolute top-space-md left-space-md right-space-md z-20 flex items-center justify-between pointer-events-none">
+                    <!-- Left Toolset: Navigation tools -->
+                    <div class="flex items-center gap-space-xs bg-white/95 backdrop-blur-md border border-outline-variant p-space-xs rounded-lg pointer-events-auto shadow-sm">
+                      <button class="btn-micro-hover w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center" title="Orbit Camera">
+                        <span class="material-symbols-outlined text-[18px]">rotate_90_degrees_ccw</span>
+                      </button>
+                      <button class="btn-micro-hover w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center" title="Pan Plane">
+                        <span class="material-symbols-outlined text-[18px]">pan_tool</span>
+                      </button>
+                      <button class="btn-micro-hover w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center" title="Zoom Extents">
+                        <span class="material-symbols-outlined text-[18px]">zoom_in</span>
+                      </button>
+                      <div class="w-px h-5 bg-outline-variant"></div>
+                      <button
+                        class="btn-micro-hover w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center"
+                        id="wireframeToggle"
+                        title="Toggle Wireframe"
+                      >
+                        <span class="material-symbols-outlined text-[18px]">grid_4x4</span>
+                      </button>
+                      <button class="btn-micro-hover w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center" title="Auto Orient">
+                        <span class="material-symbols-outlined text-[18px]">auto_fix_high</span>
+                      </button>
+                    </div>
+                    <!-- View Mode Pills -->
+                    <div class="flex items-center gap-space-xs bg-white/95 backdrop-blur-md border border-outline-variant px-space-xs py-space-xs rounded-lg pointer-events-auto shadow-sm">
+                      <button class="btn-micro-hover px-space-sm py-1 rounded bg-blue-50 text-primary font-tech-data-sm text-tech-data-sm font-semibold">Toolpaths</button>
+                      <button class="btn-micro-hover px-space-sm py-1 rounded text-on-surface-variant hover:text-on-surface font-tech-data-sm text-tech-data-sm">Solid Mesh</button>
+                      <button class="btn-micro-hover px-space-sm py-1 rounded text-on-surface-variant hover:text-on-surface font-tech-data-sm text-tech-data-sm">Thermal Sim</button>
+                    </div>
+                  </div>
+                  <!-- 3D Canvas / Slicing Simulator Container with Three.js Integration -->
+                  <div class="relative flex-1 w-full h-full bg-gradient-to-b from-slate-50 via-white to-slate-100 flex items-center justify-center overflow-hidden" id="canvasViewport">
+                    <!-- 3D Slicer Build Bed & Isometric CAD Model Preview -->
+                    <div class="relative w-full h-full flex items-center justify-center pointer-events-none select-none">
+                      <!-- Isometric Print Bed Grid SVG -->
+                      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 760 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Build Plate 250x250mm Perspective Grid -->
+                        <defs>
+                          <linearGradient id="bedGradient" x1="380" y1="260" x2="380" y2="490" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#f1f5f9" stop-opacity="0.9"></stop>
+                            <stop offset="1" stop-color="#e2e8f0" stop-opacity="0.95"></stop>
+                          </linearGradient>
+                          <linearGradient id="modelPerimeter" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#0062ff"></stop>
+                            <stop offset="50%" stop-color="#2563eb"></stop>
+                            <stop offset="100%" stop-color="#004cca"></stop>
+                          </linearGradient>
+                          <linearGradient id="modelInfill" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f59e0b"></stop>
+                            <stop offset="100%" stop-color="#d97706"></stop>
+                          </linearGradient>
+                        </defs>
+
+                        <!-- Heated Bed Plate Base -->
+                        <polygon points="380,265 670,375 380,485 90,375" fill="url(#bedGradient)" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="none"></polygon>
+
+                        <!-- Bed Minor Grid Lines -->
+                        <path
+                          d="
+      M 148,353 L 438,243 M 206,331 L 496,221 M 264,309 L 554,199 M 322,287 L 612,177
+      M 322,463 L 612,353 M 264,441 L 554,331 M 206,419 L 496,309 M 148,397 L 438,287
+      M 438,463 L 148,353 M 496,441 L 206,331 M 554,419 L 264,309 M 612,397 L 322,287
+    "
+                          stroke="#cbd5e1"
+                          stroke-width="0.8"
+                          stroke-opacity="0.8"
+                        ></path>
+
+                        <!-- Bed Center Cross & Origin (0,0) -->
+                        <line x1="380" y1="265" x2="380" y2="485" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"></line>
+                        <line x1="90" y1="375" x2="670" y2="375" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"></line>
+                        <circle cx="380" cy="375" r="4" fill="#0062ff" stroke="#ffffff" stroke-width="1.5"></circle>
+                        <text x="388" y="379" fill="#64748b" font-family="JetBrains Mono" font-size="10" font-weight="600">(0,0) Origin</text>
+
+                        <!-- Print Volume Bounding Box Lines (250 x 250 x 250 mm) -->
+                        <line x1="90" y1="375" x2="90" y2="135" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"></line>
+                        <line x1="670" y1="375" x2="670" y2="135" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"></line>
+                        <line x1="380" y1="485" x2="380" y2="245" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"></line>
+                        <line x1="380" y1="265" x2="380" y2="25" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"></line>
+                        <polygon points="380,25 670,135 380,245 90,135" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"></polygon>
+
+                        <!-- Bounding Dimensions Dimension lines -->
+                        <path d="M 100,385 L 370,490" stroke="#0062ff" stroke-width="1" stroke-dasharray="2 2"></path>
+                        <text x="215" y="450" fill="#0062ff" font-family="JetBrains Mono" font-size="10" font-weight="600" transform="rotate(21, 215, 450)">X: 184.2 mm</text>
+
+                        <path d="M 390,490 L 660,385" stroke="#0062ff" stroke-width="1" stroke-dasharray="2 2"></path>
+                        <text x="510" y="450" fill="#0062ff" font-family="JetBrains Mono" font-size="10" font-weight="600" transform="rotate(-21, 510, 450)">Y: 184.2 mm</text>
+
+                        <!-- CAD Model: Turbine_Housing_v4.stl (Isometric Toolpath Slice Representation) -->
+                        <!-- Support Tree Structure (Grey Layer) -->
+                        <g stroke="#94a3b8" stroke-width="1.5" fill="#f1f5f9" fill-opacity="0.6">
+                          <!-- Left support tree trunk & branch -->
+                          <path d="M 270,390 L 285,320 L 295,320 L 310,390 Z"></path>
+                          <line x1="270" y1="375" x2="310" y2="375" stroke-dasharray="2 2"></line>
+                          <line x1="278" y1="345" x2="302" y2="345" stroke-dasharray="2 2"></line>
+                          <!-- Right support tree trunk -->
+                          <path d="M 460,390 L 472,315 L 482,315 L 495,390 Z"></path>
+                          <line x1="462" y1="375" x2="493" y2="375" stroke-dasharray="2 2"></line>
+                          <line x1="468" y1="345" x2="487" y2="345" stroke-dasharray="2 2"></line>
+                        </g>
+
+                        <!-- Brim / Skirt (Purge Line) surrounding base -->
+                        <ellipse cx="380" cy="375" rx="160" ry="62" fill="none" stroke="#00a8ff" stroke-width="1.5" stroke-dasharray="6 3" opacity="0.85"></ellipse>
+                        <ellipse cx="380" cy="375" rx="148" ry="57" fill="none" stroke="#00a8ff" stroke-width="1.2" stroke-dasharray="4 2" opacity="0.7"></ellipse>
+                        <text x="500" y="422" fill="#0284c7" font-family="JetBrains Mono" font-size="9" font-weight="600">Brim 5mm</text>
+
+                        <!-- Model Sliced Layers Stack (Rendered Layers below layer 428) -->
+                        <!-- Lower Body Base Flange (Layer 0 - 150) -->
+                        <g opacity="0.95">
+                          <!-- Base Flange Ring Lower Edge -->
+                          <path d="M 260,360 C 260,390 500,390 500,360 L 500,345 C 500,375 260,375 260,345 Z" fill="url(#modelPerimeter)" stroke="#004cca" stroke-width="1"></path>
+                          <!-- Flange Bolt Holes Visual -->
+                          <ellipse cx="290" cy="362" rx="7" ry="3" fill="#e2e8f0" stroke="#004cca" stroke-width="1"></ellipse>
+                          <ellipse cx="470" cy="362" rx="7" ry="3" fill="#e2e8f0" stroke="#004cca" stroke-width="1"></ellipse>
+                          <ellipse cx="380" cy="382" rx="8" ry="3.5" fill="#e2e8f0" stroke="#004cca" stroke-width="1"></ellipse>
+                        </g>
+
+                        <!-- Volute Turbine Body (Layers 150 - 428) with visible toolpath layer striations -->
+                        <g>
+                          <!-- Volute Outer Shell Wall -->
+                          <path
+                            d="M 285,340 C 275,310 300,265 350,250 C 410,230 480,255 485,300 C 490,335 450,365 380,365 C 320,365 290,355 285,340 Z"
+                            fill="#e0edff"
+                            stroke="#0062ff"
+                            stroke-width="1.5"
+                          ></path>
+
+                          <!-- Sliced Toolpath Micro-Contours (Layer Lines) -->
+                          <path
+                            d="M 288,332 C 285,315 305,275 350,262 C 405,245 465,268 472,302 C 475,325 445,352 380,352 C 328,352 293,342 288,332 Z"
+                            fill="none"
+                            stroke="#0062ff"
+                            stroke-width="1"
+                            stroke-opacity="0.7"
+                          ></path>
+                          <path
+                            d="M 292,324 C 295,305 315,270 355,258 C 400,245 455,262 462,295 C 466,320 440,342 380,342 C 335,342 300,332 292,324 Z"
+                            fill="none"
+                            stroke="#0062ff"
+                            stroke-width="1"
+                            stroke-opacity="0.55"
+                          ></path>
+                          <path
+                            d="M 298,316 C 305,295 325,265 362,255 C 405,242 450,258 456,288 C 458,312 435,332 380,332 C 340,332 308,324 298,316 Z"
+                            fill="none"
+                            stroke="#0062ff"
+                            stroke-width="1"
+                            stroke-opacity="0.4"
+                          ></path>
+
+                          <!-- Volute Inlet Snout Duct (Extending Right) -->
+                          <path d="M 445,280 L 525,255 L 525,280 L 455,308 Z" fill="#d2e3fc" stroke="#0062ff" stroke-width="1.5"></path>
+                          <!-- Snout Flange Opening -->
+                          <ellipse cx="525" cy="267" rx="12" ry="16" fill="#93c5fd" stroke="#004cca" stroke-width="1.5"></ellipse>
+                          <ellipse cx="525" cy="267" rx="7" ry="10" fill="#1e293b" stroke="#004cca" stroke-width="1"></ellipse>
+
+                          <!-- Gyroid Infill Sliced Cross Section (Exposed at Layer 428) -->
+                          <g stroke="#e5a000" stroke-width="1.5" fill="none">
+                            <!-- Gyroid Wavy Internal Toolpaths -->
+                            <path d="M 335,270 Q 345,262 355,270 T 375,270 T 395,270 T 415,270 T 435,270"></path>
+                            <path d="M 325,282 Q 338,274 350,282 T 375,282 T 400,282 T 425,282 T 445,282"></path>
+                            <path d="M 315,295 Q 330,287 345,295 T 375,295 T 405,295 T 435,295 T 455,295"></path>
+                            <path d="M 310,308 Q 325,300 340,308 T 370,308 T 400,308 T 430,308 T 460,308"></path>
+                            <path d="M 315,320 Q 330,312 345,320 T 375,320 T 405,320 T 435,320 T 455,320"></path>
+                            <path d="M 330,332 Q 345,324 360,332 T 385,332 T 410,332 T 435,332"></path>
+                          </g>
+
+                          <!-- Core Impeller Center Bore Bore Chamber -->
+                          <ellipse cx="380" cy="296" rx="34" ry="18" fill="#ffffff" stroke="#0062ff" stroke-width="2"></ellipse>
+                          <ellipse cx="380" cy="296" rx="22" ry="11" fill="#f8fafc" stroke="#0062ff" stroke-width="1.5" stroke-dasharray="3 2"></ellipse>
+                          <!-- Central Hub Shaft -->
+                          <ellipse cx="380" cy="296" rx="9" ry="4.5" fill="#0062ff" stroke="#004cca" stroke-width="1"></ellipse>
+                        </g>
+
+                        <!-- ACTIVE SLICING PLANE (Layer 428 / 1250) Laser Guide -->
+                        <g id="activeSlicePlane">
+                          <!-- Slicing Plane Outline -->
+                          <polygon points="240,315 545,205 535,365 230,375" fill="#0062ff" fill-opacity="0.05" stroke="#0062ff" stroke-width="1" stroke-dasharray="4 2"></polygon>
+                          <!-- Layer Scan Line (Current Active Laser Bead) -->
+                          <line x1="285" y1="308" x2="475" y2="308" stroke="#0062ff" stroke-width="2.5" stroke-linecap="round" filter="drop-shadow(0 0 6px rgba(0, 98, 255, 0.8))"></line>
+                          <!-- Nozzle Extrusion Spot Indicator -->
+                          <circle cx="420" cy="308" r="4.5" fill="#e5a000" stroke="#ffffff" stroke-width="1.5"></circle>
+                          <circle cx="420" cy="308" r="9" fill="none" stroke="#e5a000" stroke-width="1" stroke-opacity="0.6"></circle>
+                          <path d="M 420,285 L 420,300" stroke="#e5a000" stroke-width="1.5" stroke-linecap="round"></path>
+
+                          <!-- Floating Layer HUD Tag in 3D Space -->
+                          <rect x="435" y="294" width="138" height="24" rx="4" fill="#0f172a" fill-opacity="0.9" stroke="#334155" stroke-width="1"></rect>
+                          <circle cx="446" cy="306" r="3" fill="#22c55e"></circle>
+                          <text x="456" y="310" fill="#f8fafc" font-family="JetBrains Mono" font-size="10" font-weight="600">Layer 428 • Z: 68.4mm</text>
+                        </g>
+
+                        <!-- Unprinted Ghost Preview (Layers 429 - 1250) in Wireframe -->
+                        <g stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3" fill="none" opacity="0.55">
+                          <!-- Top Exhaust Bell Housing Chimney -->
+                          <ellipse cx="380" cy="220" rx="42" ry="18" stroke="#64748b" stroke-width="1.2"></ellipse>
+                          <ellipse cx="380" cy="185" rx="36" ry="15" stroke="#64748b" stroke-width="1.2"></ellipse>
+                          <ellipse cx="380" cy="155" rx="32" ry="13" stroke="#0062ff" stroke-width="1.5" stroke-dasharray="none"></ellipse>
+                          <!-- Loft lines -->
+                          <line x1="348" y1="155" x2="338" y2="220"></line>
+                          <line x1="412" y1="155" x2="422" y2="220"></line>
+                          <!-- Height Marker for Max Z -->
+                          <line x1="380" y1="155" x2="480" y2="155" stroke="#e5a000" stroke-width="1" stroke-dasharray="3 2"></line>
+                          <text x="485" y="158" fill="#d97706" font-family="JetBrains Mono" font-size="10" font-weight="600">Z-Max: 150.0 mm</text>
+                        </g>
+                      </svg>
+
+                      <!-- Top Left Viewport Overlay: Slicer Status Badge -->
+                      <div class="absolute top-space-md left-space-md mt-10 pointer-events-auto flex flex-col gap-1">
+                        <div class="flex items-center gap-space-xs px-2.5 py-1 bg-white/95 backdrop-blur-md border border-outline-variant rounded-md shadow-sm font-tech-data-sm text-tech-data-sm">
+                          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                          <span class="font-mono font-semibold text-on-surface">Isometric Toolpath View</span>
+                          <span class="text-outline">|</span>
+                          <span class="text-primary font-mono">Layer 428 / 1250 (34.2%)</span>
+                        </div>
+                        <div class="flex items-center gap-2 px-2 py-0.5 text-tech-data-sm text-[11px] font-mono text-on-surface-variant">
+                          <span>Infill: Gyroid 25%</span>
+                          <span>•</span>
+                          <span>Layer: 0.16mm</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Coordinate Axes Gizmo (Lower Left) -->
+                    <div
+                      class="absolute bottom-space-md left-space-md bg-white/90 backdrop-blur-md border border-outline-variant p-space-xs rounded-lg pointer-events-none flex items-center gap-space-sm font-tech-data-sm text-tech-data-sm shadow-sm"
+                    >
+                      <svg class="overflow-visible" height="44" viewBox="0 0 44 44" width="44">
+                        <line stroke="#ef4444" stroke-linecap="round" stroke-width="2" x1="22" x2="38" y1="22" y2="22"></line>
+                        <line stroke="#22c55e" stroke-linecap="round" stroke-width="2" x1="22" x2="22" y1="22" y2="6"></line>
+                        <line stroke="#0062ff" stroke-linecap="round" stroke-width="2" x1="22" x2="10" y1="22" y2="34"></line>
+                        <text fill="#ef4444" font-family="JetBrains Mono" font-size="9" x="40" y="24">X</text>
+                        <text fill="#22c55e" font-family="JetBrains Mono" font-size="9" x="20" y="4">Z</text>
+                        <text fill="#0062ff" font-family="JetBrains Mono" font-size="9" x="4" y="40">Y</text>
+                      </svg>
+                      <div class="flex flex-col text-on-surface-variant font-mono text-[11px] leading-tight">
+                        <span>ROT: 0.0°</span>
+                        <span>SCL: 100%</span>
+                        <span class="text-primary font-semibold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>BED: LEVEL</span>
+                      </div>
+                    </div>
+
+                    <!-- Vertical Layer Inspector Scrubber (Right Side of Canvas) -->
+                    <div
+                      class="absolute top-space-xl bottom-space-xl right-space-md w-12 bg-white/95 backdrop-blur-md border border-outline-variant rounded-xl p-space-xs flex flex-col items-center justify-between shadow-sm z-20 pointer-events-auto"
+                    >
+                      <div class="font-tech-data-sm text-tech-data-sm text-primary font-mono font-bold text-center leading-none">
+                        <span class="text-outline block text-[9px] uppercase">Layer</span>
+                        <span class="text-amber-600" id="layerCounter">428</span>
+                      </div>
+                      <!-- Vertical Slider Track -->
+                      <div class="relative flex-1 w-full flex items-center justify-center my-space-sm">
+                        <input
+                          class="h-full w-2 accent-secondary appearance-none bg-surface-container-highest rounded-full cursor-pointer [writing-mode:vertical-lr] [direction:rtl] transition-all"
+                          id="verticalLayerSlider"
+                          max="1250"
+                          min="1"
+                          type="range"
+                          value="428"
+                        />
+                      </div>
+                      <div class="font-tech-data-sm text-tech-data-sm text-outline font-mono text-center leading-none">
+                        <span class="block">1250</span>
+                        <span class="text-[9px]">MAX</span>
+                      </div>
+                    </div>
+
+                    <!-- Toolpath Color Legend (Bottom Viewport Strip) -->
+                    <div
+                      class="absolute bottom-space-md left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md border border-outline-variant px-space-md py-space-xs rounded-full flex items-center gap-space-md font-tech-data-sm text-tech-data-sm shadow-sm pointer-events-none z-20"
+                    >
+                      <div class="flex items-center gap-space-xs">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#0062ff] animate-pulse"></span>
+                        <span class="text-on-surface font-medium">Outer Perimeter</span>
+                      </div>
+                      <div class="flex items-center gap-space-xs">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#e5a000]"></span>
+                        <span class="text-on-surface font-medium">Gyroid Infill</span>
+                      </div>
+                      <div class="flex items-center gap-space-xs">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#94a3b8]"></span>
+                        <span class="text-on-surface font-medium">Support Tree</span>
+                      </div>
+                      <div class="flex items-center gap-space-xs">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#00a8ff]"></span>
+                        <span class="text-on-surface font-medium">Purge Skirt</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Real-Time Slicing Telemetry & Speed Profile Matrix -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+                  <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex items-center gap-space-sm shadow-sm">
+                    <div class="w-10 h-10 rounded-lg bg-blue-50 text-primary flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[20px]">speed</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="font-tech-data-sm text-tech-data-sm text-outline uppercase font-semibold">Extrusion Speed</span>
+                      <span class="font-headline-sm text-headline-sm text-on-surface font-mono">180 <span class="text-body-sm font-body-md font-normal text-on-surface-variant">mm/s</span></span>
+                    </div>
+                  </div>
+                  <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex items-center gap-space-sm shadow-sm">
+                    <div class="w-10 h-10 rounded-lg bg-amber-50 text-secondary flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[20px]">compress</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="font-tech-data-sm text-tech-data-sm text-outline uppercase font-semibold">Wall Thickness</span>
+                      <span class="font-headline-sm text-headline-sm text-on-surface font-mono"
+                        >1.6 <span class="text-body-sm font-body-md font-normal text-on-surface-variant">mm (4 loops)</span></span
+                      >
+                    </div>
+                  </div>
+                  <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex items-center gap-space-sm shadow-sm">
+                    <div class="w-10 h-10 rounded-lg bg-slate-100 text-tertiary flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[20px]">air</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="font-tech-data-sm text-tech-data-sm text-outline uppercase font-semibold">Cooling Turbine</span>
+                      <span class="font-headline-sm text-headline-sm text-on-surface font-mono">100% <span class="text-body-sm font-body-md font-normal text-on-surface-variant">Layer 4+</span></span>
+                    </div>
+                  </div>
+                </div>
+              </main>
+              <!-- COLUMN 3: Cost Analytics, Telemetry & Dispatch (3 cols) -->
+              <aside class="xl:col-span-3 flex flex-col gap-space-md">
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-tech-data-sm text-tech-data-sm uppercase tracking-wider text-outline font-semibold">Estimasi Biaya &amp; Waktu Cetak</span
+                    ><span class="px-space-xs py-0.5 rounded bg-blue-50 text-primary font-tech-data-sm text-tech-data-sm font-mono font-bold">ARS WORKSHOP</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-space-sm">
+                    <div class="bg-surface-container border border-outline-variant rounded-lg p-space-sm flex flex-col">
+                      <span class="font-tech-data-sm text-tech-data-sm text-outline uppercase font-semibold">Estimasi Waktu</span
+                      ><span class="font-headline-sm text-headline-sm text-on-surface font-mono font-bold" id="dispBuildTime">4 Jam 30 Menit</span
+                      ><span class="font-tech-data-sm text-tech-data-sm text-amber-600 font-mono font-semibold">±10 mnt akurasi</span>
+                    </div>
+                    <div class="bg-surface-container border border-outline-variant rounded-lg p-space-sm flex flex-col">
+                      <span class="font-tech-data-sm text-tech-data-sm text-outline uppercase font-semibold">Berat Material</span
+                      ><span class="font-headline-sm text-headline-sm text-on-surface font-mono font-bold" id="dispFilamentMass">184.0 <span class="text-body-sm font-body-md">gram</span></span
+                      ><span class="font-tech-data-sm text-tech-data-sm text-outline font-mono">61.2 meter filamen</span>
+                    </div>
+                  </div>
+                  <div class="bg-blue-50/70 border border-blue-100 rounded-lg p-space-sm flex items-start gap-space-sm">
+                    <span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5">verified</span>
+                    <div class="flex flex-col">
+                      <span class="font-tech-data-md text-tech-data-md text-on-surface font-bold">Jaminan Presisi ±0.05mm ARS</span
+                      ><span class="font-body-sm text-body-sm text-on-surface-variant leading-tight mt-0.5">File Anda diproses langsung di workshop ARS dengan quality check sebelum pengiriman.</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-space-xs font-tech-data-sm text-tech-data-sm">
+                    <div class="flex justify-between text-outline"><span>Distribusi Durasi Cetak</span><span class="font-mono text-on-surface font-semibold">270 Menit Total</span></div>
+                    <div class="w-full h-3 rounded-full bg-surface-container-highest overflow-hidden flex">
+                      <div class="h-full bg-primary" style="width: 48%" title="Dinding 48%"></div>
+                      <div class="h-full bg-secondary" style="width: 32%" title="Infill 32%"></div>
+                      <div class="h-full bg-tertiary" style="width: 14%" title="Support 14%"></div>
+                      <div class="h-full bg-slate-400" style="width: 6%" title="Travel 6%"></div>
+                    </div>
+                    <div class="flex justify-between text-outline text-[11px] pt-0.5 font-mono">
+                      <span class="text-primary font-semibold">■ Dinding 48%</span><span class="text-amber-600 font-semibold">■ Infill 32%</span
+                      ><span class="text-tertiary font-semibold">■ Support 14%</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-md shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-tech-data-sm text-tech-data-sm uppercase tracking-wider text-outline font-semibold">Rincian Biaya Cetak</span
+                    ><span class="material-symbols-outlined text-[18px] text-primary">receipt_long</span>
+                  </div>
+                  <div class="flex flex-col gap-space-xs font-body-md text-body-md">
+                    <div class="flex justify-between py-1 text-on-surface-variant">
+                      <span class="flex items-center gap-space-xs"><span>Bahan Filamen (184g PLA+ Pro)</span></span
+                      ><span class="font-mono text-on-surface font-medium" id="costMaterial">Rp 85.000</span>
+                    </div>
+                    <div class="flex justify-between py-1 text-on-surface-variant">
+                      <span>Biaya Operasional Mesin (4.5 Jam)</span><span class="font-mono text-on-surface font-medium" id="costMachine">Rp 50.000</span>
+                    </div>
+                    <div class="flex justify-between py-1 text-on-surface-variant">
+                      <span>Quality Check &amp; Finishing Support</span><span class="font-mono text-on-surface font-medium">Rp 15.000</span>
+                    </div>
+                    <div class="h-px bg-outline-variant my-space-xs"></div>
+                    <div class="flex justify-between items-baseline pt-1">
+                      <div class="flex flex-col">
+                        <span class="font-headline-sm text-headline-sm text-on-surface font-bold leading-none">Total Biaya</span
+                        ><span class="font-tech-data-sm text-tech-data-sm text-outline mt-1">Termasuk QC &amp; PPN</span>
+                      </div>
+                      <span class="font-headline-lg text-headline-lg text-amber-600 font-mono font-bold leading-none" id="costTotal">Rp 150.000</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-space-xs pt-space-xs">
+                    <a
+                      class="btn-micro-hover w-full py-space-md rounded-lg font-headline-sm text-headline-sm bg-primary-container text-on-primary-container hover:bg-blue-700 transition-all flex items-center justify-center gap-space-sm shadow-sm font-bold text-center"
+                      data-path="orders-payment"
+                      href="#"
+                      id="addToQueueBtn"
+                      ><span class="material-symbols-outlined text-[22px]">local_printshop</span><span>Lanjut ke Print &amp; Payment →</span></a
+                    >
+                    <p class="font-tech-data-sm text-tech-data-sm text-on-surface-variant text-center pt-space-xs flex items-center justify-center gap-1">
+                      <span class="material-symbols-outlined text-[14px] text-secondary">shield</span><span>Garansi cetak ulang gratis jika hasil tidak sesuai toleransi</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-space-xs shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-tech-data-sm text-tech-data-sm uppercase tracking-wider text-outline font-semibold">Status Workshop ARS</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span
+                      ><span class="font-tech-data-sm text-tech-data-sm text-amber-600 font-mono font-bold">STASIUN CETAK 04</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-space-xs">
+                    <label class="font-tech-data-sm text-tech-data-sm text-on-surface-variant uppercase font-semibold flex items-center justify-between"
+                      ><span>Preset Profil Cetak / Layer Height</span><span class="text-[11px] font-mono text-primary font-semibold">BBL P2S</span></label
+                    >
+                    <div class="relative flex flex-col bg-white border border-outline-variant rounded-lg shadow-sm">
+                      <div class="flex items-center justify-between px-space-sm py-1.5 border-b border-outline-variant bg-surface-container-low cursor-pointer rounded-t-lg">
+                        <div class="flex items-center gap-1.5 text-on-surface font-body-md text-[13px] font-medium truncate">
+                          <span class="material-symbols-outlined text-[16px] text-outline">keyboard_arrow_down</span><span class="font-mono text-on-surface">* 0.20mm Standard @BBL P2S</span>
+                        </div>
+                      </div>
+                      <div class="flex flex-col p-1 bg-white rounded-b-lg font-body-md text-[13px]">
+                        <div class="flex items-center gap-2 px-2 py-1 text-[11px] font-mono text-outline font-medium">
+                          <span>System presets</span>
+                          <div class="flex-1 h-px bg-outline-variant"></div>
+                        </div>
+                        <div class="flex flex-col gap-0.5 mt-0.5">
+                          <div class="flex items-center gap-1.5 px-2 py-1.5 rounded bg-emerald-50 text-emerald-800 font-medium cursor-pointer transition-colors">
+                            <span class="material-symbols-outlined text-[16px] text-emerald-600">check</span><span class="font-mono">* 0.20mm Standard @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.08mm High Quality @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.12mm High Quality @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.16mm High Quality @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.16mm Standard @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.20mm High Quality @BBL P2S</span>
+                          </div>
+                          <div
+                            class="flex items-center gap-1.5 px-2 pl-6 py-1 rounded text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-mono text-on-surface-variant hover:text-on-surface"
+                          >
+                            <span>0.24mm Standard @BBL P2S</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="../assets/js/slicing-studio.js" defer></script>
+  </body>
+</html>

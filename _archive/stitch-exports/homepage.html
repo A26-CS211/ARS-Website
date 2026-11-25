@@ -1,0 +1,1113 @@
+<!doctype html>
+<html class="scroll-smooth" lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>
+      ARS (Andalan Rapi Sejahtera) - Fabrikasi 3D Presisi &amp; Perakitan Server
+      Fisik
+    </title>
+    <!-- Tailwind CSS v3 with Plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Google Fonts: Strictly Plus Jakarta Sans, Space Grotesk, and JetBrains Mono (NO INTER) -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <!-- Material Symbols for Engineering Icons -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@200..600,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind Configuration -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "sans-serif"],
+              display: ['"Space Grotesk"', "sans-serif"],
+              mono: ['"JetBrains Mono"', "monospace"],
+            },
+            colors: {
+              slate: {
+                850: "#141d2e",
+                950: "#090d16",
+              },
+              brand: {
+                blue: "#0062ff",
+                blueDark: "#004cca",
+                blueLight: "#eef4ff",
+                amber: "#f59e0b",
+                amberDark: "#d97706",
+                amberLight: "#fef3c7",
+                emerald: "#10b981",
+              },
+            },
+            boxShadow: {
+              precision:
+                "0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06)",
+              card: "0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.04)",
+              "tech-hover":
+                "0 12px 30px -4px rgba(0, 98, 255, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.06)",
+            },
+          },
+        },
+      };
+    </script>
+    <style data-purpose="technical-grids">
+      .blueprint-grid {
+        background-size: 24px 24px;
+        background-image:
+          linear-gradient(
+            to right,
+            rgba(0, 98, 255, 0.04) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(0, 98, 255, 0.04) 1px,
+            transparent 1px
+          );
+      }
+      .dot-matrix {
+        background-size: 20px 20px;
+        background-image: radial-gradient(
+          circle,
+          rgba(100, 116, 139, 0.15) 1px,
+          transparent 1px
+        );
+      }
+      .toolpath-lines {
+        background: repeating-linear-gradient(
+          -45deg,
+          rgba(0, 98, 255, 0.03),
+          rgba(0, 98, 255, 0.03) 6px,
+          transparent 6px,
+          transparent 12px
+        );
+      }
+    </style>
+  </head>
+  <body
+    class="font-sans antialiased text-slate-800 bg-[#f8fafc] min-h-screen flex flex-col selection:bg-brand-blue selection:text-white"
+  >
+    <!-- BEGIN: NavigationHeader -->
+    <header
+      class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200"
+      data-purpose="site-navigation"
+    >
+      <!-- Precision Telemetry Micro Header Bar -->
+      <div
+        class="bg-slate-900 text-slate-300 text-[11px] font-mono border-b border-slate-800 px-4 sm:px-8 py-1.5 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-4">
+          <span class="inline-flex items-center gap-1.5 text-slate-200">
+            <span
+              class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"
+            ></span>
+            Workshop Jakarta:
+            <strong class="text-white font-semibold"
+              >Siap Antrean Slicing &amp; Rakit</strong
+            >
+          </span>
+          <span class="hidden md:inline text-slate-500">|</span>
+          <span class="hidden md:inline text-slate-400"
+            >Kalibrasi Toleransi CMM: ±0.05mm</span
+          >
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="text-slate-400"
+            >CS Hotline WA:
+            <a
+              class="text-brand-amber font-semibold hover:underline"
+              href="https://wa.me/628123456789"
+              >+62 812-9800-ARS</a
+            ></span
+          >
+          <span
+            class="hidden sm:inline bg-slate-800 px-2 py-0.5 rounded text-[10px] text-emerald-400 border border-slate-700"
+            >Online 08:00 - 21:00 WIB</span
+          >
+        </div>
+      </div>
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between"
+      >
+        <!-- Brand Logo with Engineering Badge -->
+        <a
+          aria-label="ARS Home"
+          class="flex items-center gap-3.5 group"
+          href="#"
+        >
+          <img
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDijADb47Bh_hO7JCD-DwTJP8s1KB2-wp3Yunr4wzEyEGmcDqm_fpTr4rNL1b4CrtpV1wh8tNx4LeC5vHpCAYDEVRPqQWe7SU-KbV3e_Pkv_68itdzyq6NHHP0FiL9RP3v8nQ9lkD7VlB-KplAlS_1JK2lyswy8TVrndgqp2J5SC0L5ZHm6m2Ff0MQqrEJLMGEUNTib7K6smekMSXnnh2xeRsIbnK7JnXyHBw-wY2PFiA3E6iucUY3gYw"
+            alt="ARS - Andalan Rapi Sejahtera Logo"
+            class="h-10 w-auto object-contain"
+          />
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <span
+                class="text-base font-display font-bold text-slate-900 tracking-tight"
+                >ANDALAN RAPI SEJAHTERA</span
+              >
+              <span
+                class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-blue-50 text-brand-blue border border-blue-200 uppercase tracking-wider"
+                >LAB IT &amp; 3D</span
+              >
+            </div>
+            <span class="text-[11px] text-slate-500 font-mono tracking-tight"
+              >Precision Additive Lab &amp; Physical Server Builder</span
+            >
+          </div>
+        </a>
+        <!-- Desktop Navigation Menu -->
+        <nav
+          aria-label="Main Navigation"
+          class="hidden xl:flex items-center space-x-7 text-sm font-semibold text-slate-600"
+        >
+          <a
+            class="text-brand-blue font-bold flex items-center gap-1.5"
+            href="#home"
+          >
+            Beranda
+          </a>
+          <a
+            class="hover:text-brand-blue transition-colors flex items-center gap-1"
+            href="#services"
+          >
+            Layanan Kami
+          </a>
+          <a
+            class="hover:text-brand-blue transition-colors flex items-center gap-1.5"
+            href="#slicing"
+          >
+            <span>3D Slicing Studio</span>
+            <span
+              class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-amber-100 text-amber-900 border border-amber-300"
+              >v2.4 Auto</span
+            >
+          </a>
+
+          <a class="hover:text-brand-blue transition-colors" href="#konsultasi"
+            >Konsultasi Server AI</a
+          >
+          <a
+            class="hover:text-brand-blue transition-colors"
+            href="#order-status"
+            >Cek Status Order</a
+          >
+        </nav>
+        <!-- Header Actions -->
+        <div class="flex items-center space-x-3">
+          <a
+            class="hidden sm:inline-flex items-center justify-center px-3.5 py-2 rounded-md text-xs font-mono font-semibold text-slate-700 hover:text-brand-blue hover:bg-slate-100 border border-slate-200 transition"
+            href="#login"
+          >
+            Masuk
+          </a>
+          <a
+            class="inline-flex items-center justify-center px-4 py-2 sm:px-4 sm:py-2 rounded-md text-xs font-mono font-bold text-white bg-brand-blue hover:bg-brand-blueDark border border-blue-700 shadow-sm transition-all transform active:scale-95 gap-1.5"
+            href="#contact"
+          >
+            <span class="material-symbols-outlined text-[16px]"
+              >build_circle</span
+            >
+            Mulai Konsultasi
+          </a>
+        </div>
+      </div>
+    </header>
+    <!-- END: NavigationHeader -->
+    <main class="flex-grow">
+      <!-- BEGIN: HeroSection (Industrial Precision Aesthetic) -->
+      <section
+        class="relative bg-white border-b border-slate-200 overflow-hidden text-slate-900 py-14 sm:py-20 lg:py-24"
+        data-purpose="hero-banner"
+        id="home"
+      >
+        <!-- Technical Blueprint Grid -->
+        <div
+          class="absolute inset-0 blueprint-grid pointer-events-none opacity-80"
+        ></div>
+        <div
+          class="absolute top-0 right-1/4 w-96 h-96 bg-blue-50/70 rounded-full blur-3xl pointer-events-none -z-10"
+        ></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div
+            class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center"
+          >
+            <!-- Hero Left Column: Authoritative Engineering Copy -->
+            <div class="lg:col-span-7 flex flex-col justify-center text-left">
+              <!-- Badges Bar -->
+              <div class="flex flex-wrap items-center gap-2 mb-4">
+                <span
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-900 text-white font-mono text-[11px] font-semibold tracking-wider"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  PHYSICAL HARDWARE WORKSHOP
+                </span>
+                <span
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-50 text-brand-blue border border-blue-200 font-mono text-[11px] font-medium"
+                >
+                  ISO/DIN Metric Standard
+                </span>
+              </div>
+              <!-- Main Technical Headline -->
+              <h1
+                class="text-3xl sm:text-4xl lg:text-[3.25rem] font-display font-extrabold tracking-tight text-slate-950 leading-[1.12]"
+              >
+                Fabrikasi 3D Presisi &amp; Rakit Infrastruktur
+                <span
+                  class="text-brand-blue underline decoration-brand-amber decoration-4 underline-offset-4"
+                  >Server Fisik</span
+                >
+                untuk Bisnis
+              </h1>
+              <p
+                class="mt-5 text-slate-600 text-base sm:text-lg max-w-2xl font-normal leading-relaxed"
+              >
+                Mitra workshop teknik terpercaya untuk manufaktur suku cadang
+                akurat bertoleransi mikron (±0.05mm), perakitan server
+                rackmount/tower bergaransi resmi, dan penataan jaringan data
+                center kantor tanpa kompromi.
+              </p>
+              <!-- Action CTA Group -->
+              <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                <a
+                  class="px-6 py-3.5 bg-brand-blue hover:bg-brand-blueDark text-white font-mono font-bold text-xs sm:text-sm rounded border border-blue-700 shadow-sm transition-all duration-150 flex items-center gap-2 active:translate-y-0.5"
+                  href="#slicing"
+                >
+                  <span class="material-symbols-outlined text-[18px]"
+                    >view_in_ar</span
+                  >
+                  Upload Model &amp; Auto-Slicing →
+                </a>
+                <a
+                  class="px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-800 font-mono font-semibold text-xs sm:text-sm rounded border border-slate-300 shadow-sm transition-all duration-150 flex items-center gap-2 hover:border-slate-400"
+                  href="#services"
+                >
+                  <span
+                    class="material-symbols-outlined text-[18px] text-brand-blue"
+                    >dns</span
+                  >
+                  Simulasi Spesifikasi Server
+                </a>
+              </div>
+              <!-- Live Hardware Spec Pills & Telemetry Ticker -->
+              <div
+                class="mt-10 pt-6 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3"
+              >
+                <div class="p-3 bg-[#f8fafc] border border-slate-200 rounded">
+                  <span
+                    class="block text-[10px] font-mono uppercase tracking-wider text-slate-500"
+                    >Akurasi CMM</span
+                  >
+                  <span class="font-mono font-bold text-slate-900 text-sm"
+                    >±0.05 mm</span
+                  >
+                  <span class="block text-[10px] text-emerald-600 font-medium"
+                    >Mikron Terkalibrasi</span
+                  >
+                </div>
+                <div class="p-3 bg-[#f8fafc] border border-slate-200 rounded">
+                  <span
+                    class="block text-[10px] font-mono uppercase tracking-wider text-slate-500"
+                    >Teknologi Cetak</span
+                  >
+                  <span class="font-mono font-bold text-slate-900 text-sm"
+                    >CoreXY &amp; SLA</span
+                  >
+                  <span class="block text-[10px] text-slate-500 font-medium"
+                    >Engineering Grade</span
+                  >
+                </div>
+                <div class="p-3 bg-[#f8fafc] border border-slate-200 rounded">
+                  <span
+                    class="block text-[10px] font-mono uppercase tracking-wider text-slate-500"
+                    >Server Chassis</span
+                  >
+                  <span class="font-mono font-bold text-slate-900 text-sm"
+                    >1U - 4U / Tower</span
+                  >
+                  <span class="block text-[10px] text-brand-blue font-medium"
+                    >Enterprise RAID</span
+                  >
+                </div>
+                <div class="p-3 bg-[#f8fafc] border border-slate-200 rounded">
+                  <span
+                    class="block text-[10px] font-mono uppercase tracking-wider text-slate-500"
+                    >Jaminan Mutu</span
+                  >
+                  <span class="font-mono font-bold text-slate-900 text-sm"
+                    >100% Garansi</span
+                  >
+                  <span class="block text-[10px] text-amber-600 font-medium"
+                    >Cetak Ulang Presisi</span
+                  >
+                </div>
+              </div>
+            </div>
+            <!-- Hero Right Column: Rich Interactive Workshop Monitor Card -->
+            <div class="lg:col-span-5 flex justify-center lg:justify-end">
+              <div
+                class="w-full max-w-lg bg-white rounded-lg border-2 border-slate-300 shadow-card overflow-hidden"
+                data-purpose="workshop-monitor-card"
+              >
+                <!-- Terminal Header -->
+                <div
+                  class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between text-xs font-mono text-slate-300"
+                >
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span
+                      class="w-2.5 h-2.5 rounded-full bg-emerald-400"
+                    ></span>
+                    <span class="text-slate-300 font-bold ml-1"
+                      >ARS-ENGINE // NODE_01</span
+                    >
+                  </div>
+                  <span
+                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] border border-emerald-800"
+                  >
+                    <span
+                      class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"
+                    ></span>
+                    PRINTING JOB ACTIVE
+                  </span>
+                </div>
+                <!-- Job Spec Strip -->
+                <div
+                  class="bg-slate-50 px-4 py-2 border-b border-slate-200 flex items-center justify-between text-[11px] font-mono text-slate-600"
+                >
+                  <span
+                    >File:
+                    <strong class="text-slate-900 font-semibold"
+                      >BRACKET_SERVO_MOUNT_v3.STEP</strong
+                    ></span
+                  >
+                  <span class="text-brand-blue font-bold"
+                    >Layer 842 / 1,250</span
+                  >
+                </div>
+                <!-- Toolpath Preview Canvas / Viewport Simulation -->
+                <div
+                  class="relative bg-slate-950 text-white p-5 toolpath-lines border-b border-slate-800"
+                >
+                  <!-- Geometric Isometric Wireframe Visualization -->
+                  <div class="relative h-44 flex items-center justify-center">
+                    <!-- Grid coordinates overlay -->
+                    <div
+                      class="absolute top-2 left-2 font-mono text-[9px] text-slate-400"
+                    >
+                      X: 148.20 mm<br />
+                      Y: 092.40 mm<br />
+                      Z: 042.10 mm
+                    </div>
+                    <div
+                      class="absolute top-2 right-2 font-mono text-[9px] text-emerald-400 text-right"
+                    >
+                      SPEED: 180 mm/s<br />
+                      FLOW: 99.8%<br />
+                      INFILL: 40% GYROID
+                    </div>
+                    <!-- Central 3D Visualizer -->
+                    <div class="relative flex flex-col items-center">
+                      <div
+                        class="w-28 h-28 border border-brand-blue/60 rounded relative flex items-center justify-center bg-blue-950/30"
+                      >
+                        <svg
+                          class="w-20 h-20 text-brand-blue stroke-current fill-none stroke-[1.2]"
+                          viewBox="0 0 24 24"
+                        >
+                          <polygon
+                            points="12 2 2 7 12 12 22 7 12 2"
+                            stroke-linejoin="round"
+                          ></polygon>
+                          <polyline
+                            points="2 17 12 22 22 17"
+                            stroke-linejoin="round"
+                          ></polyline>
+                          <polyline
+                            points="2 12 12 17 22 12"
+                            stroke-linejoin="round"
+                          ></polyline>
+                        </svg>
+                        <!-- Laser / Extruder Nozzle Target Indicator -->
+                        <div
+                          class="absolute -top-1 -right-1 w-3 h-3 border-r-2 border-t-2 border-amber-400"
+                        ></div>
+                        <div
+                          class="absolute -bottom-1 -left-1 w-3 h-3 border-l-2 border-b-2 border-amber-400"
+                        ></div>
+                      </div>
+                      <span class="font-mono text-[10px] text-slate-400 mt-2"
+                        >CoreXY Toolhead G-Code Inspection: OK</span
+                      >
+                    </div>
+                  </div>
+                  <!-- Live Progress -->
+                  <div class="mt-3">
+                    <div
+                      class="flex justify-between text-[11px] font-mono mb-1 text-slate-300"
+                    >
+                      <span>Progres Ekstrusi Polimer</span>
+                      <span class="font-bold text-amber-400"
+                        >67.3% (Sisa 38m 12s)</span
+                      >
+                    </div>
+                    <div
+                      class="w-full bg-slate-800 rounded-sm h-2 overflow-hidden"
+                    >
+                      <div
+                        class="bg-gradient-to-r from-brand-blue via-sky-400 to-amber-400 h-2 rounded-sm"
+                        style="width: 67.3%"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Telemetry Gauges Grid -->
+                <div
+                  class="grid grid-cols-4 divide-x divide-slate-200 border-b border-slate-200 bg-white text-center font-mono"
+                >
+                  <div class="p-2.5">
+                    <span
+                      class="block text-[9px] uppercase text-slate-500 font-medium"
+                      >Nozzle Temp</span
+                    >
+                    <span class="text-xs font-bold text-slate-900">215°C</span>
+                    <span class="block text-[9px] text-emerald-600"
+                      >Stable</span
+                    >
+                  </div>
+                  <div class="p-2.5">
+                    <span
+                      class="block text-[9px] uppercase text-slate-500 font-medium"
+                      >Bed Temp</span
+                    >
+                    <span class="text-xs font-bold text-slate-900">60°C</span>
+                    <span class="block text-[9px] text-emerald-600"
+                      >PID Active</span
+                    >
+                  </div>
+                  <div class="p-2.5">
+                    <span
+                      class="block text-[9px] uppercase text-slate-500 font-medium"
+                      >Filamen</span
+                    >
+                    <span class="text-xs font-bold text-slate-900">142 g</span>
+                    <span class="block text-[9px] text-slate-500">PETG-CF</span>
+                  </div>
+                  <div class="p-2.5">
+                    <span
+                      class="block text-[9px] uppercase text-slate-500 font-medium"
+                      >Deviasi</span
+                    >
+                    <span class="text-xs font-bold text-emerald-600"
+                      >0.02mm</span
+                    >
+                    <span class="block text-[9px] text-slate-500">In Spec</span>
+                  </div>
+                </div>
+                <!-- Terminal Actions Footer -->
+                <div class="p-3 bg-slate-50 flex items-center justify-between">
+                  <span
+                    class="text-[11px] font-mono text-slate-500 flex items-center gap-1"
+                  >
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Antrean Cetak: 3 Jobs Menunggu
+                  </span>
+                  <a
+                    class="text-[11px] font-mono font-bold text-brand-blue hover:text-brand-blueDark hover:underline flex items-center gap-1"
+                    href="#slicing"
+                  >
+                    Buka ARS Slicing Studio →
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- END: HeroSection -->
+      <!-- BEGIN: CoreServicesGrid (Tangible Hardware focus, NO vague cloud jargon) -->
+      <section
+        class="py-20 bg-[#f8fafc] border-b border-slate-200"
+        data-purpose="services-overview"
+        id="services"
+      >
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <!-- Section Header -->
+          <div class="max-w-3xl mb-14 text-left">
+            <div
+              class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-slate-200 text-slate-800 font-mono text-xs font-semibold uppercase tracking-wider mb-3"
+            >
+              <span
+                class="material-symbols-outlined text-[14px] text-brand-blue"
+                >precision_manufacturing</span
+              >
+              ARS Technical Capabilities
+            </div>
+            <h2
+              class="text-3xl sm:text-4xl font-display font-extrabold text-slate-950 tracking-tight"
+            >
+              3 Layanan Utama Rekayasa Fisik &amp; IT
+            </h2>
+            <p class="mt-3 text-slate-600 text-base leading-relaxed">
+              Kombinasi kemampuan fabrikasi cetak presisi additive dan instalasi
+              server fisik tingkat data center untuk operasional kantor tanpa
+              kendala.
+            </p>
+          </div>
+          <!-- 3 Feature Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Card 1: Jasa 3D Printing & Rapid Prototyping Presisi -->
+            <article
+              class="bg-white rounded-lg border-2 border-slate-200 hover:border-brand-blue transition-all duration-200 shadow-precision flex flex-col justify-between p-7 group"
+              data-purpose="service-card-3d-printing"
+            >
+              <div>
+                <!-- Card Header Badge & Icon -->
+                <div class="flex items-center justify-between mb-5">
+                  <div
+                    class="w-12 h-12 rounded bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center group-hover:scale-105 transition-transform"
+                  >
+                    <span class="material-symbols-outlined text-[26px]"
+                      >view_in_ar</span
+                    >
+                  </div>
+                  <span
+                    class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-1 bg-slate-100 text-slate-700 rounded border border-slate-200"
+                  >
+                    Toleransi ±0.05mm
+                  </span>
+                </div>
+                <h3
+                  class="text-xl font-display font-bold text-slate-900 group-hover:text-brand-blue transition-colors"
+                >
+                  Jasa 3D Printing &amp; Rapid Prototyping Presisi
+                </h3>
+                <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                  Manufaktur aditif suku cadang mesin, bracket custom, enclosure
+                  elektronik, dan prototipe fungsional dengan kalkulasi gramatur
+                  instan.
+                </p>
+                <!-- Technical Bulletpoints -->
+                <div class="mt-6 pt-5 border-t border-slate-100 space-y-2.5">
+                  <div class="flex items-start text-xs text-slate-700">
+                    <span
+                      class="material-symbols-outlined text-brand-blue text-[18px] mr-2 shrink-0"
+                      >check_circle</span
+                    >
+                    <span
+                      ><strong>Upload STL/STEP instan:</strong> Verifikasi mesh
+                      anti-nonmanifold otomatis via studio slicing.</span
+                    >
+                  </div>
+                  <div class="flex items-start text-xs text-slate-700">
+                    <span
+                      class="material-symbols-outlined text-brand-blue text-[18px] mr-2 shrink-0"
+                      >check_circle</span
+                    >
+                    <span
+                      ><strong>Bahan Engineering:</strong> PA12 Carbon Fiber,
+                      PETG-CF, ABS High-Temp, &amp; Tough Engineering
+                      Resin.</span
+                    >
+                  </div>
+                  <div class="flex items-start text-xs text-slate-700">
+                    <span
+                      class="material-symbols-outlined text-brand-blue text-[18px] mr-2 shrink-0"
+                      >check_circle</span
+                    >
+                    <span
+                      ><strong>Finishing Spesialis:</strong> Vapour smoothing,
+                      tap ulir kuningan (heat-set inserts), &amp; perakitan
+                      mekanis.</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <div
+                class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between"
+              >
+                <span class="font-mono text-xs text-slate-500"
+                  >Mulai dari
+                  <strong class="text-slate-900 font-bold"
+                    >Rp 650/gram</strong
+                  ></span
+                >
+                <a
+                  class="font-mono text-xs font-bold text-brand-blue hover:text-brand-blueDark inline-flex items-center gap-1 group-hover:underline"
+                  href="#slicing"
+                >
+                  Kalkulator Biaya →
+                </a>
+              </div>
+            </article>
+            <!-- Card 2: Perancangan & Perakitan Server Fisik -->
+            <article
+              class="bg-white rounded-lg border-2 border-slate-200 hover:border-brand-blue transition-all duration-200 shadow-precision flex flex-col justify-between p-7 group"
+              data-purpose="service-card-server-builder"
+            >
+              <div>
+                <!-- Card Header Badge & Icon -->
+                <div class="flex items-center justify-between mb-5">
+                  <div
+                    class="w-12 h-12 rounded bg-blue-50 border border-blue-200 text-brand-blue flex items-center justify-center group-hover:scale-105 transition-transform"
+                  >
+                    <span class="material-symbols-outlined text-[26px]"
+                      >dns</span
+                    >
+                  </div>
+                  <span
+                    class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-1 bg-blue-50 text-brand-blue rounded border border-blue-200"
+                  >
+                    Hardware Enterprise
+                  </span>
+                </div>
+                <h3
+                  class="text-xl font-display font-bold text-slate-900 group-hover:text-brand-blue transition-colors"
+                >
+                  Perancangan &amp; Perakitan Server Fisik
+                </h3>
+                <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                  Perakitan custom server hardware on-premise kantor: file
+                  sharing instan, virtualisasi Proxmox, database ERP, dan
+                  disaster recovery RAID.
+                </p>
+                <!-- Technical Bulletpoints -->
+                <div class="mt-6 pt-5 border-t border-slate-100 space-y-2.5">
+                  <div class="flex items-start text-xs text-slate-700">
+                    <span
+                      class="material-symbols-outlined text-brand-blue text-[18px] mr-2 shrink-0"
+                      >check_circle</span
+                    >
+                    <span
+                      ><strong>Form Factor Fleksibel:</strong> Rackmount
+                      1U/2U/4U short-depth atau casing Tower Silent untuk ruang
+                      kantor.</span
+                    >
+                  </div>
+                  <div class="flex items-start text-xs text-slate-700">
+                    <span
+                      class="material-symbols-outlined text-brand-blue text-[18px] mr-2 shrink-0"
+                      >check_circle</span
+                    >
+                    <span
+                      ><strong>Redundansi Data:</strong> Konfigurasi RAID 1/5/10
+                      Enterprise NVMe/SAS + hot-swap bay storage.</span
+                    >
+                  </div>
+                  <div class="flex items-start text-xs text-slate-700">
+                    <span
+                      class="material-symbols-outlined text-brand-blue text-[18px] mr-2 shrink-0"
+                      >check_circle</span
+                    >
+                    <span
+                      ><strong>Pengujian 24 Jam:</strong> Stress test burn-in
+                      CPU/ECC RAM &amp; sertifikasi lulus uji beban di
+                      workshop.</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <div
+                class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between"
+              >
+                <span class="font-mono text-xs text-slate-500"
+                  >Garansi Part:
+                  <strong class="text-slate-900 font-bold"
+                    >1 - 3 Tahun</strong
+                  ></span
+                >
+                <a
+                  class="font-mono text-xs font-bold text-brand-blue hover:text-brand-blueDark inline-flex items-center gap-1 group-hover:underline"
+                  href="#services"
+                >
+                  Pilih Konfigurasi →
+                </a>
+              </div>
+            </article>
+            <!-- Card 3: IT Infrastructure & Jaringan Kantor -->
+            <article
+              class="bg-white rounded-lg border-2 border-slate-200 hover:border-brand-blue transition-all duration-200 shadow-precision flex flex-col justify-between p-7 group"
+              data-purpose="service-card-it-support"
+            >
+              <div>
+                <!-- Card Header Badge & Icon -->
+                <div class="flex items-center justify-between mb-5">
+                  <div
+                    class="w-12 h-12 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center group-hover:scale-105 transition-transform"
+                  >
+                    <span class="material-symbols-outlined text-[26px]"
+                      >lan</span
+                    >
+                  </div>
+                  <span
+                    class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-1 bg-emerald-50 text-emerald-800 rounded border border-emerald-200"
+                  >
+                    On-Site Jakarta
+                  </span>
+                </div>
+                <h3
+                  class="text-xl font-display font-bold text-slate-900 group-hover:text-brand-blue transition-colors"
+                >
+                  IT Infrastructure &amp; Jaringan Kantor
+                </h3>
+                <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                  Manajemen perkabelan server rack rapi (cable routing),
+                  instalasi router Mikrotik/Cisco, setup VLAN terisolasi, dan
+                  pemeliharaan on-site rutin.
+                </p>
+                <!-- Technical Bulletpoints -->
+                <div class="mt-6 pt-5 border-t border-slate-100 space-y-2.5">
+                  <div class="flex items-start text-xs text-slate-700">
+                    <span
+                      class="material-symbols-outlined text-brand-blue text-[18px] mr-2 shrink-0"
+                      >check_circle</span
+                    >
+                    <span
+                      ><strong>Setup Mikrotik / Switch L2/L3:</strong>
+                      Konfigurasi bandwidth management, firewall, &amp; failover
+                      dual ISP.</span
+                    >
+                  </div>
+                  <div class="flex items-start text-xs text-slate-700">
+                    <span
+                      class="material-symbols-outlined text-brand-blue text-[18px] mr-2 shrink-0"
+                      >check_circle</span
+                    >
+                    <span
+                      ><strong>Rapi &amp; Standar Data Center:</strong> Patch
+                      panel termination, Velcro wiring, dan penomoran port
+                      jelas.</span
+                    >
+                  </div>
+                  <div class="flex items-start text-xs text-slate-700">
+                    <span
+                      class="material-symbols-outlined text-brand-blue text-[18px] mr-2 shrink-0"
+                      >check_circle</span
+                    >
+                    <span
+                      ><strong>SLA Dukungan Darurat:</strong> Kunjungan teknisi
+                      workshop langsung untuk mitigasi downtime kritis.</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <div
+                class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between"
+              >
+                <span class="font-mono text-xs text-slate-500"
+                  >Respon SLA:
+                  <strong class="text-slate-900 font-bold"
+                    >&lt; 2 Jam</strong
+                  ></span
+                >
+                <a
+                  class="font-mono text-xs font-bold text-brand-blue hover:text-brand-blueDark inline-flex items-center gap-1 group-hover:underline"
+                  href="#services"
+                >
+                  Konsultasi Jaringan →
+                </a>
+              </div>
+            </article>
+          </div>
+          <!-- Trust Badges Strip -->
+          <div
+            class="mt-12 bg-white border border-slate-200 rounded-lg p-5 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-slate-700"
+          >
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-brand-blue"></span>
+              <span
+                >Perlindungan Hak Cipta File CAD (Non-Disclosure Agreement
+                Terjamin)</span
+              >
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-brand-blue"></span>
+              <span
+                >Pengujian Komponen Server Resmi Garansi Distributor
+                Indonesia</span
+              >
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-brand-blue"></span>
+              <span
+                >Dukungan Teknis Langsung Teknisi Workshop, Bukan Bot Pihak
+                Ketiga</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- END: CoreServicesGrid -->
+      <!-- BEGIN: WorkshopCapabilitiesSection (Proof of Precision) -->
+
+      <!-- END: WorkshopCapabilitiesSection -->
+      <!-- BEGIN: ConversionCalloutBanner -->
+      <section
+        class="py-14 bg-[#f8fafc]"
+        data-purpose="cta-section"
+        id="contact"
+      >
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <!-- Sleek Technical Navy Accent Card -->
+          <div
+            class="bg-slate-900 text-white rounded-lg p-8 sm:p-12 border-2 border-slate-800 shadow-xl relative overflow-hidden"
+          >
+            <!-- Blueprint Grid accent on card -->
+            <div
+              class="absolute inset-0 blueprint-grid opacity-15 pointer-events-none"
+            ></div>
+            <div
+              class="absolute -right-10 -bottom-10 w-72 h-72 bg-brand-blue/20 rounded-full blur-3xl pointer-events-none"
+            ></div>
+            <div
+              class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8"
+            >
+              <div class="max-w-xl">
+                <div
+                  class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-brand-blue text-white font-mono text-[10px] font-bold tracking-widest uppercase mb-3"
+                >
+                  Konsultasi Engineering
+                </div>
+                <h3
+                  class="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-tight"
+                >
+                  Punya File CAD Suku Cadang atau Butuh Server Kantor Siap
+                  Pakai?
+                </h3>
+                <p
+                  class="mt-2 text-sm text-slate-300 font-normal leading-relaxed"
+                >
+                  Upload file 3D (.STL/.STEP) Anda untuk estimasi instan atau
+                  hubungi teknisi ARS untuk survei &amp; spesifikasi hardware
+                  server kantor hari ini.
+                </p>
+              </div>
+              <!-- CTAs -->
+              <div
+                class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0"
+              >
+                <a
+                  class="px-5 py-3.5 bg-brand-blue hover:bg-brand-blueDark text-white font-mono font-bold text-xs rounded border border-blue-600 transition flex items-center justify-center gap-2 shadow-sm"
+                  href="#slicing"
+                >
+                  <span class="material-symbols-outlined text-[18px]"
+                    >calculate</span
+                  >
+                  Mulai Slicing 3D Instan
+                </a>
+                <a
+                  class="px-5 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono font-semibold text-xs rounded border border-slate-700 transition flex items-center justify-center gap-2"
+                  href="https://wa.me/628123456789"
+                >
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  Konsultasi WA Teknisi
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- END: ConversionCalloutBanner -->
+    </main>
+    <!-- BEGIN: Professional Technical Footer -->
+    <footer
+      class="bg-white text-slate-600 border-t border-slate-200 text-xs font-sans"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div
+          class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-slate-200"
+        >
+          <!-- Brand & Workshop Specs Column -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <img
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDijADb47Bh_hO7JCD-DwTJP8s1KB2-wp3Yunr4wzEyEGmcDqm_fpTr4rNL1b4CrtpV1wh8tNx4LeC5vHpCAYDEVRPqQWe7SU-KbV3e_Pkv_68itdzyq6NHHP0FiL9RP3v8nQ9lkD7VlB-KplAlS_1JK2lyswy8TVrndgqp2J5SC0L5ZHm6m2Ff0MQqrEJLMGEUNTib7K6smekMSXnnh2xeRsIbnK7JnXyHBw-wY2PFiA3E6iucUY3gYw"
+                alt="ARS Logo"
+                class="h-8 w-auto object-contain"
+              /><span
+                class="font-display font-bold text-slate-900 text-sm tracking-tight"
+                >Andalan Rapi Sejahtera</span
+              >
+            </div>
+            <p class="text-slate-500 text-[11px] leading-relaxed">
+              Workshop manufaktur aditif &amp; perakitan sistem server
+              on-premise mandiri. Standar toleransi akurat mikron industri dan
+              sertifikasi uji hardware.
+            </p>
+            <div class="pt-2 font-mono text-[10px] text-slate-500">
+              <span class="block"
+                >Reg. Workshop ID: <strong>ARS-ID-JKT-09</strong></span
+              >
+              <span class="block text-emerald-600 font-medium"
+                >Status: Operasional &amp; Terkalibrasi</span
+              >
+            </div>
+          </div>
+          <!-- Links Column 1: Layanan Spesialis -->
+          <div>
+            <h5
+              class="text-slate-900 font-display font-bold text-xs uppercase tracking-wider mb-3"
+            >
+              Layanan Spesialis
+            </h5>
+            <ul class="space-y-2 text-[11px]">
+              <li>
+                <a
+                  class="hover:text-brand-blue transition-colors"
+                  href="#services"
+                  >Jasa 3D Printing PA12 Carbon &amp; PETG</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-brand-blue transition-colors"
+                  href="#services"
+                  >Cetak Resin SLA Resolusi 14K</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-brand-blue transition-colors"
+                  href="#services"
+                  >Rakit Server Rackmount 1U/2U/4U</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-brand-blue transition-colors"
+                  href="#services"
+                  >Konfigurasi Proxmox VE &amp; ZFS RAID</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-brand-blue transition-colors"
+                  href="#services"
+                  >Cable Management &amp; Patch Panel Rapi</a
+                >
+              </li>
+            </ul>
+          </div>
+          <!-- Links Column 2: Navigasi Akun & Portal -->
+          <div>
+            <h5
+              class="text-slate-900 font-display font-bold text-xs uppercase tracking-wider mb-3"
+            >
+              Portal Pelanggan
+            </h5>
+            <ul class="space-y-2 text-[11px]">
+              <li>
+                <a class="hover:text-brand-blue transition-colors" href="#home"
+                  >Beranda Workshop</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-brand-blue transition-colors"
+                  href="#slicing"
+                  >Studio Kalkulator Slicing 3D</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-brand-blue transition-colors"
+                  href="#order-status"
+                  >Tracking Progres Order &amp; Invoice</a
+                >
+              </li>
+              <li>
+                <a class="hover:text-brand-blue transition-colors" href="#login"
+                  >Login Dashboard Partner ARS</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-brand-blue transition-colors"
+                  href="#garansi"
+                  >Klaim Garansi Cetak Ulang</a
+                >
+              </li>
+            </ul>
+          </div>
+          <!-- Workshop Address & Operating Info -->
+          <div>
+            <h5
+              class="text-slate-900 font-display font-bold text-xs uppercase tracking-wider mb-3"
+            >
+              Kontak &amp; Jam Operasional
+            </h5>
+            <div
+              class="text-[11px] text-slate-500 space-y-1.5 leading-relaxed font-mono"
+            >
+              <p class="text-slate-700 font-medium">
+                Layanan &amp; Konsultasi Resmi
+              </p>
+              <p class="pt-1">
+                <strong class="text-slate-800">Jam Kerja:</strong> Senin - Sabtu
+                (08:30 - 20:00 WIB)
+              </p>
+              <p>
+                <strong class="text-slate-800">WhatsApp:</strong> +62
+                812-9800-2771
+              </p>
+              <p>
+                <strong class="text-slate-800">Email:</strong>
+                engineering@ars-solutions.id
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- Bottom Copyright & NDA Statement -->
+        <div
+          class="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] text-slate-500"
+        >
+          <div>
+            © 2025 PT Andalan Rapi Sejahtera. Seluruh Hak Cipta Dilindungi.
+          </div>
+          <div class="flex items-center gap-4 text-[10px] font-mono">
+            <span class="text-slate-700 font-semibold flex items-center gap-1">
+              <span
+                class="material-symbols-outlined text-[13px] text-brand-blue"
+                >lock</span
+              >
+              Kerahasiaan Desain CAD Terlindungi (Strict NDA)
+            </span>
+            <a class="hover:underline" href="#">Kebijakan Privasi</a>
+            <a class="hover:underline" href="#">Syarat Garansi Hardware</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <!-- END: Professional Technical Footer -->
+    <!-- BEGIN: Floating Engineering Consultation Widget -->
+    <aside class="fixed bottom-4 left-4 z-40" data-purpose="chat-widget-button">
+      <button
+        class="flex items-center gap-2.5 px-3.5 py-2 bg-slate-900 text-white rounded shadow-lg border border-slate-700 hover:bg-slate-800 transition duration-150 text-xs font-mono group cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-blue"
+        type="button"
+      >
+        <span
+          class="flex items-center justify-center w-5 h-5 rounded bg-brand-blue text-white"
+        >
+          <span class="material-symbols-outlined text-[14px]"
+            >support_agent</span
+          >
+        </span>
+        <span class="font-bold text-slate-200"
+          >Konsultasi Teknis &amp; Estimasi STL</span
+        >
+        <span
+          class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-0.5"
+        ></span>
+      </button>
+    </aside>
+    <!-- END: Floating Engineering Consultation Widget -->
+  </body>
+</html>

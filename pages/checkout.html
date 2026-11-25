@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="web_dashboard" name="shell-type" />
+    <title>ARS - Checkout &amp; Pembayaran</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <style>
+      @layer base {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        body {
+          overscroll-behavior: none;
+        }
+        main > :first-child {
+          margin-top: 0 !important;
+        }
+        main > :last-child {
+          margin-bottom: 0 !important;
+        }
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-primary": "#ffffff",
+              background: "#f8fafc",
+              surface: "#ffffff",
+              "surface-subtle": "#f1f5f9",
+              primary: "#0066ff",
+              "primary-dark": "#0050cb",
+              "primary-light": "#eff6ff",
+              secondary: "#f59e0b",
+              "secondary-dark": "#d97706",
+              "secondary-light": "#fffbeb",
+              "text-main": "#0f172a",
+              "text-muted": "#475569",
+              "text-light": "#64748b",
+              "border-line": "#e2e8f0",
+              "border-subtle": "#cbd5e1",
+            },
+            fontFamily: {
+              space: ["Space Grotesk", "sans-serif"],
+              inter: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-background font-inter text-text-main antialiased selection:bg-primary-light selection:text-primary">
+    <!-- ASIDE / SIDEBAR -->
+    <aside class="fixed left-0 top-0 h-full w-64 bg-surface z-50 flex flex-col pt-6 pb-6 border-r border-border-line">
+      <div class="px-6 mb-8">
+        <a class="flex items-center gap-3" data-path="home" href="#">
+          <img
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJm66buBlYc56D_LLG746Pao07_r6AXwTd2eFbFv3HmwIXX4lk3i7paAnwOK2sFYzIggnoZh3TPZO378aMv-NCMxsZayOFs1bSXRvBcK2-v2_EG3QwIDRjMOJRKabRCUc238qadMGkq-cwSdcaZ1ErSSgkA6j-JtKWkMKkTE7Ugi6HzN3R6pAIwVg6j7MhMOENJax19gzOeGuPvk_cdifjgdhFWoX8trQk1uBmoW2H7XayxpemYV8PwA"
+            alt="ARS Logo"
+            class="h-8 w-auto object-contain"
+          />
+          <div class="flex flex-col">
+            <div class="flex items-center gap-1">
+              <span class="font-space font-bold text-lg text-text-main tracking-tight leading-none">ARS</span>
+              <span class="text-[10px] bg-amber-100 text-amber-800 font-mono font-semibold px-1 rounded">WORKSHOP</span>
+            </div>
+            <span class="font-inter text-[11px] text-text-light font-medium mt-0.5 leading-tight">Andalan Rapi Sejahtera</span>
+          </div>
+        </a>
+      </div>
+      <!-- Navigation -->
+      <nav class="flex-1 px-4 flex flex-col gap-1.5" data-active-classes="bg-primary-light text-primary font-semibold">
+        <a class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-text-muted hover:bg-slate-50 hover:text-text-main transition-colors text-sm font-medium" data-path="slicing-3d-tool" href="#">
+          <span class="material-symbols-outlined text-[20px] text-slate-400">view_in_ar</span>
+          <span>Slicing 3D Tool</span>
+        </a>
+        <a class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-text-muted hover:bg-slate-50 hover:text-text-main transition-colors text-sm font-medium" data-path="ai-assistant" href="#">
+          <span class="material-symbols-outlined text-[20px] text-slate-400">neurology</span>
+          <span>AI Tech Assistant</span>
+        </a>
+        <a class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-blue-50 text-primary font-semibold text-sm transition-colors border border-blue-100" data-path="orders-payment" href="#">
+          <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &quot;FILL&quot; 1">receipt_long</span>
+          <span>Pesanan &amp; Pembayaran</span>
+        </a>
+        <a class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-text-muted hover:bg-slate-50 hover:text-text-main transition-colors text-sm font-medium" data-path="services" href="#">
+          <span class="material-symbols-outlined text-[20px] text-slate-400">dns</span>
+          <span>Server &amp; IT Support</span>
+        </a>
+      </nav>
+      <!-- Workshop User / Operator Badge -->
+      <div class="px-4 mt-auto">
+        <div class="bg-surface-subtle border border-border-line rounded-xl p-3 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-primary text-[20px]">engineering</span>
+          </div>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="font-inter text-xs font-semibold text-text-main truncate">Budi Santoso</span>
+            <span class="font-inter text-[11px] text-emerald-600 font-medium truncate flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Verified Client
+            </span>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <!-- MAIN WRAPPER -->
+    <div class="pl-64">
+      <!-- TOP HEADER -->
+      <header class="fixed top-0 left-64 right-0 h-16 bg-white/90 backdrop-blur-md z-40 flex items-center justify-between px-8 border-b border-border-line">
+        <div class="flex items-center gap-6">
+          <nav class="flex items-center gap-6 text-sm">
+            <a class="text-text-muted hover:text-text-main font-medium transition-colors" data-path="home" href="#">Beranda</a>
+            <a class="text-text-muted hover:text-text-main font-medium transition-colors" data-path="services" href="#">Layanan ARS</a>
+            <a class="text-text-muted hover:text-text-main font-medium transition-colors" data-path="slicing-3d-tool" href="#">Slicing Engine</a>
+            <a class="text-text-muted hover:text-text-main font-medium transition-colors" data-path="ai-assistant" href="#">Konsultasi Server</a>
+            <a class="text-primary font-semibold border-b-2 border-primary py-4.5" data-path="orders-payment" href="#">Checkout &amp; Bayar</a>
+          </nav>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="hidden sm:flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs text-text-muted bg-slate-100 px-3 py-1.5 rounded-lg border border-border-line">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Workshop Status: Online
+            </span>
+          </div>
+          <div class="h-6 w-px bg-border-line"></div>
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-slate-100 border border-border-line flex items-center justify-center text-text-main">
+              <span class="material-symbols-outlined text-[18px]">person</span>
+            </div>
+            <span class="text-xs font-semibold text-text-main hidden md:inline">PT. Solusi Mandiri</span>
+          </div>
+        </div>
+      </header>
+      <!-- CONTENT BODY -->
+      <main class="w-full pt-16 px-8 py-8 bg-background min-h-screen">
+        <div class="max-w-6xl mx-auto flex flex-col gap-6">
+          <!-- Title & Metadata -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-mono font-bold text-primary uppercase tracking-wide">FAKTUR OPERASIONAL // ARS-2025-INV098</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-xs font-medium text-emerald-600 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">lock</span>
+                  SSL 256-bit Terenkripsi
+                </span>
+              </div>
+              <h1 class="font-space text-2xl md:text-3xl font-bold text-text-main tracking-tight">Checkout &amp; Pembayaran Pesanan</h1>
+            </div>
+            <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border border-border-line shadow-xs">
+              <span class="material-symbols-outlined text-amber-500 text-[20px]">verified</span>
+              <div class="flex flex-col text-left">
+                <span class="text-xs font-bold text-text-main leading-tight">Andalan Rapi Sejahtera (ARS)</span>
+                <span class="text-[11px] text-text-light leading-tight">Jasa 3D Printing &amp; Server Assembly</span>
+              </div>
+            </div>
+          </div>
+          <!-- Stepper -->
+          <div class="w-full bg-white p-3 rounded-xl border border-border-line shadow-xs">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="flex items-center gap-3 p-2.5 rounded-lg bg-blue-50/60 border border-blue-100">
+                <div class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1">check</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="text-[10px] font-mono text-primary uppercase tracking-wider font-semibold">Langkah 01</span>
+                  <span class="text-xs font-bold text-text-main truncate">Slicing &amp; Spek Part</span>
+                </div>
+                <span class="ml-auto text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Selesai</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-lg bg-blue-50/60 border border-blue-100">
+                <div class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &quot;FILL&quot; 1">check</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="text-[10px] font-mono text-primary uppercase tracking-wider font-semibold">Langkah 02</span>
+                  <span class="text-xs font-bold text-text-main truncate">Alamat &amp; Pengiriman</span>
+                </div>
+                <span class="ml-auto text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Tercatat</span>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-lg bg-amber-50 border border-amber-200">
+                <div class="w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <span class="material-symbols-outlined text-[16px]">credit_card</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="text-[10px] font-mono text-amber-700 uppercase tracking-wider font-bold">Langkah 03 • Aktif</span>
+                  <span class="text-xs font-bold text-text-main truncate">Metode Pembayaran</span>
+                </div>
+                <span class="ml-auto flex h-2 w-2 relative">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- 2-COLUMN WORKSPACE -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- LEFT 8 COLS: Items, Dispatch, and Payment -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+              <!-- SECTION 1: MANIFEST PESANAN (RUPIAH) -->
+              <div class="bg-white rounded-xl border border-border-line shadow-xs overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 bg-slate-50/70 border-b border-border-line">
+                  <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-primary text-[22px]">inventory_2</span>
+                    <h2 class="font-space font-bold text-base text-text-main">Manifest Pesanan Layanan ARS</h2>
+                  </div>
+                  <span class="text-xs font-mono font-medium text-text-muted bg-white px-2.5 py-1 rounded border border-border-line">2 Layanan Terkonfirmasi</span>
+                </div>
+                <div class="p-6 flex flex-col gap-4">
+                  <!-- Item 1: 3D Printing Slicing STL -->
+                  <div class="bg-surface rounded-xl p-4 border border-border-line hover:border-blue-300 transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                      <div class="w-16 h-16 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 relative flex items-center justify-center">
+                        <img
+                          class="w-full h-full object-cover"
+                          data-alt="Technical CAD render turbine housing"
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2XrNUtqRF3EnjbGBOgzvvfAmH6KUaUrqOBfma4lwg6qUq7oP1SaY0T-qKeHkZx64g8miJum3HPVkv8CoC6KFWl3ihRWXBRrTXsWNzJit3rcUOhJ8nV66xFalt16_BeEn7APSVehdGzUxdKZxrGT70KHFgpGjAzY4bK_3F-NI-86veMy0Lc9koHWXO8wg0Ihaa03iT0WIqQ4SWnamtpLaM0bz2VpiVWjaDm9AQJ9GJ"
+                        />
+                        <span class="absolute bottom-1 right-1 text-[9px] font-mono bg-blue-600 text-white px-1 rounded font-bold">3D-CAD</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="font-space font-bold text-text-main text-sm">Housing_Turbine_v4.stl</span>
+                          <span class="bg-blue-50 text-primary border border-blue-200 text-[11px] font-mono font-semibold px-2 py-0.5 rounded">PETG-CF</span>
+                          <span class="bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-mono px-2 py-0.5 rounded">0.12mm</span>
+                        </div>
+                        <p class="text-xs text-text-muted mt-1 leading-relaxed">Jasa 3D Printing Presisi Hasil Slicing • Infill 40% Gyroid • Berat Komputasi: 180 gram • Toleransi ±0.05mm</p>
+                        <div class="flex items-center gap-3 mt-2 text-[11px] font-mono text-text-light">
+                          <span>Batch: <strong class="text-text-main">ARS-PRT-04</strong></span>
+                          <span>Qty: <strong class="text-text-main">1 Unit</strong></span>
+                          <span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Lolos Kalibrasi Bed
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="md:text-right shrink-0">
+                      <span class="text-[11px] text-text-light block font-mono">Biaya Cetak</span>
+                      <span class="font-space text-lg font-bold text-text-main font-mono">Rp 225.000</span>
+                    </div>
+                  </div>
+                  <!-- Item 2: Server Hardware & Setup -->
+                  <div class="bg-surface rounded-xl p-4 border border-border-line hover:border-blue-300 transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                      <div class="w-16 h-16 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 relative flex items-center justify-center">
+                        <img
+                          class="w-full h-full object-cover"
+                          data-alt="Server IT Infrastructure rack"
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgBWY8UFjSCyaZ4xsq00n9qvYePUi-VEfqAwtrMliWjWa6LV7wxduOCNOcEH-BDF3LEvs1EkQujfscpyquVLTXR_sySGEExwl1_IOWJREu2Za2p9EHR0h3FMDewRSZYIs0BMpXjE1I6b9vqJCthu1GEPKH7EJFtadOe6aEijMsU52kQnxus5TmwkOGxPyKExmfgDh1NiUFBPAlPwZcZIgG5s7Jxj-7WXIZrkVygx7M"
+                        />
+                        <span class="absolute bottom-1 right-1 text-[9px] font-mono bg-slate-800 text-white px-1 rounded font-bold">IT-SRV</span>
+                      </div>
+                      <div class="flex flex-col">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="font-space font-bold text-text-main text-sm">Jasa Setup &amp; Perakitan Server</span>
+                          <span class="bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-mono font-semibold px-2 py-0.5 rounded">Jasa Onsite</span>
+                        </div>
+                        <p class="text-xs text-text-muted mt-1 leading-relaxed">
+                          Setup OS, konfigurasi BIOS/RAID, cable management di rack, instalasi jaringan &amp; uji stabilitas. (Part &amp; hardware disediakan oleh klien)
+                        </p>
+                        <div class="flex items-center gap-3 mt-2 text-[11px] font-mono text-text-light">
+                          <span>Layanan: <strong class="text-text-main">Onsite / Workshop</strong></span>
+                          <span>Garansi: <strong class="text-text-main">30 Hari Fisik</strong></span>
+                          <span class="text-primary font-semibold">Teknisi Standby</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="md:text-right shrink-0">
+                      <span class="text-[11px] text-text-light block font-mono">Biaya Setup &amp; Jasa</span>
+                      <span class="font-space text-lg font-bold text-text-main font-mono">Rp 450.000</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- SECTION 2: PENGIRIMAN & EKSPEDISI WORKSHOP -->
+              <div class="bg-white rounded-xl border border-border-line shadow-xs overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 bg-slate-50/70 border-b border-border-line">
+                  <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-amber-500 text-[22px]">local_shipping</span>
+                    <h2 class="font-space font-bold text-base text-text-main">Tujuan Pengiriman &amp; Standar Packing</h2>
+                  </div>
+                  <button class="text-xs font-semibold text-primary hover:underline flex items-center gap-1" type="button">
+                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                    Ubah Alamat
+                  </button>
+                </div>
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="bg-slate-50 p-4 rounded-xl border border-border-line flex flex-col justify-between">
+                    <div>
+                      <span class="text-[11px] font-mono text-text-light uppercase tracking-wider block mb-1 font-semibold">Tujuan Pengantaran / Klien</span>
+                      <h3 class="font-space font-bold text-text-main text-sm">PT. Solusi Mandiri Teknologi</h3>
+                      <p class="text-xs text-text-muted mt-1 leading-relaxed">
+                        Gedung Cyber 2 Lantai 8, R. 802<br />
+                        Jl. HR Rasuna Said Blok X-5 No. 13<br />
+                        Jakarta Selatan 12950 • Indonesia
+                      </p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-border-line flex items-center gap-2 text-text-muted text-xs">
+                      <span class="material-symbols-outlined text-[16px] text-primary">person</span>
+                      <span>Penerima: Bapak Budi Santoso (0812-9844-xxxx)</span>
+                    </div>
+                  </div>
+                  <div class="bg-slate-50 p-4 rounded-xl border border-border-line flex flex-col justify-between">
+                    <div>
+                      <span class="text-[11px] font-mono text-text-light uppercase tracking-wider block mb-1 font-semibold">Metode Kurir Workshop ARS</span>
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-space font-bold text-text-main text-sm">Kurir Workshop Express</span>
+                        <span class="material-symbols-outlined text-amber-500 text-[18px]">verified</span>
+                      </div>
+                      <p class="text-xs text-text-muted mt-1 leading-relaxed">
+                        Packing kayu custom part presisi, bubble wrap berlapis anti-statis ESD, aman untuk komponen elektronik &amp; hasil cetak 3D.
+                      </p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-border-line flex items-center justify-between text-xs">
+                      <span class="font-mono text-emerald-700 font-semibold">Estimasi: Hari Ini / Same Day</span>
+                      <span class="font-mono text-text-main font-bold">Rp 45.000</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- SECTION 3: METODE PEMBAYARAN -->
+              <div class="bg-white rounded-xl border border-border-line shadow-xs overflow-hidden" id="payment-section">
+                <div class="flex items-center justify-between px-6 py-4 bg-slate-50/70 border-b border-border-line">
+                  <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-primary text-[22px]">payments</span>
+                    <h2 class="font-space font-bold text-base text-text-main">Pilih Metode Pembayaran</h2>
+                  </div>
+                  <span class="text-xs font-mono font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Otomatis Terverifikasi
+                  </span>
+                </div>
+                <div class="p-6">
+                  <!-- 3 Payment Option Tabs -->
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6" id="payment-tabs">
+                    <!-- Tab 1: Virtual Account / Bank Transfer -->
+                    <button
+                      class="payment-tab-btn flex flex-col items-center justify-center p-4 rounded-xl border-2 border-primary bg-blue-50/50 text-text-main transition-all text-center"
+                      id="tab-btn-va"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[26px] text-primary mb-1">account_balance</span>
+                      <span class="text-xs font-bold">Transfer Bank &amp; VA</span>
+                      <span class="text-[11px] text-text-light mt-0.5">BCA, Mandiri, BRI, BNI</span>
+                    </button>
+                    <!-- Tab 2: QRIS -->
+                    <button
+                      class="payment-tab-btn flex flex-col items-center justify-center p-4 rounded-xl border border-border-line bg-surface hover:bg-slate-50 text-text-muted transition-all text-center"
+                      id="tab-btn-qris"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[26px] text-slate-400 mb-1">qr_code_scanner</span>
+                      <span class="text-xs font-bold text-text-main">QRIS Instant</span>
+                      <span class="text-[11px] text-text-light mt-0.5">Gopay, OVO, ShopeePay, Dana</span>
+                    </button>
+                    <!-- Tab 3: Corporate PO / Net 30 -->
+                    <button
+                      class="payment-tab-btn flex flex-col items-center justify-center p-4 rounded-xl border border-border-line bg-surface hover:bg-slate-50 text-text-muted transition-all text-center"
+                      id="tab-btn-po"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[26px] text-slate-400 mb-1">receipt_long</span>
+                      <span class="text-xs font-bold text-text-main">Invoice PT / PO</span>
+                      <span class="text-[11px] text-text-light mt-0.5">Tempo Net 14/30 Hari</span>
+                    </button>
+                  </div>
+                  <!-- PANEL 1: VIRTUAL ACCOUNT -->
+                  <div class="payment-panel flex flex-col gap-4" id="panel-va">
+                    <span class="text-xs font-semibold text-text-muted">Pilih Rekening Tujuan / Bank Virtual Account:</span>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <label class="flex flex-col items-center p-3 rounded-lg border-2 border-primary bg-blue-50/40 cursor-pointer text-center">
+                        <input checked="" class="text-primary mb-1" name="bank_option" type="radio" />
+                        <span class="font-bold text-xs text-text-main">BCA</span>
+                        <span class="text-[10px] text-text-light">VA Otomatis</span>
+                      </label>
+                      <label class="flex flex-col items-center p-3 rounded-lg border border-border-line bg-white hover:bg-slate-50 cursor-pointer text-center">
+                        <input class="text-primary mb-1" name="bank_option" type="radio" />
+                        <span class="font-bold text-xs text-text-main">Mandiri</span>
+                        <span class="text-[10px] text-text-light">Livin' Bill</span>
+                      </label>
+                      <label class="flex flex-col items-center p-3 rounded-lg border border-border-line bg-white hover:bg-slate-50 cursor-pointer text-center">
+                        <input class="text-primary mb-1" name="bank_option" type="radio" />
+                        <span class="font-bold text-xs text-text-main">BRI</span>
+                        <span class="text-[10px] text-text-light">BRIVA</span>
+                      </label>
+                      <label class="flex flex-col items-center p-3 rounded-lg border border-border-line bg-white hover:bg-slate-50 cursor-pointer text-center">
+                        <input class="text-primary mb-1" name="bank_option" type="radio" />
+                        <span class="font-bold text-xs text-text-main">BNI</span>
+                        <span class="text-[10px] text-text-light">Virtual Account</span>
+                      </label>
+                    </div>
+                    <div class="p-4 bg-slate-50 border border-border-line rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <span class="text-[11px] font-mono text-text-light block">Nomor Virtual Account BCA (a.n Andalan Rapi Sejahtera):</span>
+                        <span class="font-mono text-xl font-bold text-primary tracking-wider" id="va-number">8801 2948 1022 5001</span>
+                      </div>
+                      <button
+                        class="px-3.5 py-2 rounded-lg bg-white border border-border-line text-xs font-semibold text-text-main hover:bg-slate-100 flex items-center justify-center gap-1.5 shadow-xs"
+                        data-action="copy-va"
+                        type="button"
+                      >
+                        <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                        <span id="copy-btn-text">Salin No. VA</span>
+                      </button>
+                    </div>
+                    <p class="text-[11px] text-text-light leading-relaxed">
+                      * Pembayaran melalui Virtual Account akan otomatis terverifikasi sistem dalam 1-3 menit tanpa perlu upload bukti transfer.
+                    </p>
+                  </div>
+                  <!-- PANEL 2: QRIS INSTANT -->
+                  <div class="payment-panel hidden flex-col gap-4" id="panel-qris">
+                    <div class="p-4 bg-slate-50 border border-border-line rounded-xl flex flex-col sm:flex-row items-center gap-6">
+                      <div class="w-36 h-36 bg-white p-2.5 rounded-lg border border-border-line shadow-xs flex items-center justify-center shrink-0">
+                        <svg class="w-full h-full text-slate-800" fill="currentColor" viewBox="0 0 100 100">
+                          <path d="M10,10 h30 v30 h-30 z M15,15 v20 h20 v-20 z M20,20 h10 v10 h-10 z"></path>
+                          <path d="M60,10 h30 v30 h-30 z M65,15 v20 h20 v-20 z M70,20 h10 v10 h-10 z"></path>
+                          <path d="M10,60 h30 v30 h-30 z M15,65 v20 h20 v-20 z M20,70 h10 v10 h-10 z"></path>
+                          <circle cx="50" cy="50" r="5"></circle>
+                          <rect height="12" width="6" x="47" y="20"></rect>
+                          <rect height="6" width="12" x="72" y="55"></rect>
+                          <rect height="8" width="20" x="55" y="70"></rect>
+                          <circle cx="75" cy="75" r="4"></circle>
+                        </svg>
+                      </div>
+                      <div class="flex flex-col text-center sm:text-left">
+                        <div class="flex items-center justify-center sm:justify-start gap-2">
+                          <span class="font-space font-bold text-text-main text-base">QRIS Standar Bank Indonesia</span>
+                          <span class="bg-red-50 text-red-600 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border border-red-200">REALTIME</span>
+                        </div>
+                        <p class="text-xs text-text-muted mt-1 leading-relaxed">
+                          Mendukung semua aplikasi e-wallet:
+                          <strong>GoPay, OVO, ShopeePay, Dana, LinkAja</strong>
+                          serta Mobile Banking dengan fitur QR scanner.
+                        </p>
+                        <div class="mt-3 flex items-center justify-center sm:justify-start gap-2 text-xs font-mono text-text-light">
+                          <span>NMID: <strong class="text-text-main">ID10202598129</strong></span>
+                          <span>• Merchant: ARS Workshop</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- PANEL 3: CORPORATE PO / INVOICE -->
+                  <div class="payment-panel hidden flex-col gap-4" id="panel-po">
+                    <div class="p-4 bg-slate-50 border border-border-line rounded-xl">
+                      <span class="text-xs font-bold text-text-main">Fasilitas Tempo Korporat (Net 14 / Net 30)</span>
+                      <p class="text-xs text-text-muted mt-1 leading-relaxed">
+                        Khusus rekanan perusahaan, institusi pemerintah, atau B2B yang telah memiliki MoU aktif dengan PT Andalan Rapi Sejahtera. Silakan masukkan nomor PO resmi dan lampirkan dokumen.
+                      </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs font-semibold text-text-muted mb-1">Nomor Purchase Order (PO) Resmi</label>
+                        <input
+                          class="w-full bg-white border border-border-line rounded-lg px-3 py-2 text-xs font-mono focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                          placeholder="Contoh: PO-ARS/SMT/XI/2025"
+                          type="text"
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-text-muted mb-1">Email Finance / Billing Perusahaan</label>
+                        <input
+                          class="w-full bg-white border border-border-line rounded-lg px-3 py-2 text-xs focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                          placeholder="finance@solusimandiri.co.id"
+                          type="email"
+                        />
+                      </div>
+                    </div>
+                    <div
+                      class="p-4 border-2 border-dashed border-border-subtle rounded-xl flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition"
+                    >
+                      <span class="material-symbols-outlined text-[28px] text-text-light mb-1">upload_file</span>
+                      <span class="text-xs font-semibold text-text-main">Unggah File PO bertandatangan (PDF max 10MB)</span>
+                      <span class="text-[11px] text-text-light mt-0.5">Invoice bertempo akan diterbitkan setelah verifikasi tim legal</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- TRUST / JAMINAN WORKSHOP GRID -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-4 bg-white rounded-xl border border-border-line shadow-xs flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-primary shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">verified</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-xs font-bold text-text-main">Presisi Lolos QC</span>
+                    <span class="text-[11px] text-text-muted mt-0.5">Kalibrasi layer mikro toleransi presisi ±0.05mm.</span>
+                  </div>
+                </div>
+                <div class="p-4 bg-white rounded-xl border border-border-line shadow-xs flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">hardware</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-xs font-bold text-text-main">Garansi Rakit Server</span>
+                    <span class="text-[11px] text-text-muted mt-0.5">Jaminan fisik rapi &amp; teknisi standby 30 hari.</span>
+                  </div>
+                </div>
+                <div class="p-4 bg-white rounded-xl border border-border-line shadow-xs flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">description</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-xs font-bold text-text-main">Invoice Resmi PPN</span>
+                    <span class="text-[11px] text-text-muted mt-0.5">Diterbitkan legal oleh Andalan Rapi Sejahtera.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- RIGHT 4 COLS: STICKY ORDER FINANCIALS -->
+            <div class="lg:col-span-4 sticky top-20 flex flex-col gap-4">
+              <div class="bg-white rounded-xl border border-border-line shadow-sm p-6 overflow-hidden relative">
+                <!-- Top accent bar: Gold to Blue -->
+                <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-500 via-amber-400 to-primary"></div>
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-border-line">
+                  <h2 class="font-space font-bold text-base text-text-main">Ringkasan Tagihan</h2>
+                  <span class="text-[11px] font-mono font-semibold text-primary bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">ARS-IDR</span>
+                </div>
+                <!-- Calculation lines: CLEAN TRANSPARENT, NO PROMO/COUPON -->
+                <div class="flex flex-col gap-2.5 text-xs pb-4 border-b border-border-line">
+                  <div class="flex justify-between items-start text-text-muted">
+                    <span class="pr-2">Jasa 3D Print (PETG-CF 180gr)</span>
+                    <span class="font-mono text-text-main font-semibold shrink-0">Rp 225.000</span>
+                  </div>
+                  <div class="flex justify-between items-start text-text-muted">
+                    <span class="pr-2">Jasa Setup &amp; Perakitan Server</span>
+                    <span class="font-mono text-text-main font-semibold shrink-0">Rp 450.000</span>
+                  </div>
+                  <div class="flex justify-between items-start text-text-muted">
+                    <span class="pr-2">Kurir Workshop (Packing Kayu Aman)</span>
+                    <span class="font-mono text-text-main font-semibold shrink-0">Rp 45.000</span>
+                  </div>
+                  <div class="pt-2 flex justify-between items-center text-text-light text-[11px]">
+                    <span>Pajak &amp; Administrasi Workshop</span>
+                    <span class="font-mono font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">Termasuk (Net)</span>
+                  </div>
+                </div>
+                <!-- Total Payable Card Highlight -->
+                <div class="bg-slate-50 border border-border-line rounded-xl p-4 my-4 flex items-end justify-between">
+                  <div>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-text-light block font-semibold">Total Pembayaran</span>
+                    <span class="text-xs text-emerald-700 font-medium flex items-center gap-1 mt-0.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      Transparan Bersih
+                    </span>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-space text-2xl font-bold text-slate-900 tracking-tight block">Rp 720.000</span>
+                    <span class="text-[10px] font-mono text-text-light">IDR (Sudah Final)</span>
+                  </div>
+                </div>
+                <!-- Main High-Contrast Amber / Gold CTA Button -->
+                <button
+                  class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-space font-bold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg shadow-amber-500/20 active:scale-[0.99] transition-all cursor-pointer"
+                  id="pay-button"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[20px] text-slate-950">verified</span>
+                  <span>Konfirmasi &amp; Bayar Rp 720.000</span>
+                </button>
+                <p class="text-[11px] text-text-light text-center mt-3 leading-relaxed">
+                  Dengan menekan konfirmasi, Anda menyetujui SLA pengerjaan cetak presisi dan instalasi server Andalan Rapi Sejahtera.
+                </p>
+                <!-- Queue Availability Status -->
+                <div class="mt-4 pt-3 border-t border-border-line">
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-text-muted font-medium">Kapasitas Antrean Workshop</span>
+                    <span class="font-mono text-primary font-bold text-[11px]">Siap Eksekusi</span>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden border border-slate-200">
+                    <div class="bg-primary h-full rounded-full w-[85%]"></div>
+                  </div>
+                  <div class="flex items-center justify-between mt-1 text-[10px] text-text-light font-mono">
+                    <span>Chamber: Kalibrasi Siap</span>
+                    <span>Est. Kirim: &lt; 24 Jam</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Workshop Guarantee Footnote Card -->
+              <div class="bg-white rounded-xl border border-border-line p-4 flex items-center gap-3 shadow-xs">
+                <div class="w-10 h-10 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
+                  <span class="material-symbols-outlined text-[22px]">workspace_premium</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="text-xs font-bold text-text-main truncate">Workshop Resmi ARS</span>
+                  <span class="text-[11px] text-text-muted truncate">Faktur PPN/Non-PPN siap diterbitkan.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="../assets/js/checkout.js" defer></script>
+  </body>
+</html>

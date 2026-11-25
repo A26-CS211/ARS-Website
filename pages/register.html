@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="web_blank" name="shell-type" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <style>
+      @layer base {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        body {
+          overscroll-behavior: none;
+        }
+        main > :first-child {
+          margin-top: 0 !important;
+        }
+        main > :last-child {
+          margin-bottom: 0 !important;
+        }
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              background: "#F8FAFC",
+              surface: "#FFFFFF",
+              "surface-subtle": "#F8FAFC",
+              "border-subtle": "#E2E8F0",
+              "on-surface": "#0F172A",
+              "on-surface-variant": "#475569",
+              outline: "#64748B",
+              primary: "#0066FF",
+              "primary-hover": "#0052CC",
+              secondary: "#F59E0B",
+              error: "#DC2626",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              margin: "2rem",
+              "space-sm": "0.5rem",
+              "space-xs": "0.25rem",
+              "space-md": "1rem",
+              "gutter-mobile": "1rem",
+              gutter: "1.5rem",
+              "space-lg": "1.5rem",
+              "margin-mobile": "1rem",
+              "space-xl": "2rem",
+            },
+            fontFamily: {
+              "display-lg": ["Space Grotesk", "sans-serif"],
+              "headline-lg": ["Space Grotesk", "sans-serif"],
+              "headline-md": ["Space Grotesk", "sans-serif"],
+              "headline-sm": ["Space Grotesk", "sans-serif"],
+              "body-lg": ["Inter", "sans-serif"],
+              "body-md": ["Inter", "sans-serif"],
+              "body-sm": ["Inter", "sans-serif"],
+              "label-lg": ["JetBrains Mono", "monospace"],
+              "label-md": ["JetBrains Mono", "monospace"],
+              "label-sm": ["JetBrains Mono", "monospace"],
+            },
+            fontSize: {
+              "headline-lg": [
+                "32px",
+                {
+                  lineHeight: "40px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              "headline-sm": ["18px", { lineHeight: "26px", fontWeight: "600" }],
+              "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+              "body-sm": ["12px", { lineHeight: "18px", fontWeight: "400" }],
+              "label-md": [
+                "12px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.04em",
+                  fontWeight: "500",
+                },
+              ],
+              "label-sm": [
+                "10px",
+                {
+                  lineHeight: "14px",
+                  letterSpacing: "0.06em",
+                  fontWeight: "600",
+                },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-[#F8FAFC] font-body-md text-body-md text-[#0F172A] antialiased min-h-screen flex items-center justify-center p-space-md">
+    <main class="w-full max-w-lg bg-white border border-[#E2E8F0] rounded-xl p-space-xl shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+      <div class="flex flex-col w-full">
+        <div class="flex flex-col gap-space-lg">
+          <!-- Header Block -->
+          <div class="flex flex-col gap-space-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label-sm text-label-sm uppercase tracking-widest text-[#0066FF] font-semibold flex items-center gap-space-xs"
+                ><span class="inline-block w-2 h-2 rounded-full bg-[#F59E0B]"></span> PORTAL PENDAFTARAN - ANDALAN RAPI SEJAHTERA</span
+              >
+              <span class="font-label-sm text-label-sm text-[#64748B] font-medium shrink-0">STEP 01 // 02</span>
+            </div>
+            <img
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfdBZjXMZoox3EqioPVQILCunICKfEn9zCMx74IF7ak3i2g5-tSd-iKOmLwv1V3qRGbCiWIM2C1EuQApE9S33K73-H_ovvCsCdBumaN-gII8dFfvcbGM-fkXLNoQcnpudz7J9HxWqlTY02fZcVaDn5lEqtlw7Rq-rOORqx7cjSYK_KT-nvSFM8AEsEld03sVZcAjVx5BJ3a6yXufZOyxtC_Gm71yc4uch6Nugwtyt1GSV514GqarDuHg"
+              alt="ARS - Andalan Rapi Sejahtera"
+              class="h-10 w-auto object-contain mx-auto mb-3"
+            />
+            <h1 class="font-headline-lg text-headline-lg text-[#0F172A] tracking-tight mt-space-xs">Buat Akun ARS</h1>
+            <p class="font-body-md text-body-md text-[#475569]">Daftar untuk akses layanan IT support, perakitan server, dan jasa 3D printing custom.</p>
+          </div>
+          <!-- Registration Form -->
+          <form class="flex flex-col gap-space-md" id="ars-registration">
+            <!-- Identity Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+              <div class="flex flex-col gap-1.5">
+                <label class="font-label-sm text-label-sm uppercase text-[#475569]" for="full-name">Nama Lengkap</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-[#64748B] text-[18px]">badge</span>
+                  <input
+                    class="w-full bg-[#F8FAFC] border border-[#E2E8F0] font-body-md text-body-md text-[#0F172A] pl-10 pr-space-md py-2.5 rounded-lg outline-none transition-all placeholder:text-[#94A3B8] focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/15"
+                    id="full-name"
+                    placeholder="Nama Lengkap Anda"
+                    required=""
+                    type="text"
+                  />
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label class="font-label-sm text-label-sm uppercase text-[#475569]" for="work-email">Email / Kontak</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-[#64748B] text-[18px]">alternate_email</span>
+                  <input
+                    class="w-full bg-[#F8FAFC] border border-[#E2E8F0] font-body-md text-body-md text-[#0F172A] pl-10 pr-space-md py-2.5 rounded-lg outline-none transition-all placeholder:text-[#94A3B8] focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/15"
+                    id="work-email"
+                    placeholder="kontak@perusahaan.com"
+                    required=""
+                    type="email"
+                  />
+                </div>
+              </div>
+            </div>
+            <!-- Password Creation & Dynamic Telemetry Bar -->
+            <div class="flex flex-col gap-1.5">
+              <label class="font-label-sm text-label-sm uppercase text-[#475569] flex justify-between items-center" for="password"
+                ><span>Kata Sandi</span><span class="font-label-sm text-label-sm text-[#64748B] uppercase tracking-wider" id="strength-label">Menunggu Input</span></label
+              >
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3 text-[#64748B] text-[18px]">lock</span>
+                <input
+                  class="w-full bg-[#F8FAFC] border border-[#E2E8F0] font-label-md text-label-md text-[#0F172A] pl-10 pr-10 py-2.5 rounded-lg outline-none transition-all placeholder:text-[#94A3B8] focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/15"
+                  id="password"
+                  placeholder="••••••••••••"
+                  required=""
+                  type="password"
+                />
+                <button class="absolute right-3 text-[#64748B] hover:text-[#0F172A] transition-colors" data-password-toggle="password" type="button">
+                  <span class="material-symbols-outlined text-[18px]">visibility</span>
+                </button>
+              </div>
+              <!-- Multi-segment Strength Meter -->
+              <div class="grid grid-cols-3 gap-1.5 mt-1">
+                <div class="h-1.5 rounded-full bg-[#E2E8F0] transition-colors duration-300" id="bar-1"></div>
+                <div class="h-1.5 rounded-full bg-[#E2E8F0] transition-colors duration-300" id="bar-2"></div>
+                <div class="h-1.5 rounded-full bg-[#E2E8F0] transition-colors duration-300" id="bar-3"></div>
+              </div>
+            </div>
+            <!-- Confirm Password -->
+            <div class="flex flex-col gap-1.5">
+              <label class="font-label-sm text-label-sm uppercase text-[#475569]" for="confirm-password">Konfirmasi Kata Sandi</label>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3 text-[#64748B] text-[18px]">verified_user</span>
+                <input
+                  class="w-full bg-[#F8FAFC] border border-[#E2E8F0] font-label-md text-label-md text-[#0F172A] pl-10 pr-10 py-2.5 rounded-lg outline-none transition-all placeholder:text-[#94A3B8] focus:border-[#0066FF] focus:ring-2 focus:ring-[#0066FF]/15"
+                  id="confirm-password"
+                  placeholder="••••••••••••"
+                  required=""
+                  type="password"
+                />
+                <button class="absolute right-3 text-[#64748B] hover:text-[#0F172A] transition-colors" data-password-toggle="confirm-password" type="button">
+                  <span class="material-symbols-outlined text-[18px]">visibility</span>
+                </button>
+              </div>
+            </div>
+            <!-- Legal Compliance & CAD NDA Clause -->
+            <div class="p-space-sm rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-space-sm">
+              <input class="mt-0.5 w-4 h-4 rounded border-[#CBD5E1] bg-white text-[#0066FF] focus:ring-[#0066FF]/20 transition cursor-pointer" id="compliance-check" required="" type="checkbox" />
+              <label class="font-body-sm text-body-sm text-[#475569] cursor-pointer select-none" for="compliance-check"
+                >Saya menyetujui
+                <a class="text-[#0066FF] hover:underline font-medium" href="#">Syarat &amp; Ketentuan</a>
+                serta
+                <a class="text-[#0066FF] hover:underline font-medium" href="#">Kebijakan Privasi</a>
+                dan
+                <span class="text-[#0F172A] font-medium">Perlindungan Kerahasiaan Desain 3D / File CAD</span>.</label
+              >
+            </div>
+            <!-- Primary CTA Action -->
+            <button
+              class="mt-space-xs w-full py-3 px-space-lg rounded-lg bg-[#0066FF] hover:bg-[#0052CC] text-white font-headline-sm text-headline-sm font-semibold flex items-center justify-center gap-space-xs transition-all duration-200 shadow-sm active:scale-[0.99]"
+              type="submit"
+            >
+              <span>Daftar Akun Sekarang</span><span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </button>
+            <!-- Return Pathway -->
+            <div class="flex items-center justify-center gap-space-xs mt-space-xs">
+              <span class="font-body-sm text-body-sm text-[#475569]">Sudah memiliki akun?</span
+              ><a class="font-label-md text-label-md text-[#0066FF] font-semibold hover:underline inline-flex items-center gap-0.5" href="#"
+                >Masuk<span class="material-symbols-outlined text-[14px]">launch</span></a
+              >
+            </div>
+          </form>
+          <!-- Value Proposition Micro-Widgets -->
+          <div class="mt-space-xs pt-space-md flex flex-col gap-space-sm bg-[#F8FAFC] border-t border-[#E2E8F0] -mx-space-xl -mb-space-xl p-space-lg rounded-b-xl">
+            <div class="flex items-center justify-between">
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-[#64748B]">Keunggulan Layanan ARS</span>
+              <span class="font-label-sm text-label-sm text-[#D97706] flex items-center gap-1 font-semibold"
+                ><span class="material-symbols-outlined text-[14px] text-[#F59E0B]">verified</span> Layanan Resmi ARS</span
+              >
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+              <div class="p-space-sm rounded-lg bg-white border border-[#E2E8F0] flex flex-col gap-1">
+                <div class="flex items-center gap-space-xs text-[#0066FF]">
+                  <span class="material-symbols-outlined text-[18px]">analytics</span><span class="font-label-sm text-label-sm font-semibold">Upload &amp; Slicing Instan</span>
+                </div>
+                <span class="font-body-sm text-body-sm text-[#475569]">Hitung estimasi bahan &amp; biaya otomatis</span>
+              </div>
+              <div class="p-space-sm rounded-lg bg-white border border-[#E2E8F0] flex flex-col gap-1">
+                <div class="flex items-center gap-space-xs text-[#D97706]">
+                  <span class="material-symbols-outlined text-[18px] text-[#F59E0B]">dns</span><span class="font-label-sm text-label-sm font-semibold">Dukungan IT &amp; Server</span>
+                </div>
+                <span class="font-body-sm text-body-sm text-[#475569]">Konsultasi spesifikasi server &amp; infrastruktur</span>
+              </div>
+              <div class="p-space-sm rounded-lg bg-white border border-[#E2E8F0] flex flex-col gap-1">
+                <div class="flex items-center gap-space-xs text-[#0066FF]">
+                  <span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label-sm text-label-sm font-semibold">Garansi Hasil Cetak</span>
+                </div>
+                <span class="font-body-sm text-body-sm text-[#475569]">Hasil presisi dan siap kirim ke seluruh Indonesia</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <script src="../assets/js/register.js" defer></script>
+    </main>
+  </body>
+</html>
