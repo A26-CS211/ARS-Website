@@ -1,31 +1,12 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Cpu, LogIn, Menu, MessageCircle, X } from "lucide-react";
-import { NAV_ITEMS, WHATSAPP_URL } from "../../constants.js";
+import { Cpu, LogIn, Menu, X } from "lucide-react";
+import { NAV_ITEMS } from "../../constants.js";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="bg-slate-900 px-4 py-2 text-[10px] text-slate-300 sm:px-8 sm:text-[11px]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 font-mono">
-          <span className="flex items-center gap-2">
-            <i className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-            Workshop Jakarta{" "}
-            <b className="hidden font-medium text-white sm:inline">
-              · Siap antrean slicing & rakit
-            </b>
-          </span>
-          <a
-            className="shrink-0 text-amber-400 hover:text-amber-300"
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Dispatch ARS · +62 812-5088-7490
-          </a>
-        </div>
-      </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="ARS beranda">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-600 text-white shadow-sm">
@@ -60,13 +41,6 @@ export default function Header() {
             className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             Masuk
-          </Link>
-          <Link
-            to="/konsultasi"
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
-          >
-            <MessageCircle size={15} />
-            Mulai konsultasi
           </Link>
         </div>
         <button
