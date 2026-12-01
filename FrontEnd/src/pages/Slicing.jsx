@@ -3,26 +3,14 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Layers3, SlidersHorizontal, Upload } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, Field, SummaryRow } from "../components/ui/index.jsx";
-
-const materials = [
-  "PETG Technical Black",
-  "PETG-CF (Carbon Fiber)",
-  "ABS Engineering",
-  "PLA+",
-  "PC / Nylon Tough",
-];
-const presets = [
-  "0.20mm Standard @BBL P2S",
-  "0.08mm High Quality",
-  "0.12mm High Quality",
-  "0.16mm Standard",
-  "0.16mm High Quality",
-  "0.20mm High Quality",
-  "0.24mm Standard",
-];
+import materials from "../data/materials.json";
+import presets from "../data/presets.json";
+import materialColors from "../data/materialColors.json";
 
 export default function Slicing() {
   const [material, setMaterial] = useState(materials[0]);
+  const [color, setColor] = useState(materialColors[materials[0]][0]);
+
   const [preset, setPreset] = useState(presets[0]);
   const [pattern, setPattern] = useState("Gyroid");
   const [infill, setInfill] = useState(40);
@@ -77,7 +65,11 @@ export default function Slicing() {
               </p>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <Field label="Material">
-                  <select value={material} onChange={(e) => setMaterial(e.target.value)}>
+                  <select value={material} onChange={(e) => {
+                    const newMaterial = e.target.value;
+                    setMaterial(newMaterial);
+                    setColor(materialColors[newMaterial][0]);
+                  }}>
                     {materials.map((x) => (
                       <option key={x}>{x}</option>
                     ))}
@@ -86,6 +78,13 @@ export default function Slicing() {
                 <Field label="Layer preset">
                   <select value={preset} onChange={(e) => setPreset(e.target.value)}>
                     {presets.map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Warna">
+                  <select value={color} onChange={(e) => setColor(e.target.value)}>
+                    {materialColors[material].map((x) => (
                       <option key={x}>{x}</option>
                     ))}
                   </select>
