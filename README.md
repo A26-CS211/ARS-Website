@@ -1,50 +1,78 @@
-# ARS FrontEnd — PT Andalan Rapi Sejahtera
+# ARS — PT Andalan Rapi Sejahtera
 
-Frontend statis untuk platform **ARS Precision Engineering & IT Operations** (jasa onsite server IT + fabrikasi presisi cetak 3D). Tanpa build step: HTML + Tailwind CDN + satu stylesheet lokal.
+Website **ARS Precision Engineering & IT Operations** menggunakan React/Vite di frontend dan Express di backend. HTML statis lama disimpan terpisah di `legacy/` sebagai referensi.
 
-## Struktur
+## Struktur project
 
-```
+```text
 .
-├─ index.html                  # Landing page (brand identity)
-├─ pages/
-│  ├─ portal.html              # Portal navigasi seluruh halaman
-│  ├─ login.html               # Autentikasi pengguna
-│  ├─ register.html            # Registrasi pengguna
-│  ├─ slicing-studio.html      # Slicing 3D Studio (pre-print configurator)
-│  ├─ konsultasi-chatbot.html  # AI Consultation Chatbot (ARS AI Assistant)
-│  ├─ dashboard.html           # Workspace klien: riwayat & progress cetak
-│  ├─ checkout.html            # Checkout & pembayaran
-│  ├─ faktur-invoice.html      # Faktur / invoice resmi
-│  ├─ tiket-teknisi.html       # Detail tiket & jadwal teknisi onsite
-│  └─ admin-slicing.html       # Admin operations & slicing control
-├─ assets/
-│  ├─ css/style.css            # Design system (token warna, tipografi, pattern)
-│  └─ img/ARS_Logo.png         # Logo resmi
-├─ docs/
-│  ├─ PRD.md                   # Product Requirement Document v1.0.0
-│  └─ AGENT.md                 # Persona & aturan operasional ARS AI Assistant
-├─ design/
-│  └─ ARS-Web.fig              # Source design (Figma)
-└─ _archive/stitch-exports/    # Export mentah Stitch (referensi, jangan diedit)
+├─ backend/                    # Express API, CommonJS
+│  ├─ src/
+│  │  ├─ config/               # PostgreSQL dan inisialisasi skema
+│  │  ├─ modules/auth/         # Route autentikasi
+│  │  └─ server.js             # Entry point Express
+│  ├─ .env.example
+│  ├─ package.json
+│  └─ package-lock.json
+├─ frontend/                   # React + Vite SPA
+│  ├─ src/
+│  │  ├─ app/                  # Routing aplikasi dan konstanta global
+│  │  ├─ components/           # Komponen lintas fitur (layout, UI)
+│  │  ├─ config/               # Integrasi Firebase client
+│  │  ├─ features/             # Komponen/data spesifik fitur
+│  │  │  ├─ account/
+│  │  │  └─ slicing/data/
+│  │  ├─ pages/                # Halaman yang dipetakan ke route
+│  │  ├─ styles/
+│  │  └─ test/
+│  ├─ index.html
+│  ├─ .env.example
+│  ├─ package.json
+│  └─ vite.config.js
+├─ package.json                # npm workspaces & root commands
+├─ package-lock.json           # shared workspace lockfile
+├─ docs/                       # PRD dan panduan operasional
+└─ legacy/                     # HTML/CSS/JS lama, desain, ekspor Stitch
 ```
 
-## Preview lokal
+## Menjalankan secara lokal
+
+Install dependencies sekali dari root (npm workspaces):
 
 ```powershell
-python -m http.server 8000
-# buka http://localhost:8000/
+npm install
 ```
 
-Atau cukup buka `index.html` di browser (butuh koneksi internet untuk Tailwind CDN & Google Fonts).
+Salin `frontend/.env.example` menjadi `frontend/.env` lalu isi konfigurasi Firebase dan URL API. Salin `backend/.env.example` menjadi `backend/.env`, isi PostgreSQL, JWT, dan Firebase Admin, lalu jalankan backend dari root:
 
-## Catatan
+```powershell
+npm run dev:backend
+```
 
-- Halaman root `index.html` adalah landing page dan memakai `assets/css/style.css`.
-- Semua halaman di `pages/` berbagi stylesheet `../assets/css/style.css` dan memakai Tailwind CDN.
-- `pages/portal.html` adalah indeks navigasi seluruh halaman (tanpa navbar, untuk preview cepat).
-- Gambar masih memakai URL `lh3.googleusercontent.com` dari export Stitch.
-- `_archive/stitch-exports/` berisi versi asli hasil export Stitch (`ARS_-_*.html`) termasuk CSS injeksi adblock yang sudah dibersihkan dari `pages/checkout.html`.
+Jalankan frontend dari root:
+
+```powershell
+npm run dev:frontend
+```
+
+File `.env` berisi rahasia dan tidak boleh di-commit.
+
+## Pemeriksaan frontend
+
+Jalankan dari root:
+
+```powershell
+npm test
+npm run lint
+npm run build
+```
+
+## Aturan struktur
+
+- `frontend/src/pages/` berisi komposisi halaman; komponen yang spesifik fitur berada di `features/<fitur>/`.
+- `frontend/src/components/` hanya untuk komponen bersama lintas fitur.
+- `backend/src/modules/<fitur>/` mengelompokkan implementasi API per fitur. Saat ini modul backend yang tersedia adalah autentikasi.
+- `legacy/` hanya untuk referensi; perubahan pada aplikasi aktif dilakukan di `frontend/`.
 
 ## Business constraints (dari `docs/PRD.md`)
 

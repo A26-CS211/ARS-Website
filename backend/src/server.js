@@ -1,0 +1,36 @@
+const dotenv = require("dotenv");
+dotenv.config();
+
+const express = require("express");
+const cors = require("cors");
+const admin = require("firebase-admin");
+const authRoutes = require("./modules/auth/auth.routes");
+const initDB = require("./config/init");
+
+const app = express();
+const PORT = 5000;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Firebase Admin SDK
+admin.initializeApp({
+  credential: admin.credential.cert(
+    JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY),
+  ),
+  projectId: process.env.FIREBASE_PROJECTID,
+});
+
+// Routes
+app.use("/auth", authRoutes);
+
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+// Start server
+app.listen(PORT, async () => {
+  await initDB();
+  console.log(`Server running on http://localhost:${PORT}`);
+});
