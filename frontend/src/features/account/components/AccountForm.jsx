@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ClipboardCheck, FileText, Package, Loader2 } from "lucide-react";
 import { Layout } from "../../../components/layout/AppLayout.jsx";
 import { Field, Pill } from "../../../components/ui/index.jsx";
+import { useAuth } from "../../../contexts/AuthContext.jsx";
 import { auth, googleProvider } from "../../../config/firebase.js";
 import { signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, getIdToken } from "firebase/auth";
 
@@ -10,6 +11,7 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 export default function AccountForm({ register = false }) {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -29,8 +31,7 @@ export default function AccountForm({ register = false }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Auth failed");
 
-      localStorage.setItem("auth_token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
+      login(data.user, data.token);
       setNotice("Berhasil masuk!");
       setTimeout(() => navigate("/"), 800);
     } catch (err) {

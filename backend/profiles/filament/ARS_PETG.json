@@ -1,0 +1,18 @@
+{
+  "filament_type": "PLA",
+  "nozzle_temperature_initial_layer": "220",
+  "nozzle_temperature": "220",
+  "hot_plate_temp_initial_layer": "65",
+  "hot_plate_temp": "65",
+  "cool_plate_temp_initial_layer": "35",
+  "cool_plate_temp": "35",
+  "filament_density": "1.26",
+  "filament_flow_ratio": "0.98",
+  "fan_cooling_layer_time": "80",
+  "fan_max_speed": "80",
+  "fan_min_speed": "60",
+  "slow_down_layer_time": "6",
+  "type": "filament",
+  "name": "ARS_PETG",
+  "from": "User"
+}
