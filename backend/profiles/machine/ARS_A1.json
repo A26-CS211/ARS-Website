@@ -1,0 +1,21 @@
+{
+  "printer_model": "Bambu Lab A1",
+  "printer_variant": "0.4",
+  "printable_area": ["0x0", "256x0", "256x256", "0x256"],
+  "printable_height": "256",
+  "nozzle_diameter": "0.4",
+  "bed_temperature": "60",
+  "max_layer_height": "0.28",
+  "min_layer_height": "0.08",
+  "machine_max_acceleration_extruding": "5000",
+  "machine_max_acceleration_retracting": "5000",
+  "machine_max_acceleration_travel": "10000",
+  "machine_max_jerk_x": "20",
+  "machine_max_jerk_y": "20",
+  "machine_max_jerk_z": "10",
+  "machine_max_jerk_e": "20",
+  "silent_mode": "0",
+  "type": "machine",
+  "name": "ARS_A1",
+  "from": "User"
+}

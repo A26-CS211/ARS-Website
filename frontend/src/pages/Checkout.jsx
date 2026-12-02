@@ -1,73 +1,369 @@
-import { ArrowRight, CreditCard } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { MapPin, CreditCard, AlertCircle } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
-import { PageHeading, SummaryRow } from "../components/ui/index.jsx";
-import { WHATSAPP_URL } from "../app/constants.js";
+import { PageHeading, Field } from "../components/ui/index.jsx";
+import { useAuth } from "../contexts/AuthContext.jsx";
 
 export default function Checkout() {
+  const { user, getIdToken } = useAuth();
+  const navigate = useNavigate();
+
+  const [cartItems, setCartItems] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [addresses, setAddresses] = useState([]);
+  const [selectedAddress, setSelectedAddress] = useState(null);
+  const [showAddressForm, setShowAddressForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState(null);
+
+  const [addressForm, setAddressForm] = useState({
+    label: '',
+    full_name: '',
+    phone: '',
+    address_line1: '',
+    address_line2: '',
+    city: '',
+    province: '',
+    postal_code: '',
+    is_default: false,
+  });
+
+  useEffect(() => {
+    if (user) {
+      fetchData();
+    }
+  }, [user]);
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const token = await getIdToken();
+
+      const [cartRes, addressRes] = await Promise.all([
+        fetch('http://localhost:5000/api/cart', {
+          headers: { 'Authorization': `Bearer ${token}` },
+        }),
+        fetch('http://localhost:5000/api/addresses', {
+          headers: { 'Authorization': `Bearer ${token}` },
+        }),
+      ]);
+
+      const cartData = await cartRes.json();
+      const addressData = await addressRes.json();
+
+      setCartItems(cartData.items || []);
+      setTotal(parseFloat(cartData.total) || 0);
+      setAddresses(addressData.addresses || []);
+
+      const defaultAddr = addressData.addresses?.find(a => a.is_default);
+      if (defaultAddr) setSelectedAddress(defaultAddr.id);
+    } catch (err) {
+      console.error('Fetch data error:', err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSaveAddress = async (e) => {
+    e.preventDefault();
+    setError(null);
+
+    try {
+      const token = await getIdToken();
+      const response = await fetch('http://localhost:5000/api/addresses', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(addressForm),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to save address');
+      }
+
+      setShowAddressForm(false);
+      fetchData();
+      setAddressForm({
+        label: '', full_name: '', phone: '', address_line1: '', address_line2: '',
+        city: '', province: '', postal_code: '', is_default: false,
+      });
+    } catch (err) {
+      console.error('Save address error:', err);
+      setError(err.message);
+    }
+  };
+
+  const handleCheckout = async () => {
+    if (!selectedAddress) {
+      alert('Pilih alamat pengiriman');
+      return;
+    }
+
+    if (cartItems.length === 0) {
+      alert('Keranjang kosong');
+      return;
+    }
+
+    setProcessing(true);
+    setError(null);
+
+    try {
+      const token = await getIdToken();
+
+      // Create orders from cart items
+      for (const item of cartItems) {
+        const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+        await fetch('http://localhost:5000/api/orders', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            item_name: item.item_name,
+            estimated_cost: parseFloat(item.price) * item.quantity,
+            notes: `Checkout from cart. Address ID: ${selectedAddress}`,
+          }),
+        });
+      }
+
+      // Clear cart
+      await fetch('http://localhost:5000/api/cart', {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+
+      alert('Order berhasil dibuat!');
+      navigate('/dashboard');
+    } catch (err) {
+      console.error('Checkout error:', err);
+      setError(err.message || 'Checkout gagal');
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  if (!user) {
+    navigate('/login');
+    return null;
+  }
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="mx-auto max-w-7xl px-4 py-10 text-center">
+          <p className="text-slate-500">Memuat...</p>
+        </div>
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="ARS BILLING · ESTIMASI ORDER"
-          title="Ringkasan checkout"
-          description="Periksa lingkup dan estimasi layanan sebelum menghubungi tim untuk konfirmasi pesanan."
+          eyebrow="CHECKOUT · PEMBAYARAN"
+          title="Checkout"
+          description="Konfirmasi alamat pengiriman dan selesaikan pembayaran."
           icon={CreditCard}
         />
-        <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-            <h2 className="font-display text-lg font-bold text-slate-900">Rincian layanan</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Estimasi transparan tanpa kode promo atau diskon.
-            </p>
-            <div className="mt-5 divide-y divide-slate-100">
-              {[
-                [
-                  "Jasa onsite · racking server 4U",
-                  "Instalasi Debian 12 headless, RAID-1, LACP",
-                  "Rp 450.000",
-                ],
-                [
-                  "Fabrikasi 3D · bracket PETG",
-                  "PETG Technical Black · Gyroid 40% · ±185 g",
-                  "Rp 270.000",
-                ],
-              ].map(([name, desc, price]) => (
-                <div key={name} className="flex flex-wrap items-start justify-between gap-3 py-4">
-                  <div>
-                    <b className="text-sm text-slate-800">{name}</b>
-                    <p className="mt-1 text-xs text-slate-500">{desc}</p>
+
+        {error && (
+          <div className="mb-6 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <AlertCircle size={16} />
+            {error}
+          </div>
+        )}
+
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+          <div className="space-y-6">
+            {/* Address Selection */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-lg font-bold text-slate-900">Alamat Pengiriman</h2>
+                <button
+                  onClick={() => setShowAddressForm(!showAddressForm)}
+                  className="text-sm font-bold text-blue-600 hover:text-blue-500"
+                >
+                  {showAddressForm ? 'Batal' : '+ Tambah Alamat'}
+                </button>
+              </div>
+
+              {showAddressForm && (
+                <form onSubmit={handleSaveAddress} className="mt-5 space-y-4 border-t border-slate-100 pt-5">
+                  <Field label="Label (opsional)">
+                    <input
+                      type="text"
+                      value={addressForm.label}
+                      onChange={(e) => setAddressForm({ ...addressForm, label: e.target.value })}
+                      placeholder="Rumah, Kantor, dll"
+                    />
+                  </Field>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Nama Lengkap">
+                      <input
+                        type="text"
+                        required
+                        value={addressForm.full_name}
+                        onChange={(e) => setAddressForm({ ...addressForm, full_name: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Nomor Telepon">
+                      <input
+                        type="tel"
+                        required
+                        value={addressForm.phone}
+                        onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })}
+                      />
+                    </Field>
                   </div>
-                  <span className="font-mono text-xs font-bold text-slate-800">{price}</span>
+                  <Field label="Alamat Lengkap">
+                    <input
+                      type="text"
+                      required
+                      value={addressForm.address_line1}
+                      onChange={(e) => setAddressForm({ ...addressForm, address_line1: e.target.value })}
+                      placeholder="Jalan, No. Rumah, RT/RW"
+                    />
+                  </Field>
+                  <Field label="Detail Alamat (opsional)">
+                    <input
+                      type="text"
+                      value={addressForm.address_line2}
+                      onChange={(e) => setAddressForm({ ...addressForm, address_line2: e.target.value })}
+                      placeholder="Blok, Unit, Patokan"
+                    />
+                  </Field>
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <Field label="Kota">
+                      <input
+                        type="text"
+                        required
+                        value={addressForm.city}
+                        onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Provinsi">
+                      <input
+                        type="text"
+                        required
+                        value={addressForm.province}
+                        onChange={(e) => setAddressForm({ ...addressForm, province: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Kode Pos">
+                      <input
+                        type="text"
+                        required
+                        value={addressForm.postal_code}
+                        onChange={(e) => setAddressForm({ ...addressForm, postal_code: e.target.value })}
+                      />
+                    </Field>
+                  </div>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={addressForm.is_default}
+                      onChange={(e) => setAddressForm({ ...addressForm, is_default: e.target.checked })}
+                    />
+                    <span className="text-slate-700">Jadikan alamat utama</span>
+                  </label>
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-500"
+                  >
+                    Simpan Alamat
+                  </button>
+                </form>
+              )}
+
+              <div className="mt-5 space-y-3">
+                {addresses.length === 0 ? (
+                  <p className="text-sm text-slate-500">Belum ada alamat tersimpan</p>
+                ) : (
+                  addresses.map((addr) => (
+                    <label
+                      key={addr.id}
+                      className={`flex cursor-pointer gap-3 rounded-lg border p-4 transition ${
+                        selectedAddress === addr.id
+                          ? 'border-blue-600 bg-blue-50'
+                          : 'border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="address"
+                        checked={selectedAddress === addr.id}
+                        onChange={() => setSelectedAddress(addr.id)}
+                        className="mt-1"
+                      />
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-slate-900">{addr.full_name}</span>
+                          {addr.label && (
+                            <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                              {addr.label}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-sm text-slate-600">{addr.phone}</p>
+                        <p className="mt-1 text-sm text-slate-600">
+                          {addr.address_line1}
+                          {addr.address_line2 && `, ${addr.address_line2}`}
+                        </p>
+                        <p className="text-sm text-slate-600">
+                          {addr.city}, {addr.province} {addr.postal_code}
+                        </p>
+                      </div>
+                    </label>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Summary */}
+          <aside className="h-fit rounded-2xl bg-slate-950 p-6 text-white">
+            <h2 className="font-display text-xl font-bold">Ringkasan Order</h2>
+
+            <div className="mt-5 space-y-3 border-y border-slate-800 py-5 text-sm">
+              {cartItems.map((item) => (
+                <div key={item.id} className="flex justify-between">
+                  <span className="text-slate-400">
+                    {item.item_name} x{item.quantity}
+                  </span>
+                  <span className="font-mono font-bold">
+                    Rp {(parseFloat(item.price) * item.quantity).toLocaleString('id-ID')}
+                  </span>
                 </div>
               ))}
             </div>
-            <div className="mt-5 rounded-lg border border-blue-100 bg-blue-50 p-3 text-xs leading-5 text-blue-900">
-              <b>Catatan tanggung jawab:</b> seluruh hardware disediakan oleh klien. Nilai di atas
-              adalah estimasi; jadwal dan ruang lingkup dikonfirmasi oleh tim ARS.
+
+            <div className="py-5">
+              <p className="text-xs text-slate-400">Total pembayaran</p>
+              <p className="mt-1 font-mono text-3xl font-bold">
+                Rp {total.toLocaleString('id-ID')}
+              </p>
             </div>
-          </div>
-          <aside className="h-fit rounded-2xl bg-slate-950 p-6 text-white">
-            <p className="font-mono text-[10px] font-bold tracking-widest text-slate-400">
-              TOTAL ESTIMASI
-            </p>
-            <p className="mt-3 font-mono text-3xl font-bold">Rp 720.000</p>
-            <p className="mt-2 text-xs text-slate-400">Belum menjadi invoice atau tagihan final.</p>
-            <div className="my-5 border-t border-slate-800" />
-            <div className="space-y-3">
-              <SummaryRow label="Layanan onsite" value="Rp 450.000" />
-              <SummaryRow label="Fabrikasi 3D" value="Rp 270.000" />
-              <SummaryRow label="Diskon" value="Tidak ada" />
-            </div>
-            <a
-              href={`${WHATSAPP_URL}?text=Halo%20ARS%2C%20saya%20ingin%20konfirmasi%20estimasi%20layanan%20Rp%20720.000`}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-6 flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-500"
+
+            <button
+              onClick={handleCheckout}
+              disabled={processing || !selectedAddress || cartItems.length === 0}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-500 disabled:bg-slate-700"
             >
-              Konfirmasi via WhatsApp <ArrowRight size={15} />
-            </a>
-            <p className="mt-3 text-center text-[10px] text-slate-500">
-              Pembayaran belum diproses di halaman demo.
+              {processing ? 'Memproses...' : 'Bayar Sekarang'}
+            </button>
+
+            <p className="mt-3 text-center font-mono text-[9px] text-slate-500">
+              SECURE PAYMENT
             </p>
           </aside>
         </div>

@@ -1,99 +1,269 @@
-import { useState } from "react";
-import { ArrowRight, ClipboardCheck, ShieldCheck } from "lucide-react";
+import { useState, useEffect } from "react";
+import { MessageSquare, Plus, AlertCircle } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
-import { PageHeading, Pill, Info } from "../components/ui/index.jsx";
-import { WHATSAPP_URL } from "../app/constants.js";
+import { PageHeading, Pill, StatCard, Field } from "../components/ui/index.jsx";
+import { useAuth } from "../contexts/AuthContext.jsx";
 
 export default function Ticket() {
-  const items = [
-    "Pemasangan rackmount 4U & rel server",
-    "Manajemen kabel dan optimasi airflow",
-    "Instalasi Debian 12 headless",
-    "Konfigurasi RAID-1 software via mdadm",
-    "Uji bonding dual-gigabit (LACP)",
-    "Thermal benchmark & dokumentasi",
-  ];
-  const [checked, setChecked] = useState([true, true, false, false, false, false]);
+  const { user, getIdToken } = useAuth();
+  const [tickets, setTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [creating, setCreating] = useState(false);
+
+  const [formData, setFormData] = useState({
+    subject: '',
+    description: '',
+    priority: 'normal',
+  });
+
+  useEffect(() => {
+    fetchTickets();
+  }, [user]);
+
+  const fetchTickets = async () => {
+    if (!user) return;
+
+    try {
+      setLoading(true);
+      const token = await getIdToken();
+      const response = await fetch('http://localhost:5000/api/tickets', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to fetch tickets');
+      }
+
+      setTickets(data.tickets || []);
+    } catch (err) {
+      console.error('Fetch tickets error:', err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!user) return;
+
+    try {
+      setCreating(true);
+      setError(null);
+
+      const token = await getIdToken();
+      const response = await fetch('http://localhost:5000/api/tickets', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create ticket');
+      }
+
+      setFormData({ subject: '', description: '', priority: 'normal' });
+      setShowForm(false);
+      fetchTickets();
+    } catch (err) {
+      console.error('Create ticket error:', err);
+      setError(err.message);
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const getStatusColor = (status) => {
+    const colors = {
+      open: 'blue',
+      in_progress: 'amber',
+      resolved: 'green',
+      closed: 'slate',
+    };
+    return colors[status] || 'slate';
+  };
+
+  const getStatusLabel = (status) => {
+    const labels = {
+      open: 'OPEN',
+      in_progress: 'IN PROGRESS',
+      resolved: 'RESOLVED',
+      closed: 'CLOSED',
+    };
+    return labels[status] || status.toUpperCase();
+  };
+
+  const getPriorityColor = (priority) => {
+    const colors = {
+      low: 'slate',
+      normal: 'blue',
+      high: 'amber',
+      urgent: 'red',
+    };
+    return colors[priority] || 'slate';
+  };
+
+  const openTickets = tickets.filter(t => t.status === 'open').length;
+  const inProgressTickets = tickets.filter(t => t.status === 'in_progress').length;
+
   return (
     <Layout>
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="ONSITE DISPATCH · SCOPE OF WORK"
-          title="Detail tiket teknisi"
-          description="Jadwal kunjungan dan checklist ruang lingkup kerja onsite."
-          icon={ClipboardCheck}
+          eyebrow="SUPPORT · TICKET MANAGEMENT"
+          title="Support Tickets"
+          description="Kelola pertanyaan, laporan masalah, dan permintaan bantuan."
+          icon={MessageSquare}
         />
-        <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
-              <div>
-                <p className="font-mono text-[10px] text-slate-400">TICKET ID</p>
-                <h2 className="mt-1 font-display text-xl font-bold text-slate-900">TASK-IT-402</h2>
-              </div>
-              <Pill color="amber">MENUNGGU KUNJUNGAN</Pill>
-            </div>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Info label="Jadwal" value="28 Nov 2025 · 10:00 WIB" />
-              <Info label="Lokasi" value="Gedung Cyber · Jakarta Selatan" />
-              <Info label="Teknisi" value="Tim Onsite ARS" />
-              <Info label="Durasi estimasi" value="3 jam" />
-            </div>
-            <div className="mt-7">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display font-bold text-slate-900">Scope of Work</h3>
-                <span className="font-mono text-[10px] text-slate-400">
-                  {checked.filter(Boolean).length}/{items.length} SELESAI
-                </span>
-              </div>
-              <div className="mt-3 divide-y divide-slate-100">
-                {items.map((item, i) => (
-                  <label
-                    key={item}
-                    className="flex cursor-pointer items-center gap-3 py-3 text-xs text-slate-700"
-                  >
-                    <input
-                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                      type="checkbox"
-                      checked={checked[i]}
-                      onChange={() =>
-                        setChecked((curr) => curr.map((v, idx) => (idx === i ? !v : v)))
-                      }
-                    />
-                    <span className={checked[i] ? "text-slate-400 line-through" : ""}>{item}</span>
-                  </label>
-                ))}
-              </div>
-              <p className="mt-3 text-[10px] text-slate-400">
-                Checklist ini adalah preview lokal. Status tidak tersimpan ke sistem dispatch.
-              </p>
-            </div>
+
+        {error && (
+          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            {error}
           </div>
-          <aside className="space-y-4">
-            <div className="rounded-2xl bg-slate-950 p-5 text-white">
-              <p className="font-mono text-[10px] font-bold tracking-widest text-blue-300">
-                KONFIRMASI JADWAL
-              </p>
-              <p className="mt-3 text-sm leading-6 text-slate-300">
-                Hubungi dispatch ARS untuk konfirmasi jadwal teknisi dan akses lokasi.
-              </p>
-              <a
-                href={`${WHATSAPP_URL}?text=Halo%20Tim%20ARS%2C%20mohon%20konfirmasi%20jadwal%20tiket%20TASK-IT-402`}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2.5 text-xs font-bold text-slate-900"
-              >
-                Chat Dispatch <ArrowRight size={14} />
-              </a>
+        )}
+
+        <div className="mb-6 grid gap-3 sm:grid-cols-3">
+          <StatCard label="OPEN" value={openTickets} detail="Belum ditangani" />
+          <StatCard label="IN PROGRESS" value={inProgressTickets} detail="Sedang ditangani" />
+          <StatCard label="TOTAL" value={tickets.length} detail="Semua ticket" />
+        </div>
+
+        <div className="mb-6">
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-500"
+          >
+            <Plus size={16} />
+            Buat Ticket Baru
+          </button>
+        </div>
+
+        {showForm && (
+          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6">
+            <h3 className="font-display text-lg font-bold text-slate-900">Ticket Baru</h3>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <Field label="Subject">
+                <input
+                  type="text"
+                  required
+                  value={formData.subject}
+                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                  placeholder="Judul masalah atau pertanyaan"
+                />
+              </Field>
+
+              <Field label="Deskripsi">
+                <textarea
+                  required
+                  rows={4}
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Jelaskan masalah atau pertanyaan Anda..."
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                />
+              </Field>
+
+              <Field label="Priority">
+                <select
+                  value={formData.priority}
+                  onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
+                >
+                  <option value="low">Low</option>
+                  <option value="normal">Normal</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+              </Field>
+
+              <div className="flex gap-3">
+                <button
+                  type="submit"
+                  disabled={creating}
+                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-500 disabled:bg-slate-400"
+                >
+                  {creating ? 'Membuat...' : 'Kirim Ticket'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowForm(false)}
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  Batal
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div className="border-b border-slate-100 p-5">
+            <h2 className="font-display font-bold text-slate-900">Daftar Ticket</h2>
+            <p className="mt-1 text-xs text-slate-500">Riwayat pertanyaan dan laporan</p>
+          </div>
+
+          {loading ? (
+            <div className="p-8 text-center text-sm text-slate-500">
+              Memuat tickets...
             </div>
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-              <ShieldCheck size={18} className="text-amber-700" />
-              <p className="mt-3 text-xs font-bold text-amber-900">Perangkat milik klien</p>
-              <p className="mt-1 text-[11px] leading-5 text-amber-800">
-                Pastikan server, komponen, dan kredensial akses siap sebelum teknisi tiba. Jangan
-                kirim kata sandi melalui chat.
-              </p>
+          ) : tickets.length === 0 ? (
+            <div className="p-8 text-center">
+              <MessageSquare size={48} className="mx-auto text-slate-300" />
+              <p className="mt-4 text-sm text-slate-500">Belum ada ticket</p>
             </div>
-          </aside>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-xs">
+                <thead className="bg-slate-50 font-mono text-[9px] tracking-wider text-slate-400">
+                  <tr>
+                    <th className="px-5 py-3">TICKET</th>
+                    <th className="px-5 py-3">SUBJECT</th>
+                    <th className="px-5 py-3">PRIORITY</th>
+                    <th className="px-5 py-3">STATUS</th>
+                    <th className="px-5 py-3">CREATED</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {tickets.map((ticket) => (
+                    <tr key={ticket.id}>
+                      <td className="px-5 py-4 font-mono font-semibold text-slate-800">
+                        {ticket.ticket_number}
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="text-slate-900">{ticket.subject}</div>
+                        <div className="mt-1 text-slate-500 line-clamp-1">
+                          {ticket.description}
+                        </div>
+                      </td>
+                      <td className="px-5 py-4">
+                        <Pill color={getPriorityColor(ticket.priority)}>
+                          {ticket.priority.toUpperCase()}
+                        </Pill>
+                      </td>
+                      <td className="px-5 py-4">
+                        <Pill color={getStatusColor(ticket.status)}>
+                          {getStatusLabel(ticket.status)}
+                        </Pill>
+                      </td>
+                      <td className="px-5 py-4 text-slate-500">
+                        {new Date(ticket.created_at).toLocaleDateString('id-ID')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </Layout>
