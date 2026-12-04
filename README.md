@@ -9,7 +9,8 @@ Website **ARS Precision Engineering & IT Operations** menggunakan React/Vite di 
 ├─ backend/                    # Express API, CommonJS
 │  ├─ src/
 │  │  ├─ config/               # PostgreSQL dan inisialisasi skema
-│  │  ├─ modules/auth/         # Route autentikasi
+│  │  ├─ modules/              # Route auth, slicing, catalog, cart, order,
+│  │  │                         # invoice, ticket, address, dan checkout
 │  │  └─ server.js             # Entry point Express
 │  ├─ .env.example
 │  ├─ package.json
@@ -43,7 +44,7 @@ Install dependencies sekali dari root (npm workspaces):
 npm install
 ```
 
-Salin `frontend/.env.example` menjadi `frontend/.env` lalu isi konfigurasi Firebase dan URL API. Salin `backend/.env.example` menjadi `backend/.env`, isi PostgreSQL, JWT, dan Firebase Admin, lalu jalankan backend dari root:
+Salin `frontend/.env.example` menjadi `frontend/.env` lalu isi konfigurasi Firebase dan URL API. Salin `backend/.env.example` menjadi `backend/.env`, isi PostgreSQL, JWT, `FIREBASE_PROJECTID`, dan JSON `FIREBASE_SERVICE_ACCOUNT_KEY`, lalu jalankan backend dari root:
 
 ```powershell
 npm run dev:backend
@@ -57,6 +58,25 @@ npm run dev:frontend
 
 File `.env` berisi rahasia dan tidak boleh di-commit.
 
+Backend menggunakan port `5000` secara hard-coded saat ini. Pastikan PostgreSQL
+dapat diakses dan kredensial Firebase Admin valid karena skema, akun admin awal,
+dan katalog diinisialisasi saat server mulai.
+
+### Pemeriksaan API dasar
+
+Dengan backend berjalan, endpoint berikut dapat digunakan untuk memeriksa
+kesehatan server dan data katalog:
+
+```powershell
+Invoke-RestMethod http://localhost:5000/health
+Invoke-RestMethod http://localhost:5000/api/catalog
+```
+
+Endpoint utama backend tersedia di `/auth`, `/api`, `/api/orders`,
+`/api/invoices`, `/api/tickets`, `/api/catalog`, `/api/cart`,
+`/api/addresses`, dan `/api/checkout`. Endpoint yang membutuhkan autentikasi
+harus dipanggil dengan token yang sesuai.
+
 ## Pemeriksaan frontend
 
 Jalankan dari root:
@@ -65,13 +85,16 @@ Jalankan dari root:
 npm test
 npm run lint
 npm run build
+git diff --check
 ```
 
 ## Aturan struktur
 
 - `frontend/src/pages/` berisi komposisi halaman; komponen yang spesifik fitur berada di `features/<fitur>/`.
 - `frontend/src/components/` hanya untuk komponen bersama lintas fitur.
-- `backend/src/modules/<fitur>/` mengelompokkan implementasi API per fitur. Saat ini modul backend yang tersedia adalah autentikasi.
+- `backend/src/modules/<fitur>/` mengelompokkan implementasi API per fitur.
+- Modul backend aktif mencakup autentikasi, slicing, orders, invoices, tickets,
+  catalog, cart, addresses, dan checkout.
 - `legacy/` hanya untuk referensi; perubahan pada aplikasi aktif dilakukan di `frontend/`.
 
 ## Business constraints (dari `docs/PRD.md`)
