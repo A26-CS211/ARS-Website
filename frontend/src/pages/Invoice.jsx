@@ -1,20 +1,18 @@
-import { useState, useEffect } from "react";
-import { FileText, Download, Calendar, DollarSign } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { FileText } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import { useNavigate } from "react-router-dom";
 
 export default function Invoice() {
   const { user, getIdToken } = useAuth();
+  const navigate = useNavigate();
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchInvoices();
-  }, [user]);
-
-  const fetchInvoices = async () => {
+  const fetchInvoices = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -39,33 +37,13 @@ export default function Invoice() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getIdToken, user]);
 
-  const handlePay = async (invoiceId) => {
-    if (!user) return;
-
-    try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/invoices/${invoiceId}/pay`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to mark invoice as paid');
-      }
-
-      // Refresh invoices
-      fetchInvoices();
-    } catch (err) {
-      console.error('Pay invoice error:', err);
-      alert(err.message);
-    }
-  };
+  useEffect(() => {
+    // Data loading is an external side effect and updates state when the request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchInvoices();
+  }, [fetchInvoices]);
 
   const unpaidCount = invoices.filter(inv => inv.status === 'unpaid').length;
   const totalUnpaid = invoices
@@ -153,17 +131,17 @@ export default function Invoice() {
                         }
                       </td>
                       <td className="px-5 py-4">
-                        <Pill color={invoice.status === 'paid' ? 'green' : 'amber'}>
-                          {invoice.status === 'paid' ? 'LUNAS' : 'BELUM DIBAYAR'}
+                        <Pill color={invoice.status === 'paid' ? 'green' : invoice.status === 'pending_verification' ? 'amber' : invoice.status === 'rejected' ? 'red' : 'blue'}>
+                           {invoice.status === 'paid' ? 'LUNAS' : invoice.status === 'pending_verification' ? 'MENUNGGU VERIFIKASI' : invoice.status === 'rejected' ? 'DITOLAK' : 'BELUM DIBAYAR'}
                         </Pill>
                       </td>
                       <td className="px-5 py-4">
                         {invoice.status === 'unpaid' && (
                           <button
-                            onClick={() => handlePay(invoice.id)}
+                             onClick={() => navigate(`/payment/${invoice.id}`)}
                             className="text-blue-600 hover:underline"
                           >
-                            Bayar →
+                            Bayar / kirim bukti →
                           </button>
                         )}
                         {invoice.status === 'paid' && (

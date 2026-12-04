@@ -13,10 +13,17 @@ async function initDB() {
         password_hash VARCHAR(255),
         firebase_uid VARCHAR(255) UNIQUE,
         role VARCHAR(50) DEFAULT 'user',
+        status VARCHAR(20) DEFAULT 'active',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
+    await pool.query(`
+      ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'active'
+    `);
+    await pool.query("UPDATE users SET status = 'active' WHERE status IS NULL");
 
     // Orders table
     await pool.query(`
@@ -32,13 +39,16 @@ async function initDB() {
         pattern VARCHAR(50),
         status VARCHAR(50) DEFAULT 'pending',
         estimated_cost DECIMAL(10,2),
-        actual_cost DECIMAL(10,2),
+         actual_cost DECIMAL(10,2),
         estimated_time INTEGER,
         notes TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
-    `);
+      `);
+
+    await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS service_id INTEGER`);
+    await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS metadata JSONB`);
 
     // Invoices table
     await pool.query(`
@@ -49,10 +59,19 @@ async function initDB() {
         amount DECIMAL(10,2) NOT NULL,
         status VARCHAR(50) DEFAULT 'unpaid',
         due_date DATE,
-        paid_at TIMESTAMP,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+         paid_at TIMESTAMP,
+         payment_proof_url VARCHAR(500),
+         payment_note TEXT,
+         verified_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+         verified_at TIMESTAMP,
+         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
-    `);
+      `);
+
+    await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS payment_proof_url VARCHAR(500)`);
+    await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS payment_note TEXT`);
+    await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS verified_by INTEGER REFERENCES users(id) ON DELETE SET NULL`);
+    await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS verified_at TIMESTAMP`);
 
     // Tickets table
     await pool.query(`

@@ -11,6 +11,7 @@ import Invoice from "../pages/Invoice.jsx";
 import Login from "../pages/account/Login.jsx";
 import NotFound from "../pages/NotFound.jsx";
 import Orders from "../pages/Orders.jsx";
+import Payment from "../pages/Payment.jsx";
 import Register from "../pages/account/Register.jsx";
 import Slicing from "../pages/Slicing.jsx";
 import Ticket from "../pages/Ticket.jsx";
@@ -33,6 +34,7 @@ export default function App() {
       <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
       <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
       <Route path="/invoice" element={<ProtectedRoute><Invoice /></ProtectedRoute>} />
+      <Route path="/payment/:invoiceId" element={<ProtectedRoute><Payment /></ProtectedRoute>} />
 
       {/* Admin only */}
       <Route path="/admin" element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />

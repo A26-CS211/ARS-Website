@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
 import App from "./app/App.jsx";
+import { FeedbackModalProvider } from "./components/ui/FeedbackModal.jsx";
 import "./styles/styles.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -14,7 +15,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       }}
     >
       <AuthProvider>
-        <App />
+        <FeedbackModalProvider>
+          <App />
+        </FeedbackModalProvider>
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>,

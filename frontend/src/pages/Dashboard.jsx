@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Navigate } from "react-router-dom";
-import { Package, FileText, TrendingUp, Shield } from "lucide-react";
+import { Package, FileText, TrendingUp } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 
 export default function Dashboard() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
 
   // Redirect admin/superadmin to Admin page
   if (user && ['admin', 'superadmin'].includes(user.role)) {
@@ -23,11 +23,7 @@ function UserDashboard() {
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchData();
-  }, [user]);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -52,7 +48,13 @@ function UserDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getIdToken, user]);
+
+  useEffect(() => {
+    // Data loading is an external side effect and updates state when the request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchData();
+  }, [fetchData]);
 
   const activeOrders = orders.filter(o =>
     ['pending', 'processing', 'production'].includes(o.status)

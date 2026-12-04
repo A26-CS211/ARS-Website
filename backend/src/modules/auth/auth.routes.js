@@ -20,7 +20,7 @@ function verifyJWT(token) {
 }
 
 // Middleware: Authenticate JWT
-function authMiddleware(req, res, next) {
+async function authMiddleware(req, res, next) {
   const token = req.headers.authorization?.split(' ')[1];
   if (!token) return res.status(401).json({ error: 'Token required' });
 
@@ -28,7 +28,16 @@ function authMiddleware(req, res, next) {
   if (!payload) return res.status(401).json({ error: 'Invalid token' });
 
   req.userId = payload.userId;
-  next();
+  try {
+    const result = await pool.query('SELECT status FROM users WHERE id = $1', [req.userId]);
+    if (!result.rows[0] || result.rows[0].status !== 'active') {
+      return res.status(401).json({ error: 'Account is inactive or unavailable' });
+    }
+    next();
+  } catch (err) {
+    console.error('JWT account check error:', err);
+    res.status(500).json({ error: 'Auth check failed' });
+  }
 }
 
 // Middleware: Require admin role
@@ -60,22 +69,32 @@ async function requireSuperAdmin(req, res, next) {
 // POST /auth/verify-id-token
 router.post('/verify-id-token', async (req, res) => {
   try {
-    const { idToken } = req.body;
+    const { idToken, mode = 'login', fullName: requestedFullName } = req.body;
     if (!idToken) return res.status(400).json({ error: 'Token required' });
+    if (!['register', 'login'].includes(mode)) return res.status(400).json({ error: 'Invalid auth mode' });
 
     const decodedToken = await admin.auth().verifyIdToken(idToken);
     const { email, name, uid } = decodedToken;
+    const fullName = requestedFullName?.trim() || name || null;
 
-    let user = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+    let user = await pool.query('SELECT * FROM users WHERE firebase_uid = $1 OR email = $2', [uid, email]);
 
     if (user.rows.length === 0) {
+      if (mode !== 'register') {
+        return res.status(403).json({ error: 'Account is not registered in this application' });
+      }
       user = await pool.query(
-        'INSERT INTO users (email, full_name, firebase_uid, role) VALUES ($1, $2, $3, $4) RETURNING id, email, full_name, role',
-        [email, name, uid, 'user']
+        'INSERT INTO users (email, full_name, firebase_uid, role, status) VALUES ($1, $2, $3, $4, $5) RETURNING id, email, full_name, role, status',
+        [email, fullName, uid, 'user', 'active']
       );
-    } else if (!user.rows[0].firebase_uid) {
-      await pool.query('UPDATE users SET firebase_uid = $1 WHERE email = $2', [uid, email]);
-      user = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+    } else {
+      const existingUser = user.rows[0];
+      if (existingUser.status !== 'active') return res.status(403).json({ error: 'Account is inactive' });
+      if (mode === 'register') return res.status(409).json({ error: 'Account is already registered' });
+      if (!existingUser.firebase_uid) {
+        await pool.query('UPDATE users SET firebase_uid = $1 WHERE id = $2', [uid, existingUser.id]);
+        existingUser.firebase_uid = uid;
+      }
     }
 
     const userData = user.rows[0];
@@ -85,7 +104,8 @@ router.post('/verify-id-token', async (req, res) => {
         id: userData.id,
         email: userData.email,
         name: userData.full_name,
-        role: userData.role
+        role: userData.role,
+        status: userData.status
       }
     });
   } catch (err) {
@@ -96,7 +116,7 @@ router.post('/verify-id-token', async (req, res) => {
 
 // GET /auth/me
 router.get('/me', authMiddleware, async (req, res) => {
-  const result = await pool.query('SELECT id, email, full_name, role FROM users WHERE id = $1', [req.userId]);
+  const result = await pool.query('SELECT id, email, full_name, role, status FROM users WHERE id = $1', [req.userId]);
   res.json({ user: result.rows[0] });
 });
 
@@ -123,10 +143,37 @@ router.put('/users/:userId/role', authMiddleware, requireSuperAdmin, async (req,
   }
 });
 
+// PUT /auth/users/:userId/status (superadmin only)
+router.put('/users/:userId/status', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { status } = req.body;
+
+    if (!['active', 'disabled'].includes(status)) {
+      return res.status(400).json({ error: 'Invalid account status' });
+    }
+
+    if (parseInt(userId, 10) === req.userId && status !== 'active') {
+      return res.status(400).json({ error: 'Cannot disable yourself' });
+    }
+
+    const result = await pool.query(
+      'UPDATE users SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING id, status',
+      [status, userId]
+    );
+
+    if (!result.rows[0]) return res.status(404).json({ error: 'User not found' });
+    res.json({ success: true, user: result.rows[0] });
+  } catch (err) {
+    console.error('Update user status error:', err);
+    res.status(500).json({ error: 'Failed to update user status' });
+  }
+});
+
 // GET /auth/users (admin+ only)
 router.get('/users', authMiddleware, requireAdmin, async (req, res) => {
   try {
-    const result = await pool.query('SELECT id, email, full_name, role, created_at FROM users ORDER BY created_at DESC');
+    const result = await pool.query('SELECT id, email, full_name, role, status, created_at FROM users ORDER BY created_at DESC');
     res.json({ users: result.rows });
   } catch (err) {
     console.error('List users error:', err);

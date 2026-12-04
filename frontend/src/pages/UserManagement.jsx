@@ -1,20 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Users, Shield, AlertCircle } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 
 export default function UserManagement() {
   const { user, getIdToken } = useAuth();
+  const { showAlert, showConfirm } = useFeedbackModal();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchUsers();
-  }, [user]);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -39,12 +37,12 @@ export default function UserManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getIdToken, user]);
 
   const handleUpdateRole = async (userId, newRole) => {
     if (!user) return;
 
-    if (!confirm(`Ubah role user ini menjadi ${newRole}?`)) return;
+    if (!(await showConfirm(`Ubah role user ini menjadi ${newRole}?`, { title: "Ubah role user?", confirmLabel: "Ubah role" }))) return;
 
     try {
       const token = await getIdToken();
@@ -63,11 +61,42 @@ export default function UserManagement() {
         throw new Error(data.error || 'Failed to update role');
       }
 
-      alert('Role berhasil diupdate');
+      showAlert('Role berhasil diupdate', { type: "success", title: "Berhasil" });
       fetchUsers();
     } catch (err) {
       console.error('Update role error:', err);
-      alert(err.message);
+      showAlert(err.message, { type: "error" });
+    }
+  };
+
+  useEffect(() => {
+    // Data loading is an external side effect and updates state when the request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchUsers();
+  }, [fetchUsers]);
+
+  const handleUpdateStatus = async (targetUser) => {
+    if (!user || user.id === targetUser.id) return;
+
+    const nextStatus = targetUser.status === 'active' ? 'disabled' : 'active';
+    if (!(await showConfirm(`${nextStatus === 'active' ? 'Aktifkan' : 'Nonaktifkan'} user ini?`, { title: "Ubah status user?", confirmLabel: nextStatus === 'active' ? "Aktifkan" : "Nonaktifkan" }))) return;
+
+    try {
+      const token = await getIdToken();
+      const response = await fetch(`http://localhost:5000/auth/users/${targetUser.id}/status`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Failed to update user status');
+      fetchUsers();
+    } catch (err) {
+      console.error('Update user status error:', err);
+      showAlert(err.message, { type: "error" });
     }
   };
 
@@ -134,6 +163,7 @@ export default function UserManagement() {
                     <th className="px-5 py-3">EMAIL</th>
                     <th className="px-5 py-3">NAME</th>
                     <th className="px-5 py-3">ROLE</th>
+                    <th className="px-5 py-3">STATUS</th>
                     <th className="px-5 py-3">REGISTERED</th>
                     <th className="px-5 py-3">ACTION</th>
                   </tr>
@@ -148,6 +178,11 @@ export default function UserManagement() {
                         <Pill color={getRoleColor(u.role)}>
                           {u.role.toUpperCase()}
                         </Pill>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className={u.status === 'active' ? 'text-emerald-600' : 'text-red-600'}>
+                          {u.status === 'active' ? 'ACTIVE' : 'DISABLED'}
+                        </span>
                       </td>
                       <td className="px-5 py-4 text-slate-500">
                         {new Date(u.created_at).toLocaleDateString('id-ID')}
@@ -166,6 +201,15 @@ export default function UserManagement() {
                         )}
                         {user?.id === u.id && (
                           <span className="text-slate-400 text-xs">You</span>
+                        )}
+                        {user?.id !== u.id && (
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateStatus(u)}
+                            className="ml-3 text-xs font-semibold text-blue-600 hover:underline"
+                          >
+                            {u.status === 'active' ? 'Disable' : 'Enable'}
+                          </button>
                         )}
                       </td>
                     </tr>

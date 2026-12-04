@@ -1,12 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ShoppingCart, Trash2, Plus, Minus, ArrowRight } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
-import { PageHeading, StatCard } from "../components/ui/index.jsx";
+import { PageHeading } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 
 export default function Cart() {
   const { user, getIdToken } = useAuth();
+  const { showConfirm } = useFeedbackModal();
   const navigate = useNavigate();
   const [cartItems, setCartItems] = useState([]);
   const [total, setTotal] = useState(0);
@@ -14,13 +16,7 @@ export default function Cart() {
   const [error, setError] = useState(null);
   const [updating, setUpdating] = useState(null);
 
-  useEffect(() => {
-    if (user) {
-      fetchCart();
-    }
-  }, [user]);
-
-  const fetchCart = async () => {
+  const fetchCart = useCallback(async () => {
     try {
       setLoading(true);
       const token = await getIdToken();
@@ -42,7 +38,13 @@ export default function Cart() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getIdToken]);
+
+  useEffect(() => {
+    // Data loading is an external side effect and updates state when the request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (user) fetchCart();
+  }, [fetchCart, user]);
 
   const handleUpdateQuantity = async (itemId, newQuantity) => {
     if (newQuantity < 1) return;
@@ -70,7 +72,7 @@ export default function Cart() {
   };
 
   const handleRemoveItem = async (itemId) => {
-    if (!confirm('Hapus item dari keranjang?')) return;
+    if (!(await showConfirm('Hapus item dari keranjang?', { title: "Hapus item?", confirmLabel: "Hapus" }))) return;
 
     try {
       const token = await getIdToken();

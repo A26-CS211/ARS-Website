@@ -12,6 +12,7 @@ const ticketRoutes = require("./modules/tickets/tickets.routes");
 const catalogRoutes = require("./modules/catalog/catalog.routes");
 const cartRoutes = require("./modules/cart/cart.routes");
 const addressRoutes = require("./modules/addresses/addresses.routes");
+const checkoutRoutes = require("./modules/checkout/checkout.routes");
 const initDB = require("./config/init");
 
 const app = express();
@@ -42,6 +43,7 @@ app.use("/api/tickets", ticketRoutes);
 app.use("/api/catalog", catalogRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/addresses", addressRoutes);
+app.use("/api/checkout", checkoutRoutes);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });

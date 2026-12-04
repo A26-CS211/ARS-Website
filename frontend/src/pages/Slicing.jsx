@@ -1,15 +1,17 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Layers3, SlidersHorizontal, Upload, Loader2, CheckCircle } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, Field, SummaryRow } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 import materials from "../features/slicing/data/materials.json";
 import presets from "../features/slicing/data/presets.json";
 import materialColors from "../features/slicing/data/materialColors.json";
 
 export default function Slicing() {
   const { user, getIdToken } = useAuth();
+  const { showAlert } = useFeedbackModal();
   const navigate = useNavigate();
 
   const [material, setMaterial] = useState(materials[0]);
@@ -112,7 +114,7 @@ export default function Slicing() {
         throw new Error(data.error || 'Gagal menambahkan ke keranjang');
       }
 
-      alert('Berhasil ditambahkan ke keranjang!');
+      showAlert('Berhasil ditambahkan ke keranjang!', { type: "success", title: "Berhasil" });
       navigate('/cart');
     } catch (err) {
       console.error('Add to cart error:', err);

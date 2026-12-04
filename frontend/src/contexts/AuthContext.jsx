@@ -11,21 +11,19 @@ export function useAuth() {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const storedUser = localStorage.getItem("user");
+    const storedToken = localStorage.getItem("auth_token");
+    return storedUser && storedToken ? JSON.parse(storedUser) : null;
+  });
   const [firebaseUser, setFirebaseUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check localStorage for existing user
-    const storedUser = localStorage.getItem("user");
-    const storedToken = localStorage.getItem("auth_token");
-
-    if (storedUser && storedToken) {
-      setUser(JSON.parse(storedUser));
-    }
-
     // Listen to Firebase auth state
     if (!auth) {
+      // The effect synchronizes the auth loading state with Firebase availability.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
       return;
     }
