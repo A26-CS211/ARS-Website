@@ -98,11 +98,11 @@ function getMachineProfile(preset) {
 }
 
 /**
- * Slice a 3D model using OrcaSlicer CLI.
+- Slice a 3D model using OrcaSlicer CLI.
  *
- * The resulting artifacts are NOT written to the database here. They are
- * staged on disk and returned to the caller; they only get persisted into
- * `slice_jobs` via `persistSliceJob` after the order has been paid.
+- The resulting artifacts are NOT written to the database here. They are
+- staged on disk and returned to the caller; they only get persisted into
+- `slice_jobs` via `persistSliceJob` after the order has been paid.
  */
 async function sliceModel(params) {
   const {
@@ -114,8 +114,7 @@ async function sliceModel(params) {
     infillDensity,
     infillPattern,
     color,
-  } =
-    params;
+  } = params;
 
   await ensureDirectories();
 
@@ -152,9 +151,11 @@ async function sliceModel(params) {
     await readFileAsync(processProfileSrc, "utf8"),
   );
 
-  // Override infill settings
+  // Override infill & adhesion settings
   processConfig.sparse_infill_pattern = PATTERN_MAP[infillPattern] || "gyroid";
   processConfig.sparse_infill_density = `${infillDensity}%`;
+  processConfig.skirt_loops = "0";
+  processConfig.brim_type = "no_brim";
 
   await writeFileAsync(
     tempProcessProfile,
@@ -175,6 +176,8 @@ async function sliceModel(params) {
     `${machineProfile};${tempProcessProfile}`,
     "--load-filaments",
     filamentProfile,
+    "--orient",
+    "1",
     "--arrange",
     "1",
     "--slice",
@@ -250,13 +253,11 @@ async function sliceModel(params) {
     // Stage input + output on disk (not yet in the database). The DB insert
     // happens in `persistSliceJob` after payment verification.
     const inputExt =
-      path.extname(originalFilename || path.basename(modelPath)).toLowerCase() ||
-      ".stl";
+      path
+        .extname(originalFilename || path.basename(modelPath))
+        .toLowerCase() || ".stl";
     inputStoragePath = path.join(STORAGE_UPLOADS_DIR, `${jobId}${inputExt}`);
-    outputStoragePath = path.join(
-      STORAGE_SLICED_DIR,
-      `${jobId}.gcode.3mf`,
-    );
+    outputStoragePath = path.join(STORAGE_SLICED_DIR, `${jobId}.gcode.3mf`);
     metaPath = path.join(STORAGE_SLICED_DIR, `${jobId}.meta.json`);
 
     await renameAsync(modelPath, inputStoragePath);
@@ -340,8 +341,8 @@ async function sliceModel(params) {
 }
 
 /**
- * Move a staged slice job into the database. Called after an invoice is
- * verified as paid. Returns null when the job is not a slice-based order.
+- Move a staged slice job into the database. Called after an invoice is
+- verified as paid. Returns null when the job is not a slice-based order.
  */
 async function persistSliceJob(jobId, userId, orderId) {
   const metaPath = path.join(STORAGE_SLICED_DIR, `${jobId}.meta.json`);
