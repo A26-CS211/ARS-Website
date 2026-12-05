@@ -1,12 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, CreditCard, AlertCircle } from "lucide-react";
+import { CreditCard, AlertCircle } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Field } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 
 export default function Checkout() {
   const { user, getIdToken } = useAuth();
+  const { showAlert } = useFeedbackModal();
   const navigate = useNavigate();
 
   const [cartItems, setCartItems] = useState([]);
@@ -30,13 +32,7 @@ export default function Checkout() {
     is_default: false,
   });
 
-  useEffect(() => {
-    if (user) {
-      fetchData();
-    }
-  }, [user]);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const token = await getIdToken();
@@ -65,7 +61,13 @@ export default function Checkout() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getIdToken]);
+
+  useEffect(() => {
+    // Data loading is an external side effect and updates state when the request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (user) fetchData();
+  }, [fetchData, user]);
 
   const handleSaveAddress = async (e) => {
     e.preventDefault();
@@ -102,12 +104,12 @@ export default function Checkout() {
 
   const handleCheckout = async () => {
     if (!selectedAddress) {
-      alert('Pilih alamat pengiriman');
+      showAlert('Pilih alamat pengiriman', { type: "warning", title: "Alamat belum dipilih" });
       return;
     }
 
     if (cartItems.length === 0) {
-      alert('Keranjang kosong');
+      showAlert('Keranjang kosong', { type: "warning", title: "Keranjang kosong" });
       return;
     }
 
@@ -117,32 +119,20 @@ export default function Checkout() {
     try {
       const token = await getIdToken();
 
-      // Create orders from cart items
-      for (const item of cartItems) {
-        const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-
-        await fetch('http://localhost:5000/api/orders', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            item_name: item.item_name,
-            estimated_cost: parseFloat(item.price) * item.quantity,
-            notes: `Checkout from cart. Address ID: ${selectedAddress}`,
-          }),
-        });
-      }
-
-      // Clear cart
-      await fetch('http://localhost:5000/api/cart', {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` },
+      const response = await fetch('http://localhost:5000/api/checkout', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ address_id: selectedAddress }),
       });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Checkout gagal');
 
-      alert('Order berhasil dibuat!');
-      navigate('/dashboard');
+      const firstInvoice = data.invoices?.[0];
+      if (!firstInvoice) throw new Error('Invoice tidak berhasil dibuat');
+      navigate(`/payment/${firstInvoice.id}`);
     } catch (err) {
       console.error('Checkout error:', err);
       setError(err.message || 'Checkout gagal');

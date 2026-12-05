@@ -1,21 +1,19 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { ShoppingCart, Server, Check } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
-import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
+import { PageHeading, Pill } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 
 export default function Catalog() {
   const { user, getIdToken } = useAuth();
+  const { showAlert } = useFeedbackModal();
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [addingToCart, setAddingToCart] = useState(null);
 
-  useEffect(() => {
-    fetchCatalog();
-  }, []);
-
-  const fetchCatalog = async () => {
+  const fetchCatalog = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch('http://localhost:5000/api/catalog');
@@ -32,11 +30,17 @@ export default function Catalog() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    // Data loading is an external side effect and updates state when the request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchCatalog();
+  }, [fetchCatalog]);
 
   const handleAddToCart = async (service) => {
     if (!user) {
-      alert('Login terlebih dahulu untuk menambahkan ke keranjang');
+      showAlert('Login terlebih dahulu untuk menambahkan ke keranjang', { type: "warning", title: "Login diperlukan" });
       return;
     }
 
@@ -70,7 +74,7 @@ export default function Catalog() {
         throw new Error(data.error || 'Failed to add to cart');
       }
 
-      alert('Berhasil ditambahkan ke keranjang!');
+      showAlert('Berhasil ditambahkan ke keranjang!', { type: "success", title: "Berhasil" });
     } catch (err) {
       console.error('Add to cart error:', err);
       setError(err.message);

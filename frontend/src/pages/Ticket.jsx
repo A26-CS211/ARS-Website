@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { MessageSquare, Plus, AlertCircle } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { MessageSquare, Plus } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard, Field } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
@@ -18,11 +18,7 @@ export default function Ticket() {
     priority: 'normal',
   });
 
-  useEffect(() => {
-    fetchTickets();
-  }, [user]);
-
-  const fetchTickets = async () => {
+  const fetchTickets = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -47,7 +43,13 @@ export default function Ticket() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getIdToken, user]);
+
+  useEffect(() => {
+    // Data loading is an external side effect and updates state when the request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchTickets();
+  }, [fetchTickets]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

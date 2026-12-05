@@ -1,20 +1,17 @@
 const express = require('express');
-const { authMiddleware } = require('../auth/auth.routes');
+const { authMiddleware, requireAdmin } = require('../auth/auth.routes');
 const pool = require('../../config/db');
 
 const router = express.Router();
+const invoiceQuery = `
+  SELECT i.*, o.order_number, o.item_name, o.user_id, u.email, u.full_name
+  FROM invoices i
+  JOIN orders o ON i.order_id = o.id
+  JOIN users u ON o.user_id = u.id`;
 
-// GET /api/invoices - List user's invoices
 router.get('/', authMiddleware, async (req, res) => {
   try {
-    const result = await pool.query(`
-      SELECT i.*, o.order_number, o.item_name
-      FROM invoices i
-      JOIN orders o ON i.order_id = o.id
-      WHERE o.user_id = $1
-      ORDER BY i.created_at DESC
-    `, [req.userId]);
-
+    const result = await pool.query(`${invoiceQuery} WHERE o.user_id = $1 ORDER BY i.created_at DESC`, [req.userId]);
     res.json({ invoices: result.rows });
   } catch (err) {
     console.error('List invoices error:', err);
@@ -22,25 +19,21 @@ router.get('/', authMiddleware, async (req, res) => {
   }
 });
 
-// GET /api/invoices/:id - Get invoice details
+router.get('/admin/pending', authMiddleware, requireAdmin, async (_req, res) => {
+  try {
+    const result = await pool.query(`${invoiceQuery} WHERE i.status = 'pending_verification' ORDER BY i.created_at ASC`);
+    res.json({ invoices: result.rows });
+  } catch (err) {
+    console.error('List pending invoices error:', err);
+    res.status(500).json({ error: 'Failed to fetch pending payments' });
+  }
+});
+
 router.get('/:id', authMiddleware, async (req, res) => {
   try {
-    const result = await pool.query(`
-      SELECT i.*, o.order_number, o.item_name, o.user_id
-      FROM invoices i
-      JOIN orders o ON i.order_id = o.id
-      WHERE i.id = $1
-    `, [req.params.id]);
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Invoice not found' });
-    }
-
-    // Check ownership
-    if (result.rows[0].user_id !== req.userId) {
-      return res.status(403).json({ error: 'Access denied' });
-    }
-
+    const result = await pool.query(`${invoiceQuery} WHERE i.id = $1`, [req.params.id]);
+    if (!result.rows[0]) return res.status(404).json({ error: 'Invoice not found' });
+    if (result.rows[0].user_id !== req.userId) return res.status(403).json({ error: 'Access denied' });
     res.json({ invoice: result.rows[0] });
   } catch (err) {
     console.error('Get invoice error:', err);
@@ -48,56 +41,70 @@ router.get('/:id', authMiddleware, async (req, res) => {
   }
 });
 
-// POST /api/invoices - Create invoice (admin only)
-router.post('/', authMiddleware, async (req, res) => {
+router.post('/:id/proof', authMiddleware, async (req, res) => {
   try {
-    // Check admin role
-    const userCheck = await pool.query('SELECT role FROM users WHERE id = $1', [req.userId]);
-    if (!userCheck.rows[0] || !['admin', 'superadmin'].includes(userCheck.rows[0].role)) {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-
-    const { order_id, amount, due_date } = req.body;
-
-    if (!order_id || !amount) {
-      return res.status(400).json({ error: 'Order ID and amount required' });
-    }
-
-    // Generate invoice number
-    const invoiceNumber = `INV-${Date.now()}`;
-
-    const result = await pool.query(
-      `INSERT INTO invoices (order_id, invoice_number, amount, due_date, status)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING *`,
-      [order_id, invoiceNumber, amount, due_date, 'unpaid']
+    const { payment_note = '', payment_proof_url = 'simulated://transfer-proof' } = req.body;
+    const owner = await pool.query(
+      'SELECT i.id FROM invoices i JOIN orders o ON i.order_id = o.id WHERE i.id = $1 AND o.user_id = $2',
+      [req.params.id, req.userId],
     );
-
-    res.status(201).json({ invoice: result.rows[0] });
+    if (!owner.rows[0]) return res.status(404).json({ error: 'Invoice not found' });
+    const result = await pool.query(
+      `UPDATE invoices SET status = 'pending_verification', payment_proof_url = $1, payment_note = $2
+       WHERE id = $3 AND status IN ('unpaid', 'rejected') RETURNING *`,
+      [payment_proof_url, payment_note, req.params.id],
+    );
+    if (!result.rows[0]) return res.status(409).json({ error: 'Invoice cannot receive payment proof in its current status' });
+    res.json({ invoice: result.rows[0] });
   } catch (err) {
-    console.error('Create invoice error:', err);
-    res.status(500).json({ error: 'Failed to create invoice' });
+    console.error('Submit payment proof error:', err);
+    res.status(500).json({ error: 'Failed to submit payment proof' });
   }
 });
 
-// PUT /api/invoices/:id/pay - Mark invoice as paid
-router.put('/:id/pay', authMiddleware, async (req, res) => {
+router.put('/:id/verify', authMiddleware, requireAdmin, async (req, res) => {
+  const client = await pool.connect();
   try {
-    const result = await pool.query(`
-      UPDATE invoices
-      SET status = 'paid', paid_at = NOW()
-      WHERE id = $1
-      RETURNING *
-    `, [req.params.id]);
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Invoice not found' });
+    const { decision, payment_note = '' } = req.body;
+    if (!['approve', 'reject'].includes(decision)) {
+      return res.status(400).json({ error: 'Decision must be approve or reject' });
     }
-
-    res.json({ invoice: result.rows[0] });
+    await client.query('BEGIN');
+    const status = decision === 'approve' ? 'paid' : 'rejected';
+    const paidAt = decision === 'approve' ? new Date() : null;
+    const invoice = await client.query(
+      `UPDATE invoices SET status = $1, payment_note = $2, verified_by = $3, verified_at = NOW(), paid_at = $4
+       WHERE id = $5 AND status = 'pending_verification' RETURNING *`,
+      [status, payment_note, req.userId, paidAt, req.params.id],
+    );
+    if (!invoice.rows[0]) {
+      await client.query('ROLLBACK');
+      const current = await client.query('SELECT status FROM invoices WHERE id = $1', [req.params.id]);
+      if (!current.rows[0]) return res.status(404).json({ error: 'Invoice tidak ditemukan' });
+      return res.status(409).json({
+        error: `Invoice tidak dapat diverifikasi karena statusnya ${current.rows[0].status}`,
+      });
+    }
+    if (decision === 'approve') {
+      await client.query(`UPDATE orders SET status = 'processing', updated_at = NOW() WHERE id = $1`, [invoice.rows[0].order_id]);
+    }
+    await client.query('COMMIT');
+    res.json({ invoice: invoice.rows[0] });
   } catch (err) {
-    console.error('Pay invoice error:', err);
-    res.status(500).json({ error: 'Failed to update invoice' });
+    await client.query('ROLLBACK').catch(() => {});
+    console.error('Verify invoice error:', {
+      message: err.message,
+      code: err.code,
+      detail: err.detail,
+      constraint: err.constraint,
+      table: err.table,
+    });
+    res.status(500).json({
+      error: 'Failed to verify payment',
+      details: process.env.NODE_ENV === 'production' ? undefined : err.message,
+    });
+  } finally {
+    client.release();
   }
 });
 

@@ -5,7 +5,7 @@ import { Layout } from "../../../components/layout/AppLayout.jsx";
 import { Field, Pill } from "../../../components/ui/index.jsx";
 import { useAuth } from "../../../contexts/AuthContext.jsx";
 import { auth, googleProvider } from "../../../config/firebase.js";
-import { signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, getIdToken } from "firebase/auth";
+import { signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, getIdToken, updateProfile } from "firebase/auth";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -20,13 +20,13 @@ export default function AccountForm({ register = false }) {
     password: "",
   });
 
-  async function handleAuthSuccess(idToken) {
+  async function handleAuthSuccess(idToken, mode, fullName) {
     try {
       setNotice("Memverifikasi token...");
       const res = await fetch(`${API_URL}/auth/verify-id-token`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
+        body: JSON.stringify({ idToken, mode, ...(mode === "register" && { fullName: fullName.trim() }) }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Auth failed");
@@ -50,7 +50,7 @@ export default function AccountForm({ register = false }) {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const idToken = await getIdToken(result.user);
-      await handleAuthSuccess(idToken);
+      await handleAuthSuccess(idToken, register ? "register" : "login", formData.fullName);
     } catch (err) {
       setNotice(err.code === "auth/popup-closed-by-user" ? "Popup ditutup" : err.message);
     } finally {
@@ -72,13 +72,13 @@ export default function AccountForm({ register = false }) {
       let idToken;
       if (register) {
         const result = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
-        await result.user.updateProfile({ displayName: formData.fullName });
+        await updateProfile(result.user, { displayName: formData.fullName });
         idToken = await getIdToken(result.user);
       } else {
         const result = await signInWithEmailAndPassword(auth, formData.email, formData.password);
         idToken = await getIdToken(result.user);
       }
-      await handleAuthSuccess(idToken);
+      await handleAuthSuccess(idToken, register ? "register" : "login", formData.fullName);
     } catch (err) {
       const msg = err.code === "auth/email-already-in-use" ? "Email sudah terdaftar" :
                   err.code === "auth/invalid-email" ? "Email tidak valid" :

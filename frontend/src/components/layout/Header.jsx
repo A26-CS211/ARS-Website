@@ -1,13 +1,17 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Cpu, LogIn, LogOut, Menu, User, X } from "lucide-react";
+import { Cpu, LogIn, LogOut, Menu, Moon, Shield, Sun, User, Users, X } from "lucide-react";
 import { NAV_ITEMS } from "../../app/constants.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
+import { useTheme } from "../../contexts/ThemeContext.jsx";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const isAdmin = user && ["admin", "superadmin"].includes(user.role);
+  const isSuperadmin = user?.role === "superadmin";
 
   const handleLogout = async () => {
     await logout();
@@ -17,8 +21,8 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="ARS beranda">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="ARS beranda">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-600 text-white shadow-sm">
             <Cpu size={21} />
           </span>
@@ -32,14 +36,14 @@ export default function Header() {
           </span>
         </Link>
         <nav className="hidden items-center gap-5 xl:flex">
-          {user && (
+          {user && !isAdmin && (
             <NavLink
-              to={["admin", "superadmin"].includes(user.role) ? "/admin" : "/dashboard"}
+              to="/dashboard"
               className={({ isActive }) =>
-                `text-xs font-semibold transition-colors ${isActive ? "text-blue-600" : "text-slate-600 hover:text-blue-600"}`
+                `rounded-md px-2 py-1.5 text-xs font-semibold transition-colors ${isActive ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-blue-600"}`
               }
             >
-              {["admin", "superadmin"].includes(user.role) ? "Admin" : "Dashboard"}
+              Dashboard
             </NavLink>
           )}
           {NAV_ITEMS.slice(0, 5).map((item) => (
@@ -54,23 +58,50 @@ export default function Header() {
               {item.label}
             </NavLink>
           ))}
-          {user?.role === "superadmin" && (
-            <NavLink
-              to="/users"
-              className={({ isActive }) =>
-                `text-xs font-semibold transition-colors ${isActive ? "text-blue-600" : "text-slate-600 hover:text-blue-600"}`
-              }
-            >
-              Users
-            </NavLink>
+          {isAdmin && (
+            <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50/70 p-1">
+              <span className="px-2 text-[10px] font-bold text-slate-400">KELOLA</span>
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  `flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${isActive ? "bg-white text-blue-700 shadow-sm" : "text-slate-600 hover:bg-white hover:text-blue-600"}`
+                }
+              >
+                <Shield size={13} />
+                Admin
+              </NavLink>
+              {isSuperadmin && (
+                <NavLink
+                  to="/users"
+                  className={({ isActive }) =>
+                    `flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${isActive ? "bg-white text-blue-700 shadow-sm" : "text-slate-600 hover:bg-white hover:text-blue-600"}`
+                  }
+                >
+                  <Users size={13} />
+                  Users
+                </NavLink>
+              )}
+            </div>
           )}
         </nav>
-        <div className="hidden items-center gap-2 sm:flex">
+        <div className="hidden items-center gap-3 sm:flex">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="rounded-lg border border-slate-200 p-2 text-slate-700 transition hover:bg-slate-50"
+            aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+            aria-pressed={theme === "dark"}
+            title={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+          >
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           {user ? (
             <>
               <div className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
                 <User size={14} className="text-slate-500" />
-                <span className="text-xs font-semibold text-slate-700">{user.name || user.email}</span>
+                <span className="text-xs font-semibold text-slate-700">
+                  {user.name || user.email}
+                </span>
               </div>
               <button
                 onClick={handleLogout}
@@ -88,17 +119,29 @@ export default function Header() {
             </Link>
           )}
         </div>
-        <button
-          className="rounded-lg border border-slate-200 p-2 text-slate-700 xl:hidden"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
-        >
-          {menuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        <div className="flex items-center gap-2 sm:hidden">
+          <button
+            className="rounded-lg border border-slate-200 p-2 text-slate-700 transition hover:bg-slate-50"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+          >
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="rounded-lg border border-slate-200 p-2 text-slate-700 transition hover:bg-slate-50"
+            aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+            aria-pressed={theme === "dark"}
+            title={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+          >
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+        </div>
       </div>
       {menuOpen && (
-        <nav className="grid gap-1 border-t border-slate-100 bg-white px-4 py-3 xl:hidden">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+        <nav className="grid gap-1.5 border-t border-slate-100 bg-white px-4 py-4 sm:px-6 xl:hidden">
+          {NAV_ITEMS.filter(({ to }) => to !== "/admin").map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -112,11 +155,40 @@ export default function Header() {
               {label}
             </NavLink>
           ))}
+          {isAdmin && (
+            <div className="mt-2 border-t border-slate-100 pt-2">
+              <p className="px-3 pb-1 text-[10px] font-bold tracking-wide text-slate-400">KELOLA</p>
+              <NavLink
+                to="/admin"
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold ${isActive ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50"}`
+                }
+              >
+                <Shield size={17} />
+                Admin
+              </NavLink>
+              {isSuperadmin && (
+                <NavLink
+                  to="/users"
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold ${isActive ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50"}`
+                  }
+                >
+                  <Users size={17} />
+                  Users
+                </NavLink>
+              )}
+            </div>
+          )}
           {user ? (
             <>
               <div className="mt-1 flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5">
                 <User size={17} className="text-slate-500" />
-                <span className="text-sm font-semibold text-slate-700">{user.name || user.email}</span>
+                <span className="text-sm font-semibold text-slate-700">
+                  {user.name || user.email}
+                </span>
               </div>
               <button
                 onClick={handleLogout}
