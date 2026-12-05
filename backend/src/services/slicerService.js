@@ -3,11 +3,13 @@ const fs = require("fs");
 const path = require("path");
 const AdmZip = require("adm-zip");
 const { promisify } = require("util");
+const pool = require("../config/db");
 
 const execFileAsync = promisify(execFile);
 const readFileAsync = promisify(fs.readFile);
 const writeFileAsync = promisify(fs.writeFile);
 const unlinkAsync = promisify(fs.unlink);
+const renameAsync = promisify(fs.rename);
 const mkdirAsync = promisify(fs.mkdir);
 
 // OrcaSlicer binary path
@@ -18,13 +20,22 @@ const ORCA_SLICER_PATH =
 
 const PROFILES_DIR = path.join(__dirname, "../../profiles");
 const TEMP_DIR = path.join(__dirname, "../../temp");
-const STORAGE_DIR = path.join(__dirname, "../../storage/sliced");
+
+// Slicing artifacts are staged here after slicing. They are only inserted
+// into PostgreSQL (slice_jobs) once the customer's invoice has been paid.
+const STORAGE_DIR = path.join(__dirname, "../../storage");
+const STORAGE_UPLOADS_DIR = path.join(STORAGE_DIR, "uploads");
+const STORAGE_SLICED_DIR = path.join(STORAGE_DIR, "sliced");
+
+const OUTPUT_MIME_TYPE =
+  "application/vnd.ms-package.3dmanufacturing-3dmodel+xml";
 
 // Ensure directories exist
 async function ensureDirectories() {
   await mkdirAsync(TEMP_DIR, { recursive: true });
   await mkdirAsync(path.join(TEMP_DIR, "uploads"), { recursive: true });
-  await mkdirAsync(STORAGE_DIR, { recursive: true });
+  await mkdirAsync(STORAGE_UPLOADS_DIR, { recursive: true });
+  await mkdirAsync(STORAGE_SLICED_DIR, { recursive: true });
 }
 
 // Map UI patterns to OrcaSlicer pattern names
@@ -61,15 +72,49 @@ const MACHINE_PROFILE_MAP = {
 // Default machine profile (A1 for all other presets)
 const DEFAULT_MACHINE_PROFILE = "ARS_A1.json";
 
+function formatPrintTime(seconds) {
+  const totalMinutes = Math.ceil(seconds / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return hours > 0 ? `${hours} jam ${minutes} menit` : `${minutes} menit`;
+}
+
+function extractPrintTimeSeconds(sliceInfoContent) {
+  const predictionMatch = sliceInfoContent.match(
+    /(?:key\s*=\s*["']prediction["'][^>]*value\s*=\s*["']([\d.]+)["'])|(?:value\s*=\s*["']([\d.]+)["'][^>]*key\s*=\s*["']prediction["'])/i,
+  );
+  const predictionValue = predictionMatch?.[1] || predictionMatch?.[2];
+  const printTimeSeconds = Number.parseFloat(predictionValue);
+
+  if (!Number.isFinite(printTimeSeconds) || printTimeSeconds <= 0) {
+    throw new Error("OrcaSlicer tidak menghasilkan estimasi waktu printing");
+  }
+
+  return printTimeSeconds;
+}
+
 function getMachineProfile(preset) {
   return MACHINE_PROFILE_MAP[preset] || DEFAULT_MACHINE_PROFILE;
 }
 
 /**
- * Slice a 3D model using OrcaSlicer CLI
+ * Slice a 3D model using OrcaSlicer CLI.
+ *
+ * The resulting artifacts are NOT written to the database here. They are
+ * staged on disk and returned to the caller; they only get persisted into
+ * `slice_jobs` via `persistSliceJob` after the order has been paid.
  */
 async function sliceModel(params) {
-  const { modelPath, material, preset, infillDensity, infillPattern, color } =
+  const {
+    modelPath,
+    originalFilename,
+    inputMimeType,
+    material,
+    preset,
+    infillDensity,
+    infillPattern,
+    color,
+  } =
     params;
 
   await ensureDirectories();
@@ -141,6 +186,10 @@ async function sliceModel(params) {
 
   console.log("Running OrcaSlicer:", ORCA_SLICER_PATH, args.join(" "));
 
+  let inputStoragePath;
+  let outputStoragePath;
+  let metaPath;
+
   try {
     // Run OrcaSlicer CLI
     const { stdout, stderr } = await execFileAsync(ORCA_SLICER_PATH, args, {
@@ -169,12 +218,7 @@ async function sliceModel(params) {
     const gcodeContent = gcodeEntry.getData().toString("utf8");
 
     // Extract print time (in seconds from prediction)
-    const predictionMatch = sliceInfoContent.match(
-      /key="prediction"\s+value="([^"]+)"/,
-    );
-    const printTimeSeconds = predictionMatch
-      ? parseInt(predictionMatch[1], 10)
-      : 0;
+    const printTimeSeconds = extractPrintTimeSeconds(sliceInfoContent);
 
     // Extract filament volume from gcode comments
     const volumeMatch = gcodeContent.match(
@@ -195,26 +239,52 @@ async function sliceModel(params) {
     const layerMatch = gcodeContent.match(/;\s*total layer number:\s*(\d+)/);
     const layerCount = layerMatch ? parseInt(layerMatch[1], 10) : 0;
 
-    // Move output to permanent storage
-    const finalPath = path.join(STORAGE_DIR, `${jobId}.gcode.3mf`);
-    fs.renameSync(output3mfPath, finalPath);
-
     // Calculate price (Rp 450/gram only)
     const filamentCost = Math.ceil(weightGram * 450);
     const printTimeMinutes = Math.ceil(printTimeSeconds / 60);
     const finalPrice = filamentCost;
 
     // Format print time
-    const hours = Math.floor(printTimeSeconds / 3600);
-    const minutes = Math.floor((printTimeSeconds % 3600) / 60);
-    const printTimeFormatted =
-      hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+    const printTimeFormatted = formatPrintTime(printTimeSeconds);
 
-    // Cleanup temp files
+    // Stage input + output on disk (not yet in the database). The DB insert
+    // happens in `persistSliceJob` after payment verification.
+    const inputExt =
+      path.extname(originalFilename || path.basename(modelPath)).toLowerCase() ||
+      ".stl";
+    inputStoragePath = path.join(STORAGE_UPLOADS_DIR, `${jobId}${inputExt}`);
+    outputStoragePath = path.join(
+      STORAGE_SLICED_DIR,
+      `${jobId}.gcode.3mf`,
+    );
+    metaPath = path.join(STORAGE_SLICED_DIR, `${jobId}.meta.json`);
+
+    await renameAsync(modelPath, inputStoragePath);
+    await renameAsync(output3mfPath, outputStoragePath);
+
+    const meta = {
+      jobId,
+      originalFilename: originalFilename || path.basename(modelPath),
+      inputMimeType: inputMimeType || "application/octet-stream",
+      inputStoragePath,
+      outputStoragePath,
+      material,
+      preset,
+      infillDensity,
+      infillPattern,
+      color,
+      finalPrice,
+      printTimeSeconds,
+      printTimeMinutes,
+      weightGram: Math.round(weightGram * 100) / 100,
+      layerCount,
+    };
+    await writeFileAsync(metaPath, JSON.stringify(meta, null, 2));
+
+    // Cleanup temp files (artifacts now staged under storage/)
     try {
       await unlinkAsync(tempProcessProfile);
       await unlinkAsync(logPath);
-      await unlinkAsync(modelPath); // Remove uploaded file
     } catch (err) {
       console.warn("Cleanup warning:", err.message);
     }
@@ -224,9 +294,10 @@ async function sliceModel(params) {
       weightGram: Math.round(weightGram * 100) / 100,
       layerCount,
       printTimeSeconds,
+      printTimeMinutes,
       printTimeFormatted,
       finalPrice,
-      fileUrl: `/storage/sliced/${jobId}.gcode.3mf`,
+      fileUrl: `/api/slices/${jobId}/file`,
     };
   } catch (error) {
     // Read log file for diagnostics before cleanup
@@ -242,15 +313,23 @@ async function sliceModel(params) {
       console.warn("Could not read log:", logErr.message);
     }
 
-    // Cleanup on error
-    try {
-      if (fs.existsSync(tempProcessProfile))
-        await unlinkAsync(tempProcessProfile);
-      if (fs.existsSync(output3mfPath)) await unlinkAsync(output3mfPath);
-      if (fs.existsSync(logPath)) await unlinkAsync(logPath);
-      if (fs.existsSync(modelPath)) await unlinkAsync(modelPath);
-    } catch (cleanupErr) {
-      console.warn("Cleanup error:", cleanupErr.message);
+    // Cleanup on error (both temp and any already-staged files)
+    const pathsToClean = [
+      tempProcessProfile,
+      output3mfPath,
+      logPath,
+      modelPath,
+      inputStoragePath,
+      outputStoragePath,
+      metaPath,
+    ];
+    for (const filePath of pathsToClean) {
+      if (!filePath) continue;
+      try {
+        if (fs.existsSync(filePath)) await unlinkAsync(filePath);
+      } catch (cleanupErr) {
+        console.warn("Cleanup error:", cleanupErr.message);
+      }
     }
 
     // Throw enhanced error with log content
@@ -260,4 +339,67 @@ async function sliceModel(params) {
   }
 }
 
-module.exports = { sliceModel };
+/**
+ * Move a staged slice job into the database. Called after an invoice is
+ * verified as paid. Returns null when the job is not a slice-based order.
+ */
+async function persistSliceJob(jobId, userId, orderId) {
+  const metaPath = path.join(STORAGE_SLICED_DIR, `${jobId}.meta.json`);
+
+  if (!fs.existsSync(metaPath)) {
+    throw new Error(`Slice job metadata not found: ${jobId}`);
+  }
+
+  const meta = JSON.parse(await readFileAsync(metaPath, "utf8"));
+
+  const [inputFile, outputFile] = await Promise.all([
+    readFileAsync(meta.inputStoragePath),
+    readFileAsync(meta.outputStoragePath),
+  ]);
+
+  await pool.query(
+    `INSERT INTO slice_jobs (
+       id, user_id, order_id, original_filename, input_mime_type, input_file,
+       output_filename, output_mime_type, output_file, material, preset,
+       infill, pattern, color, estimated_cost, estimated_time_seconds,
+       estimated_time_minutes, filament_used, layer_count
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
+    [
+      jobId,
+      userId,
+      orderId,
+      meta.originalFilename,
+      meta.inputMimeType || "application/octet-stream",
+      inputFile,
+      `${jobId}.gcode.3mf`,
+      OUTPUT_MIME_TYPE,
+      outputFile,
+      meta.material,
+      meta.preset,
+      meta.infillDensity,
+      meta.infillPattern,
+      meta.color,
+      meta.finalPrice,
+      meta.printTimeSeconds,
+      meta.printTimeMinutes,
+      meta.weightGram,
+      meta.layerCount,
+    ],
+  );
+
+  // Artifacts now live in PostgreSQL; remove the staged files.
+  await Promise.allSettled([
+    unlinkAsync(metaPath),
+    unlinkAsync(meta.inputStoragePath),
+    unlinkAsync(meta.outputStoragePath),
+  ]);
+
+  return { jobId };
+}
+
+module.exports = {
+  extractPrintTimeSeconds,
+  formatPrintTime,
+  sliceModel,
+  persistSliceJob,
+};

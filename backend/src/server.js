@@ -6,6 +6,7 @@ const cors = require("cors");
 const admin = require("firebase-admin");
 const authRoutes = require("./modules/auth/auth.routes");
 const slicingRoutes = require("./modules/slicing/slicing.routes");
+const sliceFilesRoutes = require("./modules/slicing/sliceFiles.routes");
 const orderRoutes = require("./modules/orders/orders.routes");
 const invoiceRoutes = require("./modules/invoices/invoices.routes");
 const ticketRoutes = require("./modules/tickets/tickets.routes");
@@ -32,11 +33,10 @@ admin.initializeApp({
 });
 
 // Static files
-app.use('/uploads', express.static('uploads'));
-
 // Routes
 app.use("/auth", authRoutes);
 app.use("/api", slicingRoutes);
+app.use("/api/slices", sliceFilesRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/invoices", invoiceRoutes);
 app.use("/api/tickets", ticketRoutes);

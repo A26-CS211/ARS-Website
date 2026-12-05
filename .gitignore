@@ -12,3 +12,8 @@ Thumbs.db
 *~
 .vscode
 .idea
+
+# Runtime artifacts (slicing outputs, uploads, and generated metadata)
+backend/storage/
+backend/temp/
+backend/result.json

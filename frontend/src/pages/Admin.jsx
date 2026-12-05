@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Activity, Clock3, FileText, Package, RefreshCw, Search, Shield } from "lucide-react";
+import { Activity, Clock3, Download, FileText, Package, RefreshCw, Search, Shield, Trash2 } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
@@ -7,10 +7,11 @@ import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 
 export default function Admin() {
   const { user, getIdToken } = useAuth();
-  const { showAlert } = useFeedbackModal();
+  const { showAlert, showConfirm } = useFeedbackModal();
   const [orders, setOrders] = useState([]);
   const [tickets, setTickets] = useState([]);
   const [pendingInvoices, setPendingInvoices] = useState([]);
+  const [sliceJobs, setSliceJobs] = useState([]);
   const [verificationNote, setVerificationNote] = useState({});
   const [orderFilter, setOrderFilter] = useState("all");
   const [orderSearch, setOrderSearch] = useState("");
@@ -41,14 +42,19 @@ export default function Admin() {
       const invoicesRes = await fetch('http://localhost:5000/api/invoices/admin/pending', {
         headers: { 'Authorization': `Bearer ${token}` },
       });
+      const slicesRes = await fetch('http://localhost:5000/api/slices/admin', {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
 
       const ordersData = await ordersRes.json();
       const ticketsData = await ticketsRes.json();
       const invoicesData = await invoicesRes.json();
+      const slicesData = await slicesRes.json();
 
       if (ordersRes.ok) setOrders(ordersData.orders || []);
       if (ticketsRes.ok) setTickets(ticketsData.tickets || []);
       if (invoicesRes.ok) setPendingInvoices(invoicesData.invoices || []);
+      if (slicesRes.ok) setSliceJobs(slicesData.jobs || []);
     } catch (err) {
       console.error('Fetch admin data error:', err);
       setError(err.message);
@@ -128,6 +134,53 @@ export default function Admin() {
     } catch (err) {
       console.error('Update ticket status error:', err);
       showAlert(err.message, { type: "error" });
+    }
+  };
+
+  const handleDownloadSlice = async (job) => {
+    try {
+      const token = await getIdToken();
+      const response = await fetch(`http://localhost:5000/api/slices/admin/${job.id}/file`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || 'Gagal mengunduh file slicing');
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = job.output_filename || `slice-${job.id}.gcode.3mf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      showAlert(err.message, { type: 'error' });
+    }
+  };
+
+  const handleDeleteSlice = async (job) => {
+    const confirmed = await showConfirm(
+      `Hapus file slicing ${job.output_filename || job.id}? File input dan output akan dihapus permanen.`,
+      { title: 'Hapus file slicing?', confirmLabel: 'Hapus permanen' },
+    );
+    if (!confirmed) return;
+
+    try {
+      const token = await getIdToken();
+      const response = await fetch(`http://localhost:5000/api/slices/admin/${job.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Gagal menghapus file slicing');
+      setSliceJobs((currentJobs) => currentJobs.filter((currentJob) => currentJob.id !== job.id));
+      showAlert('File slicing berhasil dihapus.', { type: 'success', title: 'Berhasil dihapus' });
+    } catch (err) {
+      showAlert(err.message, { type: 'error' });
     }
   };
 
@@ -354,6 +407,41 @@ export default function Admin() {
               )}
             </aside>
             </div>
+
+            {/* Tickets Management */}
+            <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="border-b border-slate-100 p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display font-bold text-slate-900">Slicing Jobs</h2>
+                    <p className="mt-1 text-xs text-slate-500">File hasil slicing seluruh user yang tersimpan di PostgreSQL.</p>
+                  </div>
+                  <span className="rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">{sliceJobs.length} job</span>
+                </div>
+              </div>
+              {sliceJobs.length === 0 ? (
+                <p className="p-8 text-center text-sm text-slate-500">Belum ada file slicing.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[980px] text-left text-xs">
+                    <thead className="bg-slate-50 font-mono text-[9px] tracking-wider text-slate-400">
+                      <tr><th className="px-5 py-3">USER</th><th className="px-5 py-3">FILE</th><th className="px-5 py-3">KONFIGURASI</th><th className="px-5 py-3">HASIL</th><th className="px-5 py-3">ACTION</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {sliceJobs.map((job) => (
+                        <tr key={job.id}>
+                          <td className="px-5 py-4 text-slate-600"><span className="font-semibold text-slate-800">{job.full_name || job.email || `User #${job.user_id}`}</span>{job.email && <span className="mt-1 block text-slate-400">{job.email}</span>}</td>
+                          <td className="px-5 py-4"><span className="font-semibold text-slate-800">{job.original_filename}</span><span className="mt-1 block text-slate-400">{job.output_filename}</span></td>
+                          <td className="px-5 py-4 text-slate-600">{[job.material, job.preset, job.infill && `Infill ${job.infill}%`, job.pattern].filter(Boolean).join(' · ') || '-'}</td>
+                          <td className="px-5 py-4 text-slate-600"><span className="block">{job.estimated_time_minutes ? `${job.estimated_time_minutes} menit` : '-'}</span><span className="mt-1 block">{job.filament_used ? `${job.filament_used} cm³` : '-'} · {job.layer_count || '-'} layer</span><span className="mt-1 block text-slate-400">{job.created_at ? new Date(job.created_at).toLocaleString('id-ID') : '-'}</span></td>
+                          <td className="px-5 py-4"><div className="flex flex-wrap gap-2"><button type="button" onClick={() => handleDownloadSlice(job)} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><Download size={14} />Download</button><button type="button" onClick={() => handleDeleteSlice(job)} className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"><Trash2 size={14} />Hapus</button></div></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
 
             {/* Tickets Management */}
             <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">

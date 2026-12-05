@@ -35,9 +35,11 @@ router.post('/', authMiddleware, async (req, res) => {
     const orders = [];
     const invoices = [];
     for (const item of cart.rows) {
+      const metadata = item.metadata || {};
+      const sliceJobId = metadata.slice_job_id || null;
       const order = await client.query(
-        `INSERT INTO orders (user_id, order_number, item_name, service_id, metadata, estimated_cost, notes)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `INSERT INTO orders (user_id, order_number, item_name, service_id, metadata, estimated_cost, notes, slice_job_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING *`,
         [
           req.userId,
@@ -47,6 +49,7 @@ router.post('/', authMiddleware, async (req, res) => {
           item.metadata,
           Number(item.price) * Number(item.quantity || 1),
           `Checkout from cart. Address ID: ${address_id}`,
+          item.item_type === "3d_printing" ? sliceJobId : null,
         ],
       );
       const createdOrder = order.rows[0];

@@ -40,6 +40,18 @@ const orderFixture = [
   },
 ];
 
+const sliceJobFixture = {
+  id: "slice-1",
+  user_id: 7,
+  email: "customer@example.com",
+  original_filename: "part.stl",
+  output_filename: "part.gcode.3mf",
+  material: "PLA",
+  preset: "0.20mm",
+  infill: 20,
+  pattern: "grid",
+};
+
 describe("Admin dashboard order queue", () => {
   afterEach(() => {
     cleanup();
@@ -50,6 +62,8 @@ describe("Admin dashboard order queue", () => {
       ok: true,
       json: async () => url.includes("orders")
         ? { orders: orderFixture }
+        : url.includes("slices")
+          ? { jobs: [sliceJobFixture] }
         : { tickets: [] },
     })));
   });
@@ -74,5 +88,18 @@ describe("Admin dashboard order queue", () => {
     const inspector = screen.getByRole("complementary", { name: "Detail order terpilih" });
     expect(within(inspector).getByText("PETG-CF")).toBeInTheDocument();
     expect(within(inspector).getByText("customer@example.com")).toBeInTheDocument();
+  });
+
+  it("deletes a slicing job after admin confirmation", async () => {
+    renderAdmin();
+
+    expect(await screen.findByText("part.gcode.3mf")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hapus" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Hapus permanen" }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith(
+      "http://localhost:5000/api/slices/admin/slice-1",
+      expect.objectContaining({ method: "DELETE" }),
+    ));
   });
 });
