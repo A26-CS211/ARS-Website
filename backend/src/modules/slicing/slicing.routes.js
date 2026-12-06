@@ -53,6 +53,8 @@ router.post('/slice', authMiddleware, upload.single('file'), async (req, res) =>
 
     const result = await sliceModel({
       modelPath: req.file.path,
+      originalFilename: req.file.originalname,
+      inputMimeType: req.file.mimetype,
       material,
       preset,
       infillDensity: parseInt(infill, 10),
@@ -63,10 +65,14 @@ router.post('/slice', authMiddleware, upload.single('file'), async (req, res) =>
     res.json({
       success: true,
       estimatedCost: result.finalPrice,
-      estimatedTime: Math.round(result.printTimeSeconds / 60), // minutes
+      estimatedTime: result.printTimeMinutes, // backwards-compatible minutes field
+      estimatedTimeSeconds: result.printTimeSeconds,
+      estimatedTimeMinutes: result.printTimeMinutes,
+      estimatedTimeFormatted: result.printTimeFormatted,
       filamentUsed: result.weightGram,
       layerCount: result.layerCount || 0,
-      fileUrl: result.fileUrl
+       fileUrl: result.fileUrl,
+       jobId: result.jobId,
     });
   } catch (err) {
     console.error('Slice error:', err);

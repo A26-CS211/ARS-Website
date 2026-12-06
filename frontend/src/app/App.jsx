@@ -12,6 +12,7 @@ import Login from "../pages/account/Login.jsx";
 import NotFound from "../pages/NotFound.jsx";
 import Orders from "../pages/Orders.jsx";
 import Payment from "../pages/Payment.jsx";
+import Profile from "../pages/Profile.jsx";
 import Register from "../pages/account/Register.jsx";
 import Slicing from "../pages/Slicing.jsx";
 import Ticket from "../pages/Ticket.jsx";
@@ -28,6 +29,7 @@ export default function App() {
 
       {/* Protected routes */}
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/slicing" element={<ProtectedRoute><Slicing /></ProtectedRoute>} />
       <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
       <Route path="/ticket" element={<ProtectedRoute><Ticket /></ProtectedRoute>} />

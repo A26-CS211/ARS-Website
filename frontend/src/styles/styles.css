@@ -4,16 +4,27 @@
 
 :root {
   font-family: "Plus Jakarta Sans", sans-serif;
-  color: #172033;
-  background: #f8fafc;
+  --light-page: #f4f7fb;
+  --light-surface: #ffffff;
+  --light-surface-muted: #eef3f9;
+  --light-surface-raised: #ffffff;
+  --light-border: #d7e1ed;
+  --light-border-soft: #e5ebf3;
+  --light-text: #172033;
+  --light-text-muted: #52627a;
+  --light-text-subtle: #718198;
+  --light-accent: #075fd6;
+  --light-accent-strong: #004db5;
+  color: var(--light-text);
+  background: var(--light-page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 
 html,
 body {
-  background: #f8fafc;
-  color: #172033;
+  background: var(--light-page);
+  color: var(--light-text);
   transition:
     background-color 180ms ease,
     color 180ms ease;
@@ -303,6 +314,79 @@ a {
   select {
     @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100;
   }
+}
+
+/* Light mode surfaces are intentionally layered instead of using plain gray. */
+:root:not([data-theme="dark"]) .bg-white,
+:root:not([data-theme="dark"]) .bg-white\/95,
+:root:not([data-theme="dark"]) .bg-white\/90 {
+  background-color: var(--light-surface) !important;
+}
+
+:root:not([data-theme="dark"]) .bg-slate-50,
+:root:not([data-theme="dark"]) .bg-slate-50\/70,
+:root:not([data-theme="dark"]) .bg-slate-100 {
+  background-color: var(--light-surface-muted) !important;
+}
+
+:root:not([data-theme="dark"]) .border-slate-100,
+:root:not([data-theme="dark"]) .border-slate-200 {
+  border-color: var(--light-border) !important;
+}
+
+:root:not([data-theme="dark"]) .text-slate-950,
+:root:not([data-theme="dark"]) .text-slate-900,
+:root:not([data-theme="dark"]) .text-slate-800 {
+  color: var(--light-text) !important;
+}
+
+:root:not([data-theme="dark"]) .text-slate-700,
+:root:not([data-theme="dark"]) .text-slate-600 {
+  color: var(--light-text-muted) !important;
+}
+
+:root:not([data-theme="dark"]) .text-slate-500,
+:root:not([data-theme="dark"]) .text-slate-400 {
+  color: var(--light-text-subtle) !important;
+}
+
+:root:not([data-theme="dark"]) .text-blue-600 {
+  color: var(--light-accent) !important;
+}
+
+:root:not([data-theme="dark"]) .text-blue-700 {
+  color: var(--light-accent-strong) !important;
+}
+
+:root:not([data-theme="dark"]) .hover\:bg-slate-50:hover,
+:root:not([data-theme="dark"]) .hover\:bg-slate-100:hover {
+  background-color: #e8f0fb !important;
+}
+
+:root:not([data-theme="dark"]) .hover\:bg-white:hover {
+  background-color: #f8fbff !important;
+}
+
+:root:not([data-theme="dark"]) .hover\:text-blue-600:hover,
+:root:not([data-theme="dark"]) .hover\:text-blue-700:hover {
+  color: var(--light-accent-strong) !important;
+}
+
+:root:not([data-theme="dark"]) input:not([type="checkbox"]):not([type="range"]):not([type="file"]),
+:root:not([data-theme="dark"]) select,
+:root:not([data-theme="dark"]) textarea {
+  background-color: var(--light-surface) !important;
+  border-color: var(--light-border) !important;
+  color: var(--light-text) !important;
+}
+
+:root:not([data-theme="dark"]) ::placeholder {
+  color: var(--light-text-subtle);
+}
+
+:root:not([data-theme="dark"]) :focus-visible {
+  outline: 2px solid #4f8fe8;
+  outline-offset: 2px;
 }
 
 @media print {

@@ -1,22 +1,37 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Cpu, LogIn, LogOut, Menu, Moon, Shield, Sun, User, Users, X } from "lucide-react";
+import { Cpu, ChevronDown, LogIn, LogOut, Menu, Moon, Shield, Sun, User, Users, X } from "lucide-react";
 import { NAV_ITEMS } from "../../app/constants.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { useTheme } from "../../contexts/ThemeContext.jsx";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef(null);
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const isAdmin = user && ["admin", "superadmin"].includes(user.role);
   const isSuperadmin = user?.role === "superadmin";
 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const closeUserMenu = () => setUserMenuOpen(false);
+
   const handleLogout = async () => {
     await logout();
     navigate("/");
     setMenuOpen(false);
+    setUserMenuOpen(false);
   };
 
   return (
@@ -36,16 +51,6 @@ export default function Header() {
           </span>
         </Link>
         <nav className="hidden items-center gap-5 xl:flex">
-          {user && !isAdmin && (
-            <NavLink
-              to="/dashboard"
-              className={({ isActive }) =>
-                `rounded-md px-2 py-1.5 text-xs font-semibold transition-colors ${isActive ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-blue-600"}`
-              }
-            >
-              Dashboard
-            </NavLink>
-          )}
           {NAV_ITEMS.slice(0, 5).map((item) => (
             <NavLink
               key={item.to}
@@ -96,20 +101,45 @@ export default function Header() {
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
           {user ? (
-            <>
-              <div className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
-                <User size={14} className="text-slate-500" />
-                <span className="text-xs font-semibold text-slate-700">
+            <div ref={userMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setUserMenuOpen((open) => !open)}
+                className={`flex items-center gap-2 rounded-lg border px-3 py-2 transition ${userMenuOpen ? "border-blue-200 bg-blue-50 text-blue-700" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
+                aria-haspopup="menu"
+                aria-expanded={userMenuOpen}
+              >
+                <User size={14} className={userMenuOpen ? "text-blue-600" : "text-slate-500"} />
+                <span className="text-xs font-semibold">
                   {user.name || user.email}
                 </span>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Keluar
+                <ChevronDown size={14} className={`transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
               </button>
-            </>
+              {userMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg"
+                >
+                  <Link
+                    to="/profile?tab=overview"
+                    onClick={closeUserMenu}
+                    role="menuitem"
+                    className="flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+                  >
+                    <User size={15} className="text-slate-500" />
+                    Profil Saya
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    role="menuitem"
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    <LogOut size={15} className="text-slate-500" />
+                    Keluar
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <Link
               to="/login"
@@ -184,12 +214,17 @@ export default function Header() {
           )}
           {user ? (
             <>
-              <div className="mt-1 flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5">
+              <Link
+                to="/profile?tab=overview"
+                onClick={() => setMenuOpen(false)}
+                className="mt-1 flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5 text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+              >
                 <User size={17} className="text-slate-500" />
-                <span className="text-sm font-semibold text-slate-700">
+                <span className="text-sm font-semibold">Profil Saya</span>
+                <span className="ml-auto max-w-[11rem] truncate text-xs text-slate-500">
                   {user.name || user.email}
                 </span>
-              </div>
+              </Link>
               <button
                 onClick={handleLogout}
                 className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
