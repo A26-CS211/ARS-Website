@@ -5,7 +5,6 @@ const fs = require('fs');
 const Joi = require('joi');
 const { authMiddleware } = require('../auth/auth.routes');
 const { sliceModel } = require('../../services/slicerService');
-const pool = require('../../config/db');
 
 const router = express.Router();
 
@@ -77,6 +76,8 @@ router.post('/', authMiddleware, upload.single('file'), validateSliceBody, async
 
     const result = await sliceModel({
       modelPath: req.file.path,
+      originalFilename: req.file.originalname,
+      inputMimeType: req.file.mimetype,
       material,
       preset,
       infillDensity: parseInt(infill, 10),
@@ -88,13 +89,14 @@ router.post('/', authMiddleware, upload.single('file'), validateSliceBody, async
     res.json({
       success: true,
       estimatedCost: result.finalPrice,
-      estimatedTime: result.printTimeMinutes,
+      estimatedTime: result.printTimeMinutes, // backwards-compatible minutes field
       estimatedTimeSeconds: result.printTimeSeconds,
       estimatedTimeMinutes: result.printTimeMinutes,
       estimatedTimeFormatted: result.printTimeFormatted,
       filamentUsed: result.weightGram,
       layerCount: result.layerCount || 0,
-      fileUrl: result.fileUrl
+       fileUrl: result.fileUrl,
+       jobId: result.jobId,
     });
   } catch (err) {
     console.error('Slice error:', err);
@@ -102,57 +104,6 @@ router.post('/', authMiddleware, upload.single('file'), validateSliceBody, async
   }
 });
 
-// GET /api/v1/slice/admin - List all slice jobs (admin only)
-router.get('/admin', authMiddleware, async (req, res) => {
-  try {
-    const userCheck = await pool.query('SELECT role FROM users WHERE id = $1', [req.userId]);
-    if (!userCheck.rows[0] || !['admin', 'superadmin'].includes(userCheck.rows[0].role)) {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-
-    const result = await pool.query(`
-      SELECT sj.*, u.email, u.full_name
-      FROM slice_jobs sj
-      JOIN users u ON sj.user_id = u.id
-      ORDER BY sj.created_at DESC
-    `);
-
-    res.json({ jobs: result.rows });
-  } catch (err) {
-    console.error('List slice jobs error:', err);
-    res.status(500).json({ error: 'Failed to fetch slice jobs' });
-  }
-});
-
-// DELETE /api/v1/slice/admin/:id - Delete slice job (admin only)
-router.delete('/admin/:id', authMiddleware, async (req, res) => {
-  try {
-    const userCheck = await pool.query('SELECT role FROM users WHERE id = $1', [req.userId]);
-    if (!userCheck.rows[0] || !['admin', 'superadmin'].includes(userCheck.rows[0].role)) {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-
-    const job = await pool.query('SELECT * FROM slice_jobs WHERE id = $1', [req.params.id]);
-    if (!job.rows[0]) {
-      return res.status(404).json({ error: 'Slice job not found' });
-    }
-
-    // Delete file
-    const fs = require('fs');
-    const path = require('path');
-    const filePath = path.join(__dirname, '../../..', job.rows[0].file_url);
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-    }
-
-    // Delete from DB
-    await pool.query('DELETE FROM slice_jobs WHERE id = $1', [req.params.id]);
-
-    res.json({ success: true });
-  } catch (err) {
-    console.error('Delete slice job error:', err);
-    res.status(500).json({ error: 'Failed to delete slice job' });
-  }
-});
+// Slice job admin listing/download/delete live in sliceFiles.routes (/api/v1/slices).
 
 module.exports = router;

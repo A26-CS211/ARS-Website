@@ -9,6 +9,7 @@ import api from "../lib/api.js";
 import materials from "../features/slicing/data/materials.json";
 import presets from "../features/slicing/data/presets.json";
 import materialColors from "../features/slicing/data/materialColors.json";
+import ModelPreview from "../features/slicing/components/ModelPreview.jsx";
 
 export default function Slicing() {
   const { user } = useAuth();
@@ -25,8 +26,21 @@ export default function Slicing() {
 
   const [slicing, setSlicing] = useState(false);
   const [sliceResult, setSliceResult] = useState(null);
+  const [slicedParameters, setSlicedParameters] = useState(null);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState(null);
+
+  const currentParameters = { material, preset, infill, pattern, color };
+  const isSliceCurrent = sliceResult && slicedParameters && Object.keys(currentParameters)
+    .every((key) => currentParameters[key] === slicedParameters[key]);
+
+  const printTime =
+    sliceResult?.estimatedTimeFormatted ||
+    (sliceResult?.estimatedTimeMinutes != null
+      ? `${sliceResult.estimatedTimeMinutes} menit`
+      : sliceResult?.estimatedTime != null
+        ? `${sliceResult.estimatedTime} menit`
+        : null);
 
   const handleSlice = async () => {
     if (!fileObject) {
@@ -44,18 +58,19 @@ export default function Slicing() {
 
     try {
       const formData = new FormData();
-      formData.append('file', fileObject);
-      formData.append('material', material);
-      formData.append('preset', preset);
-      formData.append('infill', infill);
-      formData.append('pattern', pattern);
-      formData.append('color', color);
+      formData.append("file", fileObject);
+      formData.append("material", material);
+      formData.append("preset", preset);
+      formData.append("infill", infill);
+      formData.append("pattern", pattern);
+      formData.append("color", color);
 
       const response = await api.post('/slice', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
       setSliceResult(response.data);
+      setSlicedParameters({ ...currentParameters });
     } catch (err) {
       console.error("Slice error:", err);
       setError(err.response?.data?.error || err.message || "Gagal melakukan slicing");
@@ -88,7 +103,6 @@ export default function Slicing() {
           layer_count: sliceResult.layerCount,
         },
       });
-
       showAlert("Berhasil ditambahkan ke keranjang!", { type: "success", title: "Berhasil" });
       navigate("/cart");
     } catch (err) {
@@ -117,7 +131,7 @@ export default function Slicing() {
 
         <div className="grid gap-6 lg:grid-cols-[1.3fr_.7fr]">
           <div className="space-y-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 pb-6 shadow-sm sm:p-6 sm:pb-8">
               <div className="mb-5 flex items-center justify-between">
                 <div>
                   <h2 className="font-display text-lg font-bold text-slate-900">Model CAD</h2>
@@ -148,11 +162,13 @@ export default function Slicing() {
                       setFileName(file.name);
                       setFileObject(file);
                       setSliceResult(null);
+                      setSlicedParameters(null);
                       setError(null);
                     }
                   }}
                 />
               </label>
+              {fileObject && <ModelPreview file={fileObject} />}
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -237,15 +253,20 @@ export default function Slicing() {
             <div className="flex items-center gap-2 text-blue-300">
               <SlidersHorizontal size={17} />
               <span className="font-mono text-[10px] font-bold tracking-widest">
-                {sliceResult ? 'HASIL SLICING' : 'ESTIMASI AWAL'}
+              {isSliceCurrent ? "HASIL SLICING" : "ESTIMASI AWAL"}
               </span>
             </div>
             <h2 className="mt-5 font-display text-2xl font-bold">
-              {sliceResult ? 'Detail Fabrikasi' : 'Ringkasan konfigurasi'}
+              {isSliceCurrent ? "Detail Fabrikasi" : "Ringkasan konfigurasi"}
             </h2>
 
-            {!sliceResult ? (
+            {!isSliceCurrent ? (
               <>
+                {sliceResult && (
+                  <div className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-5 text-amber-100">
+                    Parameter fabrikasi berubah. Silakan lakukan slicing ulang sebelum menambahkan model ke keranjang.
+                  </div>
+                )}
                 <div className="mt-5 space-y-3 border-y border-slate-800 py-5 text-xs">
                   <SummaryRow label="Material" value={material.split(" ")[0]} />
                   <SummaryRow label="Preset" value={preset.split("@")[0]} />
@@ -254,9 +275,7 @@ export default function Slicing() {
                 </div>
                 <div className="py-5">
                   <p className="text-xs text-slate-400">Estimasi biaya indikatif</p>
-                  <p className="mt-1 font-mono text-3xl font-bold">
-                    Rp 0
-                  </p>
+                  <p className="mt-1 font-mono text-3xl font-bold">Rp 0</p>
                   <p className="mt-2 text-[10px] leading-5 text-slate-400">
                     Harga akan dihitung setelah slicing selesai (Rp 450 per gram filament).
                   </p>
@@ -273,7 +292,7 @@ export default function Slicing() {
                     </>
                   ) : (
                     <>
-                      Mulai Slicing <ArrowRight size={16} />
+                      {sliceResult ? "Slice Ulang" : "Mulai Slicing"} <ArrowRight size={16} />
                     </>
                   )}
                 </button>
@@ -281,7 +300,7 @@ export default function Slicing() {
             ) : (
               <>
                 <div className="mt-5 space-y-3 border-y border-slate-800 py-5 text-xs">
-                  <SummaryRow label="Waktu print" value={`${sliceResult.estimatedTime} menit`} />
+                  <SummaryRow label="Estimasi waktu print" value={printTime || "Tidak tersedia"} />
                   <SummaryRow label="Filamen" value={`${sliceResult.filamentUsed}g`} />
                   <SummaryRow label="Layer count" value={sliceResult.layerCount} />
                   <SummaryRow label="Material" value={material.split(" ")[0]} />
@@ -292,7 +311,8 @@ export default function Slicing() {
                     Rp {sliceResult.estimatedCost.toLocaleString("id-ID")}
                   </p>
                   <p className="mt-2 text-[10px] leading-5 text-slate-400">
-                    Berdasarkan hasil slicing aktual. Belum termasuk biaya pengiriman.
+                    Estimasi berdasarkan hasil slicing OrcaSlicer. Waktu aktual dapat berbeda
+                    tergantung kondisi printer.
                   </p>
                 </div>
                 <button
@@ -315,7 +335,7 @@ export default function Slicing() {
             )}
 
             <p className="mt-3 text-center font-mono text-[9px] text-slate-500">
-              {sliceResult ? 'HASIL SLICING FINAL' : 'BUKAN PENAWARAN HARGA FINAL'}
+              {isSliceCurrent ? "HASIL SLICING FINAL" : "PARAMETER BELUM DISLICING"}
             </p>
           </aside>
         </div>

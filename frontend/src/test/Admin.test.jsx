@@ -20,6 +20,14 @@ vi.mock("../contexts/AuthContext.jsx", () => ({
   useAuth: () => authFixture,
 }));
 
+const apiMock = vi.hoisted(() => ({
+  get: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+}));
+
+vi.mock("../lib/api.js", () => ({ default: apiMock }));
+
 const orderFixture = [
   {
     id: 1,
@@ -40,18 +48,33 @@ const orderFixture = [
   },
 ];
 
+const sliceJobFixture = {
+  id: "slice-1",
+  user_id: 7,
+  email: "customer@example.com",
+  original_filename: "part.stl",
+  output_filename: "part.gcode.3mf",
+  material: "PLA",
+  preset: "0.20mm",
+  infill: 20,
+  pattern: "grid",
+};
+
 describe("Admin dashboard order queue", () => {
   afterEach(() => {
     cleanup();
   });
 
   beforeEach(() => {
-    vi.stubGlobal("fetch", vi.fn((url) => Promise.resolve({
-      ok: true,
-      json: async () => url.includes("orders")
-        ? { orders: orderFixture }
-        : { tickets: [] },
-    })));
+    vi.clearAllMocks();
+    apiMock.get.mockImplementation((url) => {
+      if (url.includes("orders")) return Promise.resolve({ data: { orders: orderFixture } });
+      if (url.includes("slices")) return Promise.resolve({ data: { jobs: [sliceJobFixture] } });
+      if (url.includes("invoices")) return Promise.resolve({ data: { invoices: [] } });
+      return Promise.resolve({ data: { tickets: [] } });
+    });
+    apiMock.put.mockResolvedValue({ status: 200, data: {} });
+    apiMock.delete.mockResolvedValue({ status: 200, data: { success: true } });
   });
 
   it("filters the queue by order status", async () => {
@@ -74,5 +97,15 @@ describe("Admin dashboard order queue", () => {
     const inspector = screen.getByRole("complementary", { name: "Detail order terpilih" });
     expect(within(inspector).getByText("PETG-CF")).toBeInTheDocument();
     expect(within(inspector).getByText("customer@example.com")).toBeInTheDocument();
+  });
+
+  it("deletes a slicing job after admin confirmation", async () => {
+    renderAdmin();
+
+    expect(await screen.findByText("part.gcode.3mf")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hapus" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Hapus permanen" }));
+
+    await waitFor(() => expect(apiMock.delete).toHaveBeenCalledWith("/slices/admin/slice-1"));
   });
 });

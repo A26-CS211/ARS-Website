@@ -32,7 +32,7 @@ export default function Admin() {
       // Fetch all tickets (admin)
       const ticketsRes = await api.get('/tickets/admin/all');
       const invoicesRes = await api.get('/invoices/admin/pending');
-      const slicesRes = await api.get('/slice/admin');
+      const slicesRes = await api.get('/slices/admin');
 
       if (ordersRes.data?.orders) setOrders(ordersRes.data.orders);
       if (ticketsRes.data?.tickets) setTickets(ticketsRes.data.tickets);
@@ -47,12 +47,14 @@ export default function Admin() {
   }, [user]);
 
   useEffect(() => {
+    // Data loading is an external side effect and updates state when the request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchAdminData();
   }, [fetchAdminData]);
 
   const handleVerifyInvoice = async (invoiceId, decision) => {
     try {
-      const response = await api.put(`/invoices/${invoiceId}/verify`, {
+      await api.put(`/invoices/${invoiceId}/verify`, {
         decision,
         payment_note: verificationNote[invoiceId] || '',
       });
@@ -92,8 +94,8 @@ export default function Admin() {
 
   const handleDownloadSlice = async (job) => {
     try {
-      const response = await fetch(`${job.file_url}`, { method: 'GET' });
-      const blob = await response.blob();
+      const response = await api.get(`/slices/admin/${job.id}/file`, { responseType: 'blob' });
+      const blob = response.data;
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -109,10 +111,14 @@ export default function Admin() {
   };
 
   const handleDeleteSlice = async (job) => {
-    if (!window.confirm(`Hapus slicing job "${job.original_filename}"?`)) return;
+    const confirmed = await showConfirm(
+      `Hapus file slicing ${job.output_filename || job.id}? File input dan output akan dihapus permanen.`,
+      { title: 'Hapus file slicing?', confirmLabel: 'Hapus permanen' },
+    );
+    if (!confirmed) return;
     try {
-      await api.delete(`/slice/admin/${job.id}`);
-      fetchAdminData();
+      await api.delete(`/slices/admin/${job.id}`);
+      setSliceJobs((currentJobs) => currentJobs.filter((currentJob) => currentJob.id !== job.id));
       showAlert('Slicing job dihapus', { type: "success" });
     } catch (err) {
       console.error('Delete slice error:', err);

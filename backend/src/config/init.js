@@ -49,6 +49,7 @@ async function initDB() {
 
     await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS service_id INTEGER`);
     await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS metadata JSONB`);
+    await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS slice_job_id VARCHAR(80)`);
 
     // Invoices table
     await pool.query(`
@@ -118,7 +119,36 @@ async function initDB() {
         metadata JSONB,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
+      `);
+
+    // Slicing jobs and files. Binary model data is kept in PostgreSQL; local
+    // files are only temporary inputs/outputs while OrcaSlicer is running.
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS slice_jobs (
+        id VARCHAR(80) PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+        original_filename VARCHAR(255) NOT NULL,
+        input_mime_type VARCHAR(100),
+        input_file BYTEA NOT NULL,
+        output_filename VARCHAR(255) NOT NULL,
+        output_mime_type VARCHAR(100) NOT NULL,
+        output_file BYTEA NOT NULL,
+        material VARCHAR(100) NOT NULL,
+        preset VARCHAR(100) NOT NULL,
+        infill INTEGER NOT NULL,
+        pattern VARCHAR(50) NOT NULL,
+        color VARCHAR(100),
+        estimated_cost DECIMAL(10,2) NOT NULL,
+        estimated_time_seconds DECIMAL(12,3) NOT NULL,
+        estimated_time_minutes INTEGER NOT NULL,
+        filament_used DECIMAL(10,2) NOT NULL,
+        layer_count INTEGER NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
     `);
+
+    await pool.query(`ALTER TABLE slice_jobs ADD COLUMN IF NOT EXISTS order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL`);
 
     // Addresses table
     await pool.query(`
@@ -134,30 +164,6 @@ async function initDB() {
         province VARCHAR(100) NOT NULL,
         postal_code VARCHAR(20) NOT NULL,
         is_default BOOLEAN DEFAULT false,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      )
-    `);
-
-    // Slice jobs table
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS slice_jobs (
-        id SERIAL PRIMARY KEY,
-        user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-        job_id VARCHAR(100) UNIQUE NOT NULL,
-        original_filename VARCHAR(255) NOT NULL,
-        output_filename VARCHAR(255),
-        material VARCHAR(100),
-        preset VARCHAR(100),
-        infill INTEGER,
-        pattern VARCHAR(50),
-        color VARCHAR(50),
-        estimated_cost DECIMAL(10,2),
-        estimated_time_minutes INTEGER,
-        estimated_time_seconds INTEGER,
-        estimated_time_formatted VARCHAR(50),
-        filament_used DECIMAL(10,2),
-        layer_count INTEGER,
-        file_url VARCHAR(500),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);

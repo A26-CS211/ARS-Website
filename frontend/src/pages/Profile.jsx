@@ -52,6 +52,8 @@ export default function Profile() {
   }, [showAlert, user]);
 
   useEffect(() => {
+    // Profile data is loaded from authenticated API endpoints.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchProfileData();
   }, [fetchProfileData]);
 

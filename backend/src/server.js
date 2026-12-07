@@ -5,6 +5,7 @@ const express = require("express");
 const cors = require("cors");
 const admin = require("firebase-admin");
 const v1Routes = require("./modules/v1/v1.routes");
+const sliceFilesRoutes = require("./modules/slicing/sliceFiles.routes");
 const initDB = require("./config/init");
 
 const app = express();
@@ -25,10 +26,10 @@ admin.initializeApp({
 
 // Static files
 app.use('/uploads', express.static('uploads'));
-app.use('/storage', express.static('storage'));
 
 // Routes
 app.use("/api/v1", v1Routes);
+app.use("/api/v1/slices", sliceFilesRoutes);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });

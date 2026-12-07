@@ -2,6 +2,7 @@ const express = require('express');
 const Joi = require('joi');
 const { authMiddleware, requireAdmin } = require('../auth/auth.routes');
 const pool = require('../../config/db');
+const { persistSliceJob } = require('../../services/slicerService');
 
 const router = express.Router();
 
@@ -117,6 +118,24 @@ router.put('/:id/verify', authMiddleware, requireAdmin, validateVerifyInvoice, a
       await client.query(`UPDATE orders SET status = 'processing', updated_at = NOW() WHERE id = $1`, [invoice.rows[0].order_id]);
     }
     await client.query('COMMIT');
+
+    // Persist any staged slicing artifacts into the database now that the
+    // order is paid. This happens after COMMIT so a failure here never
+    // rolls back the payment verification itself.
+    if (decision === 'approve') {
+      const { rows: sliceOrders } = await pool.query(
+        `SELECT id, user_id, slice_job_id FROM orders
+         WHERE slice_job_id IS NOT NULL
+           AND id = $1`,
+        [invoice.rows[0].order_id],
+      );
+      await Promise.allSettled(
+        sliceOrders.map((order) =>
+          persistSliceJob(order.slice_job_id, order.user_id, order.id),
+        ),
+      );
+    }
+
     res.json({ invoice: invoice.rows[0] });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
