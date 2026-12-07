@@ -4,16 +4,8 @@ dotenv.config();
 const express = require("express");
 const cors = require("cors");
 const admin = require("firebase-admin");
-const authRoutes = require("./modules/auth/auth.routes");
-const slicingRoutes = require("./modules/slicing/slicing.routes");
+const v1Routes = require("./modules/v1/v1.routes");
 const sliceFilesRoutes = require("./modules/slicing/sliceFiles.routes");
-const orderRoutes = require("./modules/orders/orders.routes");
-const invoiceRoutes = require("./modules/invoices/invoices.routes");
-const ticketRoutes = require("./modules/tickets/tickets.routes");
-const catalogRoutes = require("./modules/catalog/catalog.routes");
-const cartRoutes = require("./modules/cart/cart.routes");
-const addressRoutes = require("./modules/addresses/addresses.routes");
-const checkoutRoutes = require("./modules/checkout/checkout.routes");
 const initDB = require("./config/init");
 
 const app = express();
@@ -33,17 +25,11 @@ admin.initializeApp({
 });
 
 // Static files
+app.use('/uploads', express.static('uploads'));
+
 // Routes
-app.use("/auth", authRoutes);
-app.use("/api", slicingRoutes);
-app.use("/api/slices", sliceFilesRoutes);
-app.use("/api/orders", orderRoutes);
-app.use("/api/invoices", invoiceRoutes);
-app.use("/api/tickets", ticketRoutes);
-app.use("/api/catalog", catalogRoutes);
-app.use("/api/cart", cartRoutes);
-app.use("/api/addresses", addressRoutes);
-app.use("/api/checkout", checkoutRoutes);
+app.use("/api/v1", v1Routes);
+app.use("/api/v1/slices", sliceFilesRoutes);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });

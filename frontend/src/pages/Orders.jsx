@@ -4,9 +4,10 @@ import { Activity, ArrowRight, Check, FileText, Package } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, SummaryRow, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import api from "../lib/api.js";
 
 export default function Orders() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -17,34 +18,21 @@ export default function Orders() {
 
     try {
       setLoading(true);
-      const token = await getIdToken();
-      const response = await fetch('http://localhost:5000/api/orders', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const response = await api.get('/orders');
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to fetch orders');
-      }
-
-      setOrders(data.orders || []);
-      if (data.orders.length > 0) {
-        setSelectedOrder(data.orders[0]);
+      setOrders(response.data.orders || []);
+      if (response.data.orders.length > 0) {
+        setSelectedOrder(response.data.orders[0]);
       }
     } catch (err) {
       console.error('Fetch orders error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setLoading(false);
     }
-  }, [getIdToken, user]);
+  }, [user]);
 
   useEffect(() => {
-    // Data loading is an external side effect and updates state when the request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchOrders();
   }, [fetchOrders]);
 

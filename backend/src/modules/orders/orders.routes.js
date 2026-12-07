@@ -1,8 +1,44 @@
 const express = require('express');
+const Joi = require('joi');
 const { authMiddleware } = require('../auth/auth.routes');
 const pool = require('../../config/db');
 
 const router = express.Router();
+
+// Validation schemas
+const createOrderSchema = Joi.object({
+  item_name: Joi.string().max(255).required(),
+  file_url: Joi.string().uri().allow('').optional(),
+  material: Joi.string().allow('').optional(),
+  preset: Joi.string().allow('').optional(),
+  infill: Joi.number().min(15).max(100).optional(),
+  pattern: Joi.string().allow('').optional(),
+  estimated_cost: Joi.number().min(0).optional(),
+  estimated_time: Joi.number().min(0).optional(),
+  notes: Joi.string().max(1000).allow('').optional()
+});
+
+const updateOrderStatusSchema = Joi.object({
+  status: Joi.string().valid('pending', 'processing', 'production', 'qc', 'completed', 'cancelled').required()
+});
+
+const validateCreateOrder = (req, res, next) => {
+  const { error } = createOrderSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
+
+const validateUpdateOrderStatus = (req, res, next) => {
+  const { error } = updateOrderStatusSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
 
 // GET /api/orders - List user's orders
 router.get('/', authMiddleware, async (req, res) => {
@@ -38,13 +74,9 @@ router.get('/:id', authMiddleware, async (req, res) => {
 });
 
 // POST /api/orders - Create new order
-router.post('/', authMiddleware, async (req, res) => {
+router.post('/', authMiddleware, validateCreateOrder, async (req, res) => {
   try {
     const { item_name, file_url, material, preset, infill, pattern, estimated_cost, estimated_time, notes } = req.body;
-
-    if (!item_name) {
-      return res.status(400).json({ error: 'Item name required' });
-    }
 
     // Generate order number
     const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
@@ -64,13 +96,9 @@ router.post('/', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/orders/:id/status - Update order status (admin only)
-router.put('/:id/status', authMiddleware, async (req, res) => {
+router.put('/:id/status', authMiddleware, validateUpdateOrderStatus, async (req, res) => {
   try {
     const { status } = req.body;
-
-    if (!['pending', 'processing', 'production', 'qc', 'completed', 'cancelled'].includes(status)) {
-      return res.status(400).json({ error: 'Invalid status' });
-    }
 
     const result = await pool.query(
       'UPDATE orders SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *',

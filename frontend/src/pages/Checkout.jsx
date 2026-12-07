@@ -5,9 +5,10 @@ import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Field } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
+import api from "../lib/api.js";
 
 export default function Checkout() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const { showAlert } = useFeedbackModal();
   const navigate = useNavigate();
 
@@ -35,37 +36,26 @@ export default function Checkout() {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const token = await getIdToken();
-
       const [cartRes, addressRes] = await Promise.all([
-        fetch('http://localhost:5000/api/cart', {
-          headers: { 'Authorization': `Bearer ${token}` },
-        }),
-        fetch('http://localhost:5000/api/addresses', {
-          headers: { 'Authorization': `Bearer ${token}` },
-        }),
+        api.get('/cart'),
+        api.get('/addresses'),
       ]);
 
-      const cartData = await cartRes.json();
-      const addressData = await addressRes.json();
+      setCartItems(cartRes.data.items || []);
+      setTotal(parseFloat(cartRes.data.total) || 0);
+      setAddresses(addressRes.data.addresses || []);
 
-      setCartItems(cartData.items || []);
-      setTotal(parseFloat(cartData.total) || 0);
-      setAddresses(addressData.addresses || []);
-
-      const defaultAddr = addressData.addresses?.find(a => a.is_default);
+      const defaultAddr = addressRes.data.addresses?.find(a => a.is_default);
       if (defaultAddr) setSelectedAddress(defaultAddr.id);
     } catch (err) {
       console.error('Fetch data error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setLoading(false);
     }
-  }, [getIdToken]);
+  }, []);
 
   useEffect(() => {
-    // Data loading is an external side effect and updates state when the request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (user) fetchData();
   }, [fetchData, user]);
 
@@ -74,22 +64,7 @@ export default function Checkout() {
     setError(null);
 
     try {
-      const token = await getIdToken();
-      const response = await fetch('http://localhost:5000/api/addresses', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(addressForm),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to save address');
-      }
-
+      await api.post('/addresses', addressForm);
       setShowAddressForm(false);
       fetchData();
       setAddressForm({
@@ -98,7 +73,7 @@ export default function Checkout() {
       });
     } catch (err) {
       console.error('Save address error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     }
   };
 
@@ -117,25 +92,13 @@ export default function Checkout() {
     setError(null);
 
     try {
-      const token = await getIdToken();
-
-      const response = await fetch('http://localhost:5000/api/checkout', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ address_id: selectedAddress }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Checkout gagal');
-
-      const firstInvoice = data.invoices?.[0];
+      const response = await api.post('/checkout', { address_id: selectedAddress });
+      const firstInvoice = response.data.invoices?.[0];
       if (!firstInvoice) throw new Error('Invoice tidak berhasil dibuat');
       navigate(`/payment/${firstInvoice.id}`);
     } catch (err) {
       console.error('Checkout error:', err);
-      setError(err.message || 'Checkout gagal');
+      setError(err.response?.data?.error || err.message || 'Checkout gagal');
     } finally {
       setProcessing(false);
     }

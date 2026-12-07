@@ -20,6 +20,14 @@ vi.mock("../contexts/AuthContext.jsx", () => ({
   useAuth: () => authFixture,
 }));
 
+const apiMock = vi.hoisted(() => ({
+  get: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+}));
+
+vi.mock("../lib/api.js", () => ({ default: apiMock }));
+
 const orderFixture = [
   {
     id: 1,
@@ -58,14 +66,15 @@ describe("Admin dashboard order queue", () => {
   });
 
   beforeEach(() => {
-    vi.stubGlobal("fetch", vi.fn((url) => Promise.resolve({
-      ok: true,
-      json: async () => url.includes("orders")
-        ? { orders: orderFixture }
-        : url.includes("slices")
-          ? { jobs: [sliceJobFixture] }
-        : { tickets: [] },
-    })));
+    vi.clearAllMocks();
+    apiMock.get.mockImplementation((url) => {
+      if (url.includes("orders")) return Promise.resolve({ data: { orders: orderFixture } });
+      if (url.includes("slices")) return Promise.resolve({ data: { jobs: [sliceJobFixture] } });
+      if (url.includes("invoices")) return Promise.resolve({ data: { invoices: [] } });
+      return Promise.resolve({ data: { tickets: [] } });
+    });
+    apiMock.put.mockResolvedValue({ status: 200, data: {} });
+    apiMock.delete.mockResolvedValue({ status: 200, data: { success: true } });
   });
 
   it("filters the queue by order status", async () => {
@@ -97,9 +106,6 @@ describe("Admin dashboard order queue", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hapus" }));
     fireEvent.click(await screen.findByRole("button", { name: "Hapus permanen" }));
 
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith(
-      "http://localhost:5000/api/slices/admin/slice-1",
-      expect.objectContaining({ method: "DELETE" }),
-    ));
+    await waitFor(() => expect(apiMock.delete).toHaveBeenCalledWith("/slices/admin/slice-1"));
   });
 });

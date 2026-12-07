@@ -1,9 +1,52 @@
 const express = require('express');
 const admin = require('firebase-admin');
 const jwt = require('jsonwebtoken');
+const Joi = require('joi');
 const pool = require('../../config/db');
 
 const router = express.Router();
+
+// Validation schemas
+const verifyTokenSchema = Joi.object({
+  idToken: Joi.string().required(),
+  mode: Joi.string().valid('register', 'login').default('login'),
+  fullName: Joi.string().trim().max(100).optional()
+});
+
+const updateRoleSchema = Joi.object({
+  role: Joi.string().valid('user', 'admin', 'superadmin').required()
+});
+
+const updateStatusSchema = Joi.object({
+  status: Joi.string().valid('active', 'disabled').required()
+});
+
+const validateVerifyToken = (req, res, next) => {
+  const { error } = verifyTokenSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
+
+const validateUpdateRole = (req, res, next) => {
+  const { error } = updateRoleSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
+
+const validateUpdateStatus = (req, res, next) => {
+  const { error } = updateStatusSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
 
 // Utility: Generate JWT
 function generateJWT(userId) {
@@ -67,11 +110,9 @@ async function requireSuperAdmin(req, res, next) {
 }
 
 // POST /auth/verify-id-token
-router.post('/verify-id-token', async (req, res) => {
+router.post('/verify-id-token', validateVerifyToken, async (req, res) => {
   try {
     const { idToken, mode = 'login', fullName: requestedFullName } = req.body;
-    if (!idToken) return res.status(400).json({ error: 'Token required' });
-    if (!['register', 'login'].includes(mode)) return res.status(400).json({ error: 'Invalid auth mode' });
 
     const decodedToken = await admin.auth().verifyIdToken(idToken);
     const { email, name, uid } = decodedToken;
@@ -121,14 +162,10 @@ router.get('/me', authMiddleware, async (req, res) => {
 });
 
 // PUT /auth/users/:userId/role (superadmin only)
-router.put('/users/:userId/role', authMiddleware, requireSuperAdmin, async (req, res) => {
+router.put('/users/:userId/role', authMiddleware, requireSuperAdmin, validateUpdateRole, async (req, res) => {
   try {
     const { userId } = req.params;
     const { role } = req.body;
-
-    if (!['user', 'admin', 'superadmin'].includes(role)) {
-      return res.status(400).json({ error: 'Invalid role' });
-    }
 
     // Prevent demoting yourself
     if (parseInt(userId) === req.userId && role !== 'superadmin') {
@@ -144,14 +181,10 @@ router.put('/users/:userId/role', authMiddleware, requireSuperAdmin, async (req,
 });
 
 // PUT /auth/users/:userId/status (superadmin only)
-router.put('/users/:userId/status', authMiddleware, requireSuperAdmin, async (req, res) => {
+router.put('/users/:userId/status', authMiddleware, requireSuperAdmin, validateUpdateStatus, async (req, res) => {
   try {
     const { userId } = req.params;
     const { status } = req.body;
-
-    if (!['active', 'disabled'].includes(status)) {
-      return res.status(400).json({ error: 'Invalid account status' });
-    }
 
     if (parseInt(userId, 10) === req.userId && status !== 'active') {
       return res.status(400).json({ error: 'Cannot disable yourself' });

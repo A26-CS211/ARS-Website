@@ -25,6 +25,10 @@ const firebaseMethods = vi.hoisted(() => ({
 vi.mock("../config/firebase.js", () => firebaseAuth);
 vi.mock("firebase/auth", () => firebaseMethods);
 
+const apiMock = vi.hoisted(() => ({ post: vi.fn() }));
+
+vi.mock("../lib/api.js", () => ({ default: apiMock }));
+
 describe("AccountForm registration", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -32,10 +36,9 @@ describe("AccountForm registration", () => {
       user: { uid: "firebase-user" },
     });
     firebaseMethods.getIdToken.mockResolvedValue("firebase-token");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ token: "app-token", user: { id: 1, role: "user" } }),
-    }));
+    apiMock.post.mockResolvedValue({
+      data: { token: "app-token", user: { id: 1, role: "user" } },
+    });
   });
 
   it("updates the Firebase profile with the registered full name", async () => {
@@ -66,15 +69,13 @@ describe("AccountForm registration", () => {
       );
     });
 
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith(
-        "http://localhost:5000/auth/verify-id-token",
-        expect.objectContaining({
-          body: JSON.stringify({
-            idToken: "firebase-token",
-            mode: "register",
-            fullName: "Ada Lovelace",
-          }),
-        }),
-      ));
+    await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith(
+      "/auth/verify-id-token",
+      expect.objectContaining({
+        idToken: "firebase-token",
+        mode: "register",
+        fullName: "Ada Lovelace",
+      }),
+    ));
   });
 });

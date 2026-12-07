@@ -1,8 +1,41 @@
 const express = require('express');
+const Joi = require('joi');
 const { authMiddleware } = require('../auth/auth.routes');
 const pool = require('../../config/db');
 
 const router = express.Router();
+
+// Validation schemas
+const addToCartSchema = Joi.object({
+  item_type: Joi.string().valid('3d_printing', 'onsite_service').required(),
+  service_id: Joi.number().integer().optional(),
+  item_name: Joi.string().max(255).required(),
+  price: Joi.number().min(0).required(),
+  quantity: Joi.number().integer().min(1).default(1),
+  metadata: Joi.object().optional()
+});
+
+const updateCartSchema = Joi.object({
+  quantity: Joi.number().integer().min(1).required()
+});
+
+const validateAddToCart = (req, res, next) => {
+  const { error } = addToCartSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
+
+const validateUpdateCart = (req, res, next) => {
+  const { error } = updateCartSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
 
 // GET /api/cart - Get user's cart
 router.get('/', authMiddleware, async (req, res) => {
@@ -28,13 +61,9 @@ router.get('/', authMiddleware, async (req, res) => {
 });
 
 // POST /api/cart - Add item to cart
-router.post('/', authMiddleware, async (req, res) => {
+router.post('/', authMiddleware, validateAddToCart, async (req, res) => {
   try {
     const { item_type, service_id, item_name, price, quantity, metadata } = req.body;
-
-    if (!item_type || !item_name || !price) {
-      return res.status(400).json({ error: 'item_type, item_name, and price required' });
-    }
 
     const result = await pool.query(
       `INSERT INTO cart_items (user_id, item_type, service_id, item_name, price, quantity, metadata)
@@ -51,13 +80,9 @@ router.post('/', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/cart/:id - Update cart item quantity
-router.put('/:id', authMiddleware, async (req, res) => {
+router.put('/:id', authMiddleware, validateUpdateCart, async (req, res) => {
   try {
     const { quantity } = req.body;
-
-    if (!quantity || quantity < 1) {
-      return res.status(400).json({ error: 'Valid quantity required' });
-    }
 
     const result = await pool.query(
       'UPDATE cart_items SET quantity = $1 WHERE id = $2 AND user_id = $3 RETURNING *',

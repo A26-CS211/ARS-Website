@@ -4,9 +4,10 @@ import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
+import api from "../lib/api.js";
 
 export default function Catalog() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const { showAlert } = useFeedbackModal();
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,25 +17,17 @@ export default function Catalog() {
   const fetchCatalog = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch('http://localhost:5000/api/catalog');
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to fetch catalog');
-      }
-
-      setServices(data.services || []);
+      const response = await api.get('/catalog');
+      setServices(response.data.services || []);
     } catch (err) {
       console.error('Fetch catalog error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    // Data loading is an external side effect and updates state when the request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchCatalog();
   }, [fetchCatalog]);
 
@@ -48,36 +41,22 @@ export default function Catalog() {
     setError(null);
 
     try {
-      const token = await getIdToken();
-      const response = await fetch('http://localhost:5000/api/cart', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
+      await api.post('/cart', {
+        item_type: 'service',
+        service_id: service.id,
+        item_name: service.name,
+        price: service.base_price,
+        quantity: 1,
+        metadata: {
+          category: service.category,
+          specifications: service.specifications,
         },
-        body: JSON.stringify({
-          item_type: 'service',
-          service_id: service.id,
-          item_name: service.name,
-          price: service.base_price,
-          quantity: 1,
-          metadata: {
-            category: service.category,
-            specifications: service.specifications,
-          },
-        }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to add to cart');
-      }
 
       showAlert('Berhasil ditambahkan ke keranjang!', { type: "success", title: "Berhasil" });
     } catch (err) {
       console.error('Add to cart error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setAddingToCart(null);
     }

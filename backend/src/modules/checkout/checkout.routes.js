@@ -1,16 +1,31 @@
 const express = require('express');
+const Joi = require('joi');
 const { authMiddleware } = require('../auth/auth.routes');
 const pool = require('../../config/db');
 
 const router = express.Router();
 
-router.post('/', authMiddleware, async (req, res) => {
-  const { address_id } = req.body;
+// Validation schema
+const checkoutSchema = Joi.object({
+  address_id: Joi.number().integer().required(),
+  payment_method: Joi.string().valid('bank_transfer', 'qris').required(),
+  notes: Joi.string().max(500).allow('').optional()
+});
+
+const validateCheckout = (req, res, next) => {
+  const { error } = checkoutSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
+
+router.post('/', authMiddleware, validateCheckout, async (req, res) => {
+  const { address_id, notes } = req.body;
   let client;
 
   try {
-    if (!address_id) return res.status(400).json({ error: 'Address ID required' });
-
     client = await pool.connect();
     await client.query('BEGIN');
 
@@ -48,7 +63,7 @@ router.post('/', authMiddleware, async (req, res) => {
           item.service_id,
           item.metadata,
           Number(item.price) * Number(item.quantity || 1),
-          `Checkout from cart. Address ID: ${address_id}`,
+          notes || `Checkout from cart. Address ID: ${address_id}`,
           item.item_type === "3d_printing" ? sliceJobId : null,
         ],
       );

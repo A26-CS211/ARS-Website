@@ -98,11 +98,11 @@ function getMachineProfile(preset) {
 }
 
 /**
-- Slice a 3D model using OrcaSlicer CLI.
+ * Slice a 3D model using OrcaSlicer CLI.
  *
-- The resulting artifacts are NOT written to the database here. They are
-- staged on disk and returned to the caller; they only get persisted into
-- `slice_jobs` via `persistSliceJob` after the order has been paid.
+ * The resulting artifacts are NOT written to the database here. They are
+ * staged on disk and returned to the caller; they only get persisted into
+ * `slice_jobs` via `persistSliceJob` after the order has been paid.
  */
 async function sliceModel(params) {
   const {
@@ -298,7 +298,7 @@ async function sliceModel(params) {
       printTimeMinutes,
       printTimeFormatted,
       finalPrice,
-      fileUrl: `/api/slices/${jobId}/file`,
+      fileUrl: `/api/v1/slices/${jobId}/file`,
     };
   } catch (error) {
     // Read log file for diagnostics before cleanup
@@ -341,8 +341,8 @@ async function sliceModel(params) {
 }
 
 /**
-- Move a staged slice job into the database. Called after an invoice is
-- verified as paid. Returns null when the job is not a slice-based order.
+ * Move a staged slice job into the database. Called after an invoice is
+ * verified as paid.
  */
 async function persistSliceJob(jobId, userId, orderId) {
   const metaPath = path.join(STORAGE_SLICED_DIR, `${jobId}.meta.json`);

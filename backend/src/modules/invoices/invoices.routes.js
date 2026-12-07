@@ -1,9 +1,40 @@
 const express = require('express');
+const Joi = require('joi');
 const { authMiddleware, requireAdmin } = require('../auth/auth.routes');
 const pool = require('../../config/db');
 const { persistSliceJob } = require('../../services/slicerService');
 
 const router = express.Router();
+
+// Validation schemas
+const submitProofSchema = Joi.object({
+  payment_note: Joi.string().max(255).allow('').optional(),
+  payment_proof_url: Joi.string().uri().required()
+});
+
+const verifyInvoiceSchema = Joi.object({
+  decision: Joi.string().valid('approve', 'reject').required(),
+  payment_note: Joi.string().max(255).allow('').optional()
+});
+
+const validateSubmitProof = (req, res, next) => {
+  const { error } = submitProofSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
+
+const validateVerifyInvoice = (req, res, next) => {
+  const { error } = verifyInvoiceSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
+
 const invoiceQuery = `
   SELECT i.*, o.order_number, o.item_name, o.user_id, u.email, u.full_name
   FROM invoices i
@@ -42,9 +73,9 @@ router.get('/:id', authMiddleware, async (req, res) => {
   }
 });
 
-router.post('/:id/proof', authMiddleware, async (req, res) => {
+router.post('/:id/proof', authMiddleware, validateSubmitProof, async (req, res) => {
   try {
-    const { payment_note = '', payment_proof_url = 'simulated://transfer-proof' } = req.body;
+    const { payment_note = '', payment_proof_url } = req.body;
     const owner = await pool.query(
       'SELECT i.id FROM invoices i JOIN orders o ON i.order_id = o.id WHERE i.id = $1 AND o.user_id = $2',
       [req.params.id, req.userId],
@@ -63,13 +94,10 @@ router.post('/:id/proof', authMiddleware, async (req, res) => {
   }
 });
 
-router.put('/:id/verify', authMiddleware, requireAdmin, async (req, res) => {
+router.put('/:id/verify', authMiddleware, requireAdmin, validateVerifyInvoice, async (req, res) => {
   const client = await pool.connect();
   try {
     const { decision, payment_note = '' } = req.body;
-    if (!['approve', 'reject'].includes(decision)) {
-      return res.status(400).json({ error: 'Decision must be approve or reject' });
-    }
     await client.query('BEGIN');
     const status = decision === 'approve' ? 'paid' : 'rejected';
     const paidAt = decision === 'approve' ? new Date() : null;

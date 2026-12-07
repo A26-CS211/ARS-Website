@@ -1,8 +1,47 @@
 const express = require('express');
+const Joi = require('joi');
 const { authMiddleware } = require('../auth/auth.routes');
 const pool = require('../../config/db');
 
 const router = express.Router();
+
+// Validation schemas
+const createServiceSchema = Joi.object({
+  name: Joi.string().max(255).required(),
+  description: Joi.string().max(5000).allow('').optional(),
+  category: Joi.string().max(100).required(),
+  base_price: Joi.number().min(0).required(),
+  image_url: Joi.string().uri().allow('').optional(),
+  specifications: Joi.object().optional()
+});
+
+const updateServiceSchema = Joi.object({
+  name: Joi.string().max(255).optional(),
+  description: Joi.string().max(5000).allow('').optional(),
+  category: Joi.string().max(100).optional(),
+  base_price: Joi.number().min(0).optional(),
+  image_url: Joi.string().uri().allow('').optional(),
+  specifications: Joi.object().optional(),
+  active: Joi.boolean().optional()
+}).min(1);
+
+const validateCreateService = (req, res, next) => {
+  const { error } = createServiceSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
+
+const validateUpdateService = (req, res, next) => {
+  const { error } = updateServiceSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
 
 // GET /api/catalog - List all active services
 router.get('/', async (req, res) => {
@@ -37,7 +76,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /api/catalog - Create service (admin only)
-router.post('/', authMiddleware, async (req, res) => {
+router.post('/', authMiddleware, validateCreateService, async (req, res) => {
   try {
     const userCheck = await pool.query('SELECT role FROM users WHERE id = $1', [req.userId]);
     if (!userCheck.rows[0] || !['admin', 'superadmin'].includes(userCheck.rows[0].role)) {
@@ -45,10 +84,6 @@ router.post('/', authMiddleware, async (req, res) => {
     }
 
     const { name, description, category, base_price, image_url, specifications } = req.body;
-
-    if (!name || !base_price) {
-      return res.status(400).json({ error: 'Name and base_price required' });
-    }
 
     const result = await pool.query(
       `INSERT INTO service_catalog (name, description, category, base_price, image_url, specifications)
@@ -65,7 +100,7 @@ router.post('/', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/catalog/:id - Update service (admin only)
-router.put('/:id', authMiddleware, async (req, res) => {
+router.put('/:id', authMiddleware, validateUpdateService, async (req, res) => {
   try {
     const userCheck = await pool.query('SELECT role FROM users WHERE id = $1', [req.userId]);
     if (!userCheck.rows[0] || !['admin', 'superadmin'].includes(userCheck.rows[0].role)) {

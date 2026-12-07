@@ -5,6 +5,7 @@ import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
+import api from "../lib/api.js";
 
 const EMPTY_ADDRESS = {
   label: "Rumah", full_name: "", phone: "", address_line1: "", address_line2: "",
@@ -19,7 +20,7 @@ const tabs = [
 ];
 
 export default function Profile() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const { showAlert, showConfirm } = useFeedbackModal();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = tabs.some(([key]) => key === searchParams.get("tab")) ? searchParams.get("tab") : "overview";
@@ -35,25 +36,20 @@ export default function Profile() {
     if (!user) return;
     setLoading(true);
     try {
-      const token = await getIdToken();
-      const headers = { Authorization: `Bearer ${token}` };
       const [ordersRes, invoicesRes, addressesRes] = await Promise.all([
-        fetch("http://localhost:5000/api/orders", { headers }),
-        fetch("http://localhost:5000/api/invoices", { headers }),
-        fetch("http://localhost:5000/api/addresses", { headers }),
+        api.get('/orders'),
+        api.get('/invoices'),
+        api.get('/addresses'),
       ]);
-      const [ordersData, invoicesData, addressesData] = await Promise.all([
-        ordersRes.json(), invoicesRes.json(), addressesRes.json(),
-      ]);
-      if (ordersRes.ok) setOrders(ordersData.orders || []);
-      if (invoicesRes.ok) setInvoices(invoicesData.invoices || []);
-      if (addressesRes.ok) setAddresses(addressesData.addresses || []);
+      setOrders(ordersRes.data.orders || []);
+      setInvoices(invoicesRes.data.invoices || []);
+      setAddresses(addressesRes.data.addresses || []);
     } catch (error) {
-      showAlert(error.message || "Data profil gagal dimuat", { type: "error", title: "Gagal memuat profil" });
+      showAlert(error.response?.data?.error || error.message || "Data profil gagal dimuat", { type: "error", title: "Gagal memuat profil" });
     } finally {
       setLoading(false);
     }
-  }, [getIdToken, showAlert, user]);
+  }, [showAlert, user]);
 
   useEffect(() => {
     // Profile data is loaded from authenticated API endpoints.
@@ -73,22 +69,17 @@ export default function Profile() {
     event.preventDefault();
     setSavingAddress(true);
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/addresses${editingAddress ? `/${editingAddress.id}` : ""}`, {
-        method: editingAddress ? "PUT" : "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify(addressForm),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Alamat gagal disimpan");
-      setAddresses((current) => editingAddress
-        ? current.map((address) => address.id === editingAddress.id ? data.address : address)
-        : [data.address, ...current]);
+      if (editingAddress) {
+        await api.put(`/addresses/${editingAddress.id}`, addressForm);
+      } else {
+        await api.post('/addresses', addressForm);
+      }
+      fetchProfileData();
       setEditingAddress(null);
       setAddressForm(EMPTY_ADDRESS);
       showAlert("Alamat berhasil disimpan.", { type: "success", title: "Alamat tersimpan" });
     } catch (error) {
-      showAlert(error.message, { type: "error", title: "Gagal menyimpan alamat" });
+      showAlert(error.response?.data?.error || error.message, { type: "error", title: "Gagal menyimpan alamat" });
     } finally {
       setSavingAddress(false);
     }
@@ -102,14 +93,11 @@ export default function Profile() {
   const deleteAddress = async (address) => {
     if (!(await showConfirm(`Hapus alamat ${address.label || "ini"}?`, { title: "Hapus alamat?", confirmLabel: "Hapus" }))) return;
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/addresses/${address.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Alamat gagal dihapus");
-      setAddresses((current) => current.filter((item) => item.id !== address.id));
+      await api.delete(`/addresses/${address.id}`);
+      fetchProfileData();
       showAlert("Alamat berhasil dihapus.", { type: "success", title: "Alamat dihapus" });
     } catch (error) {
-      showAlert(error.message, { type: "error", title: "Gagal menghapus alamat" });
+      showAlert(error.response?.data?.error || error.message, { type: "error", title: "Gagal menghapus alamat" });
     }
   };
 

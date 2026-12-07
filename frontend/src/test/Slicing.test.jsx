@@ -1,23 +1,26 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import Slicing from "../pages/Slicing.jsx";
 
 vi.mock("../components/layout/AppLayout.jsx", () => ({ Layout: ({ children }) => <div>{children}</div> }));
 vi.mock("../contexts/AuthContext.jsx", () => ({ useAuth: () => ({ user: { id: 1 }, getIdToken: vi.fn().mockResolvedValue("token") }) }));
 vi.mock("../components/ui/FeedbackModal.jsx", () => ({ useFeedbackModal: () => ({ showAlert: vi.fn() }) }));
 
+const apiMock = vi.hoisted(() => ({ post: vi.fn() }));
+
+vi.mock("../lib/api.js", () => ({ default: apiMock }));
+
+const sliceResponse = {
+  estimatedCost: 19125,
+  estimatedTimeMinutes: 198,
+  estimatedTimeFormatted: "3 jam 18 menit",
+  filamentUsed: 42.5,
+  layerCount: 842,
+};
+
 it("shows the formatted OrcaSlicer print time after slicing", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
-    ok: true,
-    json: async () => ({
-      estimatedCost: 19125,
-      estimatedTimeMinutes: 198,
-      estimatedTimeFormatted: "3 jam 18 menit",
-      filamentUsed: 42.5,
-      layerCount: 842,
-    }),
-  }));
+  apiMock.post.mockResolvedValue({ data: sliceResponse });
 
   render(<MemoryRouter><Slicing /></MemoryRouter>);
   const file = new File(["stl"], "bracket.stl", { type: "model/stl" });
@@ -29,16 +32,7 @@ it("shows the formatted OrcaSlicer print time after slicing", async () => {
 });
 
 it("requires re-slicing before adding to cart when fabrication parameters change", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
-    ok: true,
-    json: async () => ({
-      estimatedCost: 19125,
-      estimatedTimeMinutes: 198,
-      estimatedTimeFormatted: "3 jam 18 menit",
-      filamentUsed: 42.5,
-      layerCount: 842,
-    }),
-  }));
+  apiMock.post.mockResolvedValue({ data: sliceResponse });
 
   render(<MemoryRouter><Slicing /></MemoryRouter>);
   const file = new File(["stl"], "bracket.stl", { type: "model/stl" });

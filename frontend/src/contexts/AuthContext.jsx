@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { auth } from "../config/firebase.js";
 import { onAuthStateChanged, signOut } from "firebase/auth";
+import api from "../lib/api.js";
 
 const AuthContext = createContext(null);
 
@@ -71,17 +72,12 @@ export function AuthProvider({ children }) {
     if (firebaseUser && firebaseUser.getIdToken) {
       try {
         const firebaseToken = await firebaseUser.getIdToken();
-        const response = await fetch('http://localhost:5000/auth/verify-id-token', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idToken: firebaseToken }),
-        });
-        const data = await response.json();
-        if (data.token) {
-          localStorage.setItem('auth_token', data.token);
-          localStorage.setItem('user', JSON.stringify(data.user));
-          setUser(data.user);
-          return data.token;
+        const response = await api.post('/auth/verify-id-token', { idToken: firebaseToken });
+        if (response.data.token) {
+          localStorage.setItem('auth_token', response.data.token);
+          localStorage.setItem('user', JSON.stringify(response.data.user));
+          setUser(response.data.user);
+          return response.data.token;
         }
       } catch (err) {
         console.error('Token exchange error:', err);

@@ -1,17 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
-import { Activity, Clock3, Download, FileText, Package, RefreshCw, Search, Shield, Trash2 } from "lucide-react";
+import { Activity, Clock3, FileText, Package, RefreshCw, Search, Shield, Download, Trash2 } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
+import api from "../lib/api.js";
 
 export default function Admin() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const { showAlert, showConfirm } = useFeedbackModal();
   const [orders, setOrders] = useState([]);
   const [tickets, setTickets] = useState([]);
-  const [pendingInvoices, setPendingInvoices] = useState([]);
   const [sliceJobs, setSliceJobs] = useState([]);
+  const [pendingInvoices, setPendingInvoices] = useState([]);
   const [verificationNote, setVerificationNote] = useState({});
   const [orderFilter, setOrderFilter] = useState("all");
   const [orderSearch, setOrderSearch] = useState("");
@@ -24,44 +25,26 @@ export default function Admin() {
 
     try {
       setLoading(true);
-      const token = await getIdToken();
 
       // Fetch all orders (admin)
-      const ordersRes = await fetch('http://localhost:5000/api/orders/admin/all', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const ordersRes = await api.get('/orders/admin/all');
 
       // Fetch all tickets (admin)
-      const ticketsRes = await fetch('http://localhost:5000/api/tickets/admin/all', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-      const invoicesRes = await fetch('http://localhost:5000/api/invoices/admin/pending', {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      const slicesRes = await fetch('http://localhost:5000/api/slices/admin', {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
+      const ticketsRes = await api.get('/tickets/admin/all');
+      const invoicesRes = await api.get('/invoices/admin/pending');
+      const slicesRes = await api.get('/slices/admin');
 
-      const ordersData = await ordersRes.json();
-      const ticketsData = await ticketsRes.json();
-      const invoicesData = await invoicesRes.json();
-      const slicesData = await slicesRes.json();
-
-      if (ordersRes.ok) setOrders(ordersData.orders || []);
-      if (ticketsRes.ok) setTickets(ticketsData.tickets || []);
-      if (invoicesRes.ok) setPendingInvoices(invoicesData.invoices || []);
-      if (slicesRes.ok) setSliceJobs(slicesData.jobs || []);
+      if (ordersRes.data?.orders) setOrders(ordersRes.data.orders);
+      if (ticketsRes.data?.tickets) setTickets(ticketsRes.data.tickets);
+      if (invoicesRes.data?.invoices) setPendingInvoices(invoicesRes.data.invoices);
+      if (slicesRes.data?.jobs) setSliceJobs(slicesRes.data.jobs);
     } catch (err) {
       console.error('Fetch admin data error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setLoading(false);
     }
-  }, [getIdToken, user]);
+  }, [user]);
 
   useEffect(() => {
     // Data loading is an external side effect and updates state when the request resolves.
@@ -71,94 +54,59 @@ export default function Admin() {
 
   const handleVerifyInvoice = async (invoiceId, decision) => {
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/invoices/${invoiceId}/verify`, {
-        method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision, payment_note: verificationNote[invoiceId] || '' }),
+      await api.put(`/invoices/${invoiceId}/verify`, {
+        decision,
+        payment_note: verificationNote[invoiceId] || '',
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.details ? `${data.error}: ${data.details}` : (data.error || 'Gagal memverifikasi pembayaran'));
       fetchAdminData();
     } catch (err) {
-      showAlert(err.message, { type: "error" });
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
   };
 
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
-    if (!user) return;
-
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/orders/${orderId}/status`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      if (response.ok) {
+      const response = await api.put(`/orders/${orderId}/status`, { status: newStatus });
+      if (response.status === 200) {
         fetchAdminData();
       } else {
-        const data = await response.json();
-        showAlert(data.error || 'Failed to update status', { type: "error" });
+        showAlert('Failed to update status', { type: "error" });
       }
     } catch (err) {
       console.error('Update order status error:', err);
-      showAlert(err.message, { type: "error" });
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
   };
 
   const handleUpdateTicketStatus = async (ticketId, newStatus) => {
-    if (!user) return;
-
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/tickets/${ticketId}/status`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      if (response.ok) {
+      const response = await api.put(`/tickets/${ticketId}/status`, { status: newStatus });
+      if (response.status === 200) {
         fetchAdminData();
       } else {
-        const data = await response.json();
-        showAlert(data.error || 'Failed to update status', { type: "error" });
+        showAlert('Failed to update status', { type: "error" });
       }
     } catch (err) {
       console.error('Update ticket status error:', err);
-      showAlert(err.message, { type: "error" });
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
   };
 
   const handleDownloadSlice = async (job) => {
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/slices/admin/${job.id}/file`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'Gagal mengunduh file slicing');
-      }
-
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = job.output_filename || `slice-${job.id}.gcode.3mf`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
+      const response = await api.get(`/slices/admin/${job.id}/file`, { responseType: 'blob' });
+      const blob = response.data;
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = job.output_filename || `slice-${job.job_id}.gcode.3mf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
     } catch (err) {
-      showAlert(err.message, { type: 'error' });
+      console.error('Download slice error:', err);
+      showAlert('Gagal mengunduh file', { type: "error" });
     }
   };
 
@@ -168,19 +116,13 @@ export default function Admin() {
       { title: 'Hapus file slicing?', confirmLabel: 'Hapus permanen' },
     );
     if (!confirmed) return;
-
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/slices/admin/${job.id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Gagal menghapus file slicing');
+      await api.delete(`/slices/admin/${job.id}`);
       setSliceJobs((currentJobs) => currentJobs.filter((currentJob) => currentJob.id !== job.id));
-      showAlert('File slicing berhasil dihapus.', { type: 'success', title: 'Berhasil dihapus' });
+      showAlert('Slicing job dihapus', { type: "success" });
     } catch (err) {
-      showAlert(err.message, { type: 'error' });
+      console.error('Delete slice error:', err);
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
   };
 
@@ -408,7 +350,7 @@ export default function Admin() {
             </aside>
             </div>
 
-            {/* Tickets Management */}
+            {/* Slicing Jobs Management */}
             <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
               <div className="border-b border-slate-100 p-5">
                 <div className="flex items-center justify-between gap-3">
@@ -443,7 +385,7 @@ export default function Admin() {
               )}
             </section>
 
-            {/* Tickets Management */}
+            {/* Payment Verification */}
             <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
               <div className="border-b border-slate-100 p-5">
                 <div className="flex items-center justify-between gap-3"><div><h2 className="font-display font-bold text-slate-900">Verifikasi pembayaran</h2><p className="mt-1 text-xs text-slate-500">Periksa bukti transfer simulasi sebelum order diproses.</p></div><span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">{pendingInvoices.length} menunggu</span></div>

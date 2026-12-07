@@ -5,9 +5,10 @@ import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
+import api from "../lib/api.js";
 
 export default function Cart() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const { showConfirm } = useFeedbackModal();
   const navigate = useNavigate();
   const [cartItems, setCartItems] = useState([]);
@@ -19,30 +20,18 @@ export default function Cart() {
   const fetchCart = useCallback(async () => {
     try {
       setLoading(true);
-      const token = await getIdToken();
-      const response = await fetch('http://localhost:5000/api/cart', {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to fetch cart');
-      }
-
-      setCartItems(data.items || []);
-      setTotal(parseFloat(data.total) || 0);
+      const response = await api.get('/cart');
+      setCartItems(response.data.items || []);
+      setTotal(parseFloat(response.data.total) || 0);
     } catch (err) {
       console.error('Fetch cart error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setLoading(false);
     }
-  }, [getIdToken]);
+  }, []);
 
   useEffect(() => {
-    // Data loading is an external side effect and updates state when the request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (user) fetchCart();
   }, [fetchCart, user]);
 
@@ -51,19 +40,8 @@ export default function Cart() {
 
     setUpdating(itemId);
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/cart/${itemId}`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ quantity: newQuantity }),
-      });
-
-      if (response.ok) {
-        fetchCart();
-      }
+      await api.put(`/cart/${itemId}`, { quantity: newQuantity });
+      fetchCart();
     } catch (err) {
       console.error('Update quantity error:', err);
     } finally {
@@ -75,15 +53,8 @@ export default function Cart() {
     if (!(await showConfirm('Hapus item dari keranjang?', { title: "Hapus item?", confirmLabel: "Hapus" }))) return;
 
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/cart/${itemId}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-
-      if (response.ok) {
-        fetchCart();
-      }
+      await api.delete(`/cart/${itemId}`);
+      fetchCart();
     } catch (err) {
       console.error('Remove item error:', err);
     }
