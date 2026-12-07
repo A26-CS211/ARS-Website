@@ -1,0 +1,17 @@
+{
+  "jobId": "slice_1796542436888_7dwru85if",
+  "originalFilename": "11.stl",
+  "inputMimeType": "application/octet-stream",
+  "inputStoragePath": "D:\\Project\\ARS-Website\\Backend\\storage\\uploads\\slice_1796542436888_7dwru85if.stl",
+  "outputStoragePath": "D:\\Project\\ARS-Website\\Backend\\storage\\sliced\\slice_1796542436888_7dwru85if.gcode.3mf",
+  "material": "PLA Plus",
+  "preset": "0.20mm Standard @BBL P2S",
+  "infillDensity": 100,
+  "infillPattern": "Honeycomb",
+  "color": "Black 2.0",
+  "finalPrice": 786619,
+  "printTimeSeconds": 712766,
+  "printTimeMinutes": 11880,
+  "weightGram": 1748.04,
+  "layerCount": 1250
+}

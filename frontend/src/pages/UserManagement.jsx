@@ -4,9 +4,10 @@ import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
+import api from "../lib/api.js";
 
 export default function UserManagement() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const { showAlert, showConfirm } = useFeedbackModal();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,27 +18,15 @@ export default function UserManagement() {
 
     try {
       setLoading(true);
-      const token = await getIdToken();
-      const response = await fetch('http://localhost:5000/auth/users', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to fetch users');
-      }
-
-      setUsers(data.users || []);
+      const response = await api.get('/auth/users');
+      setUsers(response.data.users || []);
     } catch (err) {
       console.error('Fetch users error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setLoading(false);
     }
-  }, [getIdToken, user]);
+  }, [user]);
 
   const handleUpdateRole = async (userId, newRole) => {
     if (!user) return;
@@ -45,33 +34,16 @@ export default function UserManagement() {
     if (!(await showConfirm(`Ubah role user ini menjadi ${newRole}?`, { title: "Ubah role user?", confirmLabel: "Ubah role" }))) return;
 
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/auth/users/${userId}/role`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ role: newRole }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to update role');
-      }
-
+      const response = await api.put(`/auth/users/${userId}/role`, { role: newRole });
       showAlert('Role berhasil diupdate', { type: "success", title: "Berhasil" });
       fetchUsers();
     } catch (err) {
       console.error('Update role error:', err);
-      showAlert(err.message, { type: "error" });
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
   };
 
   useEffect(() => {
-    // Data loading is an external side effect and updates state when the request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchUsers();
   }, [fetchUsers]);
 
@@ -82,21 +54,11 @@ export default function UserManagement() {
     if (!(await showConfirm(`${nextStatus === 'active' ? 'Aktifkan' : 'Nonaktifkan'} user ini?`, { title: "Ubah status user?", confirmLabel: nextStatus === 'active' ? "Aktifkan" : "Nonaktifkan" }))) return;
 
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/auth/users/${targetUser.id}/status`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ status: nextStatus }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Failed to update user status');
+      await api.put(`/auth/users/${targetUser.id}/status`, { status: nextStatus });
       fetchUsers();
     } catch (err) {
       console.error('Update user status error:', err);
-      showAlert(err.message, { type: "error" });
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
   };
 

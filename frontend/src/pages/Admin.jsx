@@ -4,10 +4,16 @@ import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
+import api from "../lib/api.js";
 
 export default function Admin() {
+<<<<<<< Updated upstream
   const { user, getIdToken } = useAuth();
   const { showAlert } = useFeedbackModal();
+=======
+  const { user } = useAuth();
+  const { showAlert, showConfirm } = useFeedbackModal();
+>>>>>>> Stashed changes
   const [orders, setOrders] = useState([]);
   const [tickets, setTickets] = useState([]);
   const [pendingInvoices, setPendingInvoices] = useState([]);
@@ -23,16 +29,12 @@ export default function Admin() {
 
     try {
       setLoading(true);
-      const token = await getIdToken();
 
       // Fetch all orders (admin)
-      const ordersRes = await fetch('http://localhost:5000/api/orders/admin/all', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const ordersRes = await api.get('/orders/admin/all');
 
       // Fetch all tickets (admin)
+<<<<<<< Updated upstream
       const ticketsRes = await fetch('http://localhost:5000/api/tickets/admin/all', {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -49,88 +51,104 @@ export default function Admin() {
       if (ordersRes.ok) setOrders(ordersData.orders || []);
       if (ticketsRes.ok) setTickets(ticketsData.tickets || []);
       if (invoicesRes.ok) setPendingInvoices(invoicesData.invoices || []);
+=======
+      const ticketsRes = await api.get('/tickets/admin/all');
+      const invoicesRes = await api.get('/invoices/admin/pending');
+      const slicesRes = await api.get('/slices/admin');
+
+      if (ordersRes.data?.orders) setOrders(ordersRes.data.orders);
+      if (ticketsRes.data?.tickets) setTickets(ticketsRes.data.tickets);
+      if (invoicesRes.data?.invoices) setPendingInvoices(invoicesRes.data.invoices);
+      if (slicesRes.data?.jobs) setSliceJobs(slicesRes.data.jobs);
+>>>>>>> Stashed changes
     } catch (err) {
       console.error('Fetch admin data error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setLoading(false);
     }
-  }, [getIdToken, user]);
+  }, [user]);
 
   useEffect(() => {
-    // Data loading is an external side effect and updates state when the request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchAdminData();
   }, [fetchAdminData]);
 
   const handleVerifyInvoice = async (invoiceId, decision) => {
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/invoices/${invoiceId}/verify`, {
-        method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision, payment_note: verificationNote[invoiceId] || '' }),
+      const response = await api.put(`/invoices/${invoiceId}/verify`, {
+        decision,
+        payment_note: verificationNote[invoiceId] || '',
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.details ? `${data.error}: ${data.details}` : (data.error || 'Gagal memverifikasi pembayaran'));
       fetchAdminData();
     } catch (err) {
-      showAlert(err.message, { type: "error" });
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
   };
 
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
-    if (!user) return;
-
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/orders/${orderId}/status`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      if (response.ok) {
+      const response = await api.put(`/orders/${orderId}/status`, { status: newStatus });
+      if (response.status === 200) {
         fetchAdminData();
       } else {
-        const data = await response.json();
-        showAlert(data.error || 'Failed to update status', { type: "error" });
+        showAlert('Failed to update status', { type: "error" });
       }
     } catch (err) {
       console.error('Update order status error:', err);
-      showAlert(err.message, { type: "error" });
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
   };
 
   const handleUpdateTicketStatus = async (ticketId, newStatus) => {
-    if (!user) return;
-
     try {
-      const token = await getIdToken();
-      const response = await fetch(`http://localhost:5000/api/tickets/${ticketId}/status`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      if (response.ok) {
+      const response = await api.put(`/tickets/${ticketId}/status`, { status: newStatus });
+      if (response.status === 200) {
         fetchAdminData();
       } else {
-        const data = await response.json();
-        showAlert(data.error || 'Failed to update status', { type: "error" });
+        showAlert('Failed to update status', { type: "error" });
       }
     } catch (err) {
       console.error('Update ticket status error:', err);
-      showAlert(err.message, { type: "error" });
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
   };
 
+<<<<<<< Updated upstream
+=======
+  const handleDownloadSlice = async (job) => {
+    try {
+      const response = await api.get(`/slices/admin/${job.id}/file`, { responseType: 'blob' });
+      const blob = response.data;
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = job.output_filename || `slice-${job.id}.gcode.3mf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      showAlert(err.response?.data?.error || err.message, { type: 'error' });
+    }
+  };
+
+  const handleDeleteSlice = async (job) => {
+    const confirmed = await showConfirm(
+      `Hapus file slicing ${job.output_filename || job.id}? File input dan output akan dihapus permanen.`,
+      { title: 'Hapus file slicing?', confirmLabel: 'Hapus permanen' },
+    );
+    if (!confirmed) return;
+
+    try {
+      await api.delete(`/slices/admin/${job.id}`);
+      setSliceJobs((currentJobs) => currentJobs.filter((currentJob) => currentJob.id !== job.id));
+      showAlert('File slicing berhasil dihapus.', { type: 'success', title: 'Berhasil dihapus' });
+    } catch (err) {
+      showAlert(err.response?.data?.error || err.message, { type: 'error' });
+    }
+  };
+
+>>>>>>> Stashed changes
   const activeOrders = orders.filter(o =>
     ['pending', 'processing', 'production'].includes(o.status)
   ).length;
@@ -355,9 +373,47 @@ export default function Admin() {
             </aside>
             </div>
 
-            {/* Tickets Management */}
+            {/* Slicing Jobs Management */}
             <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
               <div className="border-b border-slate-100 p-5">
+<<<<<<< Updated upstream
+=======
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display font-bold text-slate-900">Slicing Jobs</h2>
+                    <p className="mt-1 text-xs text-slate-500">File hasil slicing seluruh user yang tersimpan di PostgreSQL.</p>
+                  </div>
+                  <span className="rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">{sliceJobs.length} job</span>
+                </div>
+              </div>
+              {sliceJobs.length === 0 ? (
+                <p className="p-8 text-center text-sm text-slate-500">Belum ada file slicing.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[980px] text-left text-xs">
+                    <thead className="bg-slate-50 font-mono text-[9px] tracking-wider text-slate-400">
+                      <tr><th className="px-5 py-3">USER</th><th className="px-5 py-3">FILE</th><th className="px-5 py-3">KONFIGURASI</th><th className="px-5 py-3">HASIL</th><th className="px-5 py-3">ACTION</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {sliceJobs.map((job) => (
+                        <tr key={job.id}>
+                          <td className="px-5 py-4 text-slate-600"><span className="font-semibold text-slate-800">{job.full_name || job.email || `User #${job.user_id}`}</span>{job.email && <span className="mt-1 block text-slate-400">{job.email}</span>}</td>
+                          <td className="px-5 py-4"><span className="font-semibold text-slate-800">{job.original_filename}</span><span className="mt-1 block text-slate-400">{job.output_filename}</span></td>
+                          <td className="px-5 py-4 text-slate-600">{[job.material, job.preset, job.infill && `Infill ${job.infill}%`, job.pattern].filter(Boolean).join(' · ') || '-'}</td>
+                          <td className="px-5 py-4 text-slate-600"><span className="block">{job.estimated_time_minutes ? `${job.estimated_time_minutes} menit` : '-'}</span><span className="mt-1 block">{job.filament_used ? `${job.filament_used} cm³` : '-'} · {job.layer_count || '-'} layer</span><span className="mt-1 block text-slate-400">{job.created_at ? new Date(job.created_at).toLocaleString('id-ID') : '-'}</span></td>
+                          <td className="px-5 py-4"><div className="flex flex-wrap gap-2"><button type="button" onClick={() => handleDownloadSlice(job)} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><Download size={14} />Download</button><button type="button" onClick={() => handleDeleteSlice(job)} className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"><Trash2 size={14} />Hapus</button></div></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            {/* Payment Verification */}
+            <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="border-b border-slate-100 p-5">
+>>>>>>> Stashed changes
                 <div className="flex items-center justify-between gap-3"><div><h2 className="font-display font-bold text-slate-900">Verifikasi pembayaran</h2><p className="mt-1 text-xs text-slate-500">Periksa bukti transfer simulasi sebelum order diproses.</p></div><span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">{pendingInvoices.length} menunggu</span></div>
               </div>
               {pendingInvoices.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Tidak ada pembayaran yang menunggu verifikasi.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="bg-slate-50 font-mono text-[9px] tracking-wider text-slate-400"><tr><th className="px-5 py-3">INVOICE</th><th className="px-5 py-3">CUSTOMER</th><th className="px-5 py-3">JUMLAH</th><th className="px-5 py-3">CATATAN</th><th className="px-5 py-3">ACTION</th></tr></thead><tbody className="divide-y divide-slate-100">{pendingInvoices.map((invoice) => <tr key={invoice.id}><td className="px-5 py-4 font-mono font-semibold text-blue-700">{invoice.invoice_number}<span className="mt-1 block text-slate-400">{invoice.order_number}</span></td><td className="px-5 py-4 text-slate-600">{invoice.full_name || invoice.email}</td><td className="px-5 py-4 font-semibold text-slate-900">Rp {Number(invoice.amount).toLocaleString('id-ID')}</td><td className="px-5 py-4"><p className="max-w-xs text-slate-600">{invoice.payment_note || 'Tidak ada catatan'}</p><input aria-label={`Catatan verifikasi ${invoice.invoice_number}`} value={verificationNote[invoice.id] || ''} onChange={(event) => setVerificationNote({ ...verificationNote, [invoice.id]: event.target.value })} placeholder="Catatan admin (opsional)" className="mt-2 w-full rounded border border-slate-200 px-2 py-1.5 text-xs" /></td><td className="px-5 py-4"><div className="flex gap-2"><button type="button" onClick={() => handleVerifyInvoice(invoice.id, 'approve')} className="rounded bg-green-600 px-3 py-1.5 font-semibold text-white hover:bg-green-500">Terima</button><button type="button" onClick={() => handleVerifyInvoice(invoice.id, 'reject')} className="rounded bg-red-50 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-100">Tolak</button></div></td></tr>)}</tbody></table></div>}

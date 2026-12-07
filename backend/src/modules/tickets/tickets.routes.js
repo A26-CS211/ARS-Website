@@ -1,8 +1,39 @@
 const express = require('express');
+const Joi = require('joi');
 const { authMiddleware } = require('../auth/auth.routes');
 const pool = require('../../config/db');
 
 const router = express.Router();
+
+// Validation schemas
+const createTicketSchema = Joi.object({
+  subject: Joi.string().max(255).required(),
+  description: Joi.string().max(5000).required(),
+  order_id: Joi.number().integer().optional(),
+  priority: Joi.string().valid('low', 'normal', 'high', 'urgent').default('normal')
+});
+
+const updateTicketStatusSchema = Joi.object({
+  status: Joi.string().valid('open', 'in_progress', 'resolved', 'closed').required()
+});
+
+const validateCreateTicket = (req, res, next) => {
+  const { error } = createTicketSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
+
+const validateUpdateTicketStatus = (req, res, next) => {
+  const { error } = updateTicketStatusSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
 
 // GET /api/tickets - List user's tickets
 router.get('/', authMiddleware, async (req, res) => {
@@ -42,13 +73,9 @@ router.get('/:id', authMiddleware, async (req, res) => {
 });
 
 // POST /api/tickets - Create new ticket
-router.post('/', authMiddleware, async (req, res) => {
+router.post('/', authMiddleware, validateCreateTicket, async (req, res) => {
   try {
     const { subject, description, order_id, priority } = req.body;
-
-    if (!subject || !description) {
-      return res.status(400).json({ error: 'Subject and description required' });
-    }
 
     // Generate ticket number
     const ticketNumber = `TKT-${Date.now()}`;
@@ -68,7 +95,7 @@ router.post('/', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/tickets/:id/status - Update ticket status (admin only)
-router.put('/:id/status', authMiddleware, async (req, res) => {
+router.put('/:id/status', authMiddleware, validateUpdateTicketStatus, async (req, res) => {
   try {
     // Check admin role
     const userCheck = await pool.query('SELECT role FROM users WHERE id = $1', [req.userId]);
@@ -77,10 +104,6 @@ router.put('/:id/status', authMiddleware, async (req, res) => {
     }
 
     const { status } = req.body;
-
-    if (!['open', 'in_progress', 'resolved', 'closed'].includes(status)) {
-      return res.status(400).json({ error: 'Invalid status' });
-    }
 
     const result = await pool.query(
       'UPDATE tickets SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *',

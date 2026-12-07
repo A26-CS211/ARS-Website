@@ -4,9 +4,10 @@ import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useNavigate } from "react-router-dom";
+import api from "../lib/api.js";
 
 export default function Invoice() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,31 +18,17 @@ export default function Invoice() {
 
     try {
       setLoading(true);
-      const token = await getIdToken();
-      const response = await fetch('http://localhost:5000/api/invoices', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to fetch invoices');
-      }
-
-      setInvoices(data.invoices || []);
+      const response = await api.get('/invoices');
+      setInvoices(response.data.invoices || []);
     } catch (err) {
       console.error('Fetch invoices error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setLoading(false);
     }
-  }, [getIdToken, user]);
+  }, [user]);
 
   useEffect(() => {
-    // Data loading is an external side effect and updates state when the request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchInvoices();
   }, [fetchInvoices]);
 

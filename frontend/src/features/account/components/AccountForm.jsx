@@ -6,8 +6,7 @@ import { Field, Pill } from "../../../components/ui/index.jsx";
 import { useAuth } from "../../../contexts/AuthContext.jsx";
 import { auth, googleProvider } from "../../../config/firebase.js";
 import { signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, getIdToken, updateProfile } from "firebase/auth";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+import api from "../../../lib/api.js";
 
 export default function AccountForm({ register = false }) {
   const navigate = useNavigate();
@@ -23,19 +22,16 @@ export default function AccountForm({ register = false }) {
   async function handleAuthSuccess(idToken, mode, fullName) {
     try {
       setNotice("Memverifikasi token...");
-      const res = await fetch(`${API_URL}/auth/verify-id-token`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken, mode, ...(mode === "register" && { fullName: fullName.trim() }) }),
+      const response = await api.post('/auth/verify-id-token', {
+        idToken,
+        mode,
+        ...(mode === "register" && { fullName: fullName.trim() }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Auth failed");
-
-      login(data.user, data.token);
+      login(response.data.user, response.data.token);
       setNotice("Berhasil masuk!");
       setTimeout(() => navigate("/"), 800);
     } catch (err) {
-      setNotice(err.message);
+      setNotice(err.response?.data?.error || err.message);
     }
   }
 

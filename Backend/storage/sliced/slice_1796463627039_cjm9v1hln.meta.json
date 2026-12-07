@@ -1,0 +1,17 @@
+{
+  "jobId": "slice_1796463627039_cjm9v1hln",
+  "originalFilename": "11.stl",
+  "inputMimeType": "application/octet-stream",
+  "inputStoragePath": "D:\\Project\\ARS-Website\\Backend\\storage\\uploads\\slice_1796463627039_cjm9v1hln.stl",
+  "outputStoragePath": "D:\\Project\\ARS-Website\\Backend\\storage\\sliced\\slice_1796463627039_cjm9v1hln.gcode.3mf",
+  "material": "PLA Plus",
+  "preset": "0.20mm Standard @BBL P2S",
+  "infillDensity": 15,
+  "infillPattern": "Gyroid",
+  "color": "Black 2.0",
+  "finalPrice": 268398,
+  "printTimeSeconds": 246091,
+  "printTimeMinutes": 4102,
+  "weightGram": 596.44,
+  "layerCount": 1250
+}

@@ -5,12 +5,13 @@ import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, Field, SummaryRow } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
+import api from "../lib/api.js";
 import materials from "../features/slicing/data/materials.json";
 import presets from "../features/slicing/data/presets.json";
 import materialColors from "../features/slicing/data/materialColors.json";
 
 export default function Slicing() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const { showAlert } = useFeedbackModal();
   const navigate = useNavigate();
 
@@ -50,6 +51,7 @@ export default function Slicing() {
       formData.append('pattern', pattern);
       formData.append('color', color);
 
+<<<<<<< Updated upstream
       const token = await getIdToken();
       const response = await fetch('http://localhost:5000/api/slice', {
         method: 'POST',
@@ -69,6 +71,17 @@ export default function Slicing() {
     } catch (err) {
       console.error('Slice error:', err);
       setError(err.message || 'Gagal melakukan slicing');
+=======
+      const response = await api.post('/slice', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      setSliceResult(response.data);
+      setSlicedParameters({ ...currentParameters });
+    } catch (err) {
+      console.error("Slice error:", err);
+      setError(err.response?.data?.error || err.message || "Gagal melakukan slicing");
+>>>>>>> Stashed changes
     } finally {
       setSlicing(false);
     }
@@ -81,6 +94,7 @@ export default function Slicing() {
     setError(null);
 
     try {
+<<<<<<< Updated upstream
       const token = await getIdToken();
 
       // Add to cart instead of creating order directly
@@ -119,6 +133,31 @@ export default function Slicing() {
     } catch (err) {
       console.error('Add to cart error:', err);
       setError(err.message || 'Gagal menambahkan ke keranjang');
+=======
+      await api.post('/cart', {
+        item_type: "3d_printing",
+        item_name: fileName,
+        price: sliceResult.estimatedCost,
+        quantity: 1,
+        metadata: {
+          slice_job_id: sliceResult.jobId,
+          file_url: sliceResult.fileUrl,
+          material,
+          preset,
+          infill,
+          pattern,
+          estimated_time: sliceResult.estimatedTime,
+          filament_used: sliceResult.filamentUsed,
+          layer_count: sliceResult.layerCount,
+        },
+      });
+
+      showAlert("Berhasil ditambahkan ke keranjang!", { type: "success", title: "Berhasil" });
+      navigate("/cart");
+    } catch (err) {
+      console.error("Add to cart error:", err);
+      setError(err.response?.data?.error || err.message || "Gagal menambahkan ke keranjang");
+>>>>>>> Stashed changes
     } finally {
       setCreating(false);
     }

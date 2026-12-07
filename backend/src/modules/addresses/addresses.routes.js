@@ -1,8 +1,52 @@
 const express = require('express');
+const Joi = require('joi');
 const { authMiddleware } = require('../auth/auth.routes');
 const pool = require('../../config/db');
 
 const router = express.Router();
+
+// Validation schemas
+const createAddressSchema = Joi.object({
+  label: Joi.string().valid('Rumah', 'Kantor', 'Lainnya').required(),
+  full_name: Joi.string().max(100).required(),
+  phone: Joi.string().pattern(/^[0-9+\-()\s]{8,20}$/).required(),
+  address_line1: Joi.string().max(255).required(),
+  address_line2: Joi.string().max(255).allow('').optional(),
+  city: Joi.string().max(100).required(),
+  province: Joi.string().max(100).required(),
+  postal_code: Joi.string().pattern(/^\d{5}$/).required(),
+  is_default: Joi.boolean().default(false)
+});
+
+const updateAddressSchema = Joi.object({
+  label: Joi.string().valid('Rumah', 'Kantor', 'Lainnya').optional(),
+  full_name: Joi.string().max(100).optional(),
+  phone: Joi.string().pattern(/^[0-9+\-()\s]{8,20}$/).optional(),
+  address_line1: Joi.string().max(255).optional(),
+  address_line2: Joi.string().max(255).allow('').optional(),
+  city: Joi.string().max(100).optional(),
+  province: Joi.string().max(100).optional(),
+  postal_code: Joi.string().pattern(/^\d{5}$/).optional(),
+  is_default: Joi.boolean().optional()
+}).min(1);
+
+const validateCreateAddress = (req, res, next) => {
+  const { error } = createAddressSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
+
+const validateUpdateAddress = (req, res, next) => {
+  const { error } = updateAddressSchema.validate(req.body, { abortEarly: false });
+  if (error) {
+    const details = error.details.map(d => d.message).join(', ');
+    return res.status(400).json({ error: `Validation failed: ${details}` });
+  }
+  next();
+};
 
 // GET /api/addresses - List user's addresses
 router.get('/', authMiddleware, async (req, res) => {
@@ -19,13 +63,9 @@ router.get('/', authMiddleware, async (req, res) => {
 });
 
 // POST /api/addresses - Create address
-router.post('/', authMiddleware, async (req, res) => {
+router.post('/', authMiddleware, validateCreateAddress, async (req, res) => {
   try {
     const { label, full_name, phone, address_line1, address_line2, city, province, postal_code, is_default } = req.body;
-
-    if (!full_name || !phone || !address_line1 || !city || !province || !postal_code) {
-      return res.status(400).json({ error: 'Required fields missing' });
-    }
 
     // If setting as default, unset other defaults
     if (is_default) {
@@ -50,7 +90,7 @@ router.post('/', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/addresses/:id - Update address
-router.put('/:id', authMiddleware, async (req, res) => {
+router.put('/:id', authMiddleware, validateUpdateAddress, async (req, res) => {
   try {
     const { label, full_name, phone, address_line1, address_line2, city, province, postal_code, is_default } = req.body;
 

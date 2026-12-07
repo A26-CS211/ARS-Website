@@ -3,9 +3,10 @@ import { MessageSquare, Plus } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard, Field } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import api from "../lib/api.js";
 
 export default function Ticket() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -23,31 +24,17 @@ export default function Ticket() {
 
     try {
       setLoading(true);
-      const token = await getIdToken();
-      const response = await fetch('http://localhost:5000/api/tickets', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to fetch tickets');
-      }
-
-      setTickets(data.tickets || []);
+      const response = await api.get('/tickets');
+      setTickets(response.data.tickets || []);
     } catch (err) {
       console.error('Fetch tickets error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setLoading(false);
     }
-  }, [getIdToken, user]);
+  }, [user]);
 
   useEffect(() => {
-    // Data loading is an external side effect and updates state when the request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchTickets();
   }, [fetchTickets]);
 
@@ -59,28 +46,14 @@ export default function Ticket() {
       setCreating(true);
       setError(null);
 
-      const token = await getIdToken();
-      const response = await fetch('http://localhost:5000/api/tickets', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to create ticket');
-      }
+      const response = await api.post('/tickets', formData);
 
       setFormData({ subject: '', description: '', priority: 'normal' });
       setShowForm(false);
       fetchTickets();
     } catch (err) {
       console.error('Create ticket error:', err);
-      setError(err.message);
+      setError(err.response?.data?.error || err.message);
     } finally {
       setCreating(false);
     }
