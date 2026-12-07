@@ -6,6 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 vi.mock("../components/layout/AppLayout.jsx", () => ({
   Layout: ({ children }) => <div>{children}</div>,
 }));
+vi.mock("../components/ui/FeedbackModal.jsx", () => ({ useFeedbackModal: () => ({ showAlert: vi.fn() }) }));
 
 const authFixture = {
   user: { id: 7 },
@@ -21,28 +22,27 @@ vi.mock("react-router-dom", async () => {
   return { ...actual, useParams: () => ({ invoiceId: "11" }) };
 });
 
+const apiMock = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+
+vi.mock("../lib/api.js", () => ({ default: apiMock }));
+
 describe("simulated payment", () => {
   afterEach(() => cleanup());
 
   beforeEach(() => {
-    vi.stubGlobal("fetch", vi.fn((url) => {
-      if (url.includes("/api/invoices/11") && !url.endsWith("/proof")) {
-        return Promise.resolve({
-          ok: true,
-          json: async () => ({
-            invoice: {
-              id: 11,
-              invoice_number: "INV-11",
-              order_number: "ORD-11",
-              item_name: "Bracket server",
-              amount: "250000",
-              status: "unpaid",
-            },
-          }),
-        });
-      }
-      return Promise.resolve({ ok: true, json: async () => ({ invoice: { status: "pending_verification" } }) });
-    }));
+    apiMock.get.mockResolvedValue({
+      data: {
+        invoice: {
+          id: 11,
+          invoice_number: "INV-11",
+          order_number: "ORD-11",
+          item_name: "Bracket server",
+          amount: "250000",
+          status: "unpaid",
+        },
+      },
+    });
+    apiMock.post.mockResolvedValue({ data: { invoice: { status: "pending_verification" } } });
   });
 
   it("submits a dummy transfer proof without claiming payment is complete", async () => {
@@ -52,9 +52,9 @@ describe("simulated payment", () => {
     fireEvent.change(screen.getByLabelText("Catatan transfer"), { target: { value: "Transfer testing" } });
     fireEvent.click(screen.getByRole("button", { name: "Kirim bukti transfer" }));
 
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith(
-      "http://localhost:5000/api/invoices/11/proof",
-      expect.objectContaining({ method: "POST" }),
+    await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith(
+      "/invoices/11/proof",
+      expect.objectContaining({ payment_note: "Transfer testing" }),
     ));
     expect(await screen.findByText(/menunggu verifikasi admin/i)).toBeInTheDocument();
   });
