@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const AdmZip = require("adm-zip");
 const { promisify } = require("util");
+const pool = require("../config/db");
 
 const execFileAsync = promisify(execFile);
 const readFileAsync = promisify(fs.readFile);
@@ -69,7 +70,7 @@ function getMachineProfile(preset) {
  * Slice a 3D model using OrcaSlicer CLI
  */
 async function sliceModel(params) {
-  const { modelPath, material, preset, infillDensity, infillPattern, color } =
+  const { modelPath, material, preset, infillDensity, infillPattern, color, userId } =
     params;
 
   await ensureDirectories();
@@ -217,6 +218,17 @@ async function sliceModel(params) {
       await unlinkAsync(modelPath); // Remove uploaded file
     } catch (err) {
       console.warn("Cleanup warning:", err.message);
+    }
+
+    // Save slice job to database
+    try {
+      await pool.query(
+        `INSERT INTO slice_jobs (user_id, job_id, original_filename, output_filename, material, preset, infill, pattern, color, estimated_cost, estimated_time_minutes, estimated_time_seconds, estimated_time_formatted, filament_used, layer_count, file_url)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
+        [params.userId, jobId, path.basename(params.modelPath), `${jobId}.gcode.3mf`, material, preset, infillDensity, infillPattern, color, finalPrice, printTimeMinutes, printTimeSeconds, printTimeFormatted, Math.round(weightGram * 100) / 100, layerCount, `/storage/sliced/${jobId}.gcode.3mf`]
+      );
+    } catch (dbErr) {
+      console.warn('Failed to save slice job to DB:', dbErr.message);
     }
 
     return {

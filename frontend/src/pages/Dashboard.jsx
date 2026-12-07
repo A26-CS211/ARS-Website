@@ -4,6 +4,7 @@ import { Package, FileText, TrendingUp } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import api from "../lib/api.js";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -18,7 +19,7 @@ export default function Dashboard() {
 
 // User Dashboard
 function UserDashboard() {
-  const { user, getIdToken } = useAuth();
+  const { user } = useAuth();
   const [orders, setOrders] = useState([]);
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -27,28 +28,20 @@ function UserDashboard() {
     if (!user) return;
 
     try {
-      const token = await getIdToken();
-
       // Fetch orders
-      const ordersRes = await fetch('http://localhost:5000/api/orders', {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      const ordersData = await ordersRes.json();
+      const ordersRes = await api.get('/orders');
 
       // Fetch invoices
-      const invoicesRes = await fetch('http://localhost:5000/api/invoices', {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      const invoicesData = await invoicesRes.json();
+      const invoicesRes = await api.get('/invoices');
 
-      setOrders(ordersData.orders || []);
-      setInvoices(invoicesData.invoices || []);
+      setOrders(ordersRes.data.orders || []);
+      setInvoices(invoicesRes.data.invoices || []);
     } catch (err) {
       console.error('Fetch dashboard data error:', err);
     } finally {
       setLoading(false);
     }
-  }, [getIdToken, user]);
+  }, [user]);
 
   useEffect(() => {
     // Data loading is an external side effect and updates state when the request resolves.

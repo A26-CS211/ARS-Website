@@ -138,6 +138,30 @@ async function initDB() {
       )
     `);
 
+    // Slice jobs table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS slice_jobs (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+        job_id VARCHAR(100) UNIQUE NOT NULL,
+        original_filename VARCHAR(255) NOT NULL,
+        output_filename VARCHAR(255),
+        material VARCHAR(100),
+        preset VARCHAR(100),
+        infill INTEGER,
+        pattern VARCHAR(50),
+        color VARCHAR(50),
+        estimated_cost DECIMAL(10,2),
+        estimated_time_minutes INTEGER,
+        estimated_time_seconds INTEGER,
+        estimated_time_formatted VARCHAR(50),
+        filament_used DECIMAL(10,2),
+        layer_count INTEGER,
+        file_url VARCHAR(500),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
     console.log('DB initialized');
 
     // Seed superadmin

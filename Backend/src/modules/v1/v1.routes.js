@@ -2,7 +2,6 @@ const express = require('express');
 const Joi = require('joi');
 const authRoutes = require('../auth/auth.routes');
 const slicingRoutes = require('../slicing/slicing.routes');
-const sliceFilesRoutes = require('../slicing/sliceFiles.routes');
 const orderRoutes = require('../orders/orders.routes');
 const invoiceRoutes = require('../invoices/invoices.routes');
 const ticketRoutes = require('../tickets/tickets.routes');
@@ -130,9 +129,6 @@ router.use('/auth', authRoutes);
 
 // Slicing routes - /api/v1/slice
 router.use('/slice', slicingRoutes);
-
-// Slice files routes - /api/v1/slices
-router.use('/slices', sliceFilesRoutes);
 
 // Orders routes - /api/v1/orders
 router.use('/orders', orderRoutes);

@@ -61,12 +61,8 @@ router.post('/', authMiddleware, validateCheckout, async (req, res) => {
           item.service_id,
           item.metadata,
           Number(item.price) * Number(item.quantity || 1),
-<<<<<<< Updated upstream
-          `Checkout from cart. Address ID: ${address_id}`,
-=======
           notes || `Checkout from cart. Address ID: ${address_id}`,
-          item.item_type === "3d_printing" ? sliceJobId : null,
->>>>>>> Stashed changes
+          item.item_type === "3d_printing" ? item.metadata?.slice_job_id : null,
         ],
       );
       const createdOrder = order.rows[0];

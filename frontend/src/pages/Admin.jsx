@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Activity, Clock3, FileText, Package, RefreshCw, Search, Shield } from "lucide-react";
+import { Activity, Clock3, FileText, Package, RefreshCw, Search, Shield, Download, Trash2 } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
@@ -7,15 +7,11 @@ import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 import api from "../lib/api.js";
 
 export default function Admin() {
-<<<<<<< Updated upstream
-  const { user, getIdToken } = useAuth();
-  const { showAlert } = useFeedbackModal();
-=======
   const { user } = useAuth();
   const { showAlert, showConfirm } = useFeedbackModal();
->>>>>>> Stashed changes
   const [orders, setOrders] = useState([]);
   const [tickets, setTickets] = useState([]);
+  const [sliceJobs, setSliceJobs] = useState([]);
   const [pendingInvoices, setPendingInvoices] = useState([]);
   const [verificationNote, setVerificationNote] = useState({});
   const [orderFilter, setOrderFilter] = useState("all");
@@ -34,33 +30,14 @@ export default function Admin() {
       const ordersRes = await api.get('/orders/admin/all');
 
       // Fetch all tickets (admin)
-<<<<<<< Updated upstream
-      const ticketsRes = await fetch('http://localhost:5000/api/tickets/admin/all', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-      const invoicesRes = await fetch('http://localhost:5000/api/invoices/admin/pending', {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-
-      const ordersData = await ordersRes.json();
-      const ticketsData = await ticketsRes.json();
-      const invoicesData = await invoicesRes.json();
-
-      if (ordersRes.ok) setOrders(ordersData.orders || []);
-      if (ticketsRes.ok) setTickets(ticketsData.tickets || []);
-      if (invoicesRes.ok) setPendingInvoices(invoicesData.invoices || []);
-=======
       const ticketsRes = await api.get('/tickets/admin/all');
       const invoicesRes = await api.get('/invoices/admin/pending');
-      const slicesRes = await api.get('/slices/admin');
+      const slicesRes = await api.get('/slice/admin');
 
       if (ordersRes.data?.orders) setOrders(ordersRes.data.orders);
       if (ticketsRes.data?.tickets) setTickets(ticketsRes.data.tickets);
       if (invoicesRes.data?.invoices) setPendingInvoices(invoicesRes.data.invoices);
       if (slicesRes.data?.jobs) setSliceJobs(slicesRes.data.jobs);
->>>>>>> Stashed changes
     } catch (err) {
       console.error('Fetch admin data error:', err);
       setError(err.response?.data?.error || err.message);
@@ -113,42 +90,36 @@ export default function Admin() {
     }
   };
 
-<<<<<<< Updated upstream
-=======
   const handleDownloadSlice = async (job) => {
     try {
-      const response = await api.get(`/slices/admin/${job.id}/file`, { responseType: 'blob' });
-      const blob = response.data;
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = job.output_filename || `slice-${job.id}.gcode.3mf`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
+      const response = await fetch(`${job.file_url}`, { method: 'GET' });
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = job.output_filename || `slice-${job.job_id}.gcode.3mf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
     } catch (err) {
-      showAlert(err.response?.data?.error || err.message, { type: 'error' });
+      console.error('Download slice error:', err);
+      showAlert('Gagal mengunduh file', { type: "error" });
     }
   };
 
   const handleDeleteSlice = async (job) => {
-    const confirmed = await showConfirm(
-      `Hapus file slicing ${job.output_filename || job.id}? File input dan output akan dihapus permanen.`,
-      { title: 'Hapus file slicing?', confirmLabel: 'Hapus permanen' },
-    );
-    if (!confirmed) return;
-
+    if (!window.confirm(`Hapus slicing job "${job.original_filename}"?`)) return;
     try {
-      await api.delete(`/slices/admin/${job.id}`);
-      setSliceJobs((currentJobs) => currentJobs.filter((currentJob) => currentJob.id !== job.id));
-      showAlert('File slicing berhasil dihapus.', { type: 'success', title: 'Berhasil dihapus' });
+      await api.delete(`/slice/admin/${job.id}`);
+      fetchAdminData();
+      showAlert('Slicing job dihapus', { type: "success" });
     } catch (err) {
-      showAlert(err.response?.data?.error || err.message, { type: 'error' });
+      console.error('Delete slice error:', err);
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
   };
 
->>>>>>> Stashed changes
   const activeOrders = orders.filter(o =>
     ['pending', 'processing', 'production'].includes(o.status)
   ).length;
@@ -376,8 +347,6 @@ export default function Admin() {
             {/* Slicing Jobs Management */}
             <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
               <div className="border-b border-slate-100 p-5">
-<<<<<<< Updated upstream
-=======
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <h2 className="font-display font-bold text-slate-900">Slicing Jobs</h2>
@@ -413,7 +382,6 @@ export default function Admin() {
             {/* Payment Verification */}
             <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
               <div className="border-b border-slate-100 p-5">
->>>>>>> Stashed changes
                 <div className="flex items-center justify-between gap-3"><div><h2 className="font-display font-bold text-slate-900">Verifikasi pembayaran</h2><p className="mt-1 text-xs text-slate-500">Periksa bukti transfer simulasi sebelum order diproses.</p></div><span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">{pendingInvoices.length} menunggu</span></div>
               </div>
               {pendingInvoices.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Tidak ada pembayaran yang menunggu verifikasi.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="bg-slate-50 font-mono text-[9px] tracking-wider text-slate-400"><tr><th className="px-5 py-3">INVOICE</th><th className="px-5 py-3">CUSTOMER</th><th className="px-5 py-3">JUMLAH</th><th className="px-5 py-3">CATATAN</th><th className="px-5 py-3">ACTION</th></tr></thead><tbody className="divide-y divide-slate-100">{pendingInvoices.map((invoice) => <tr key={invoice.id}><td className="px-5 py-4 font-mono font-semibold text-blue-700">{invoice.invoice_number}<span className="mt-1 block text-slate-400">{invoice.order_number}</span></td><td className="px-5 py-4 text-slate-600">{invoice.full_name || invoice.email}</td><td className="px-5 py-4 font-semibold text-slate-900">Rp {Number(invoice.amount).toLocaleString('id-ID')}</td><td className="px-5 py-4"><p className="max-w-xs text-slate-600">{invoice.payment_note || 'Tidak ada catatan'}</p><input aria-label={`Catatan verifikasi ${invoice.invoice_number}`} value={verificationNote[invoice.id] || ''} onChange={(event) => setVerificationNote({ ...verificationNote, [invoice.id]: event.target.value })} placeholder="Catatan admin (opsional)" className="mt-2 w-full rounded border border-slate-200 px-2 py-1.5 text-xs" /></td><td className="px-5 py-4"><div className="flex gap-2"><button type="button" onClick={() => handleVerifyInvoice(invoice.id, 'approve')} className="rounded bg-green-600 px-3 py-1.5 font-semibold text-white hover:bg-green-500">Terima</button><button type="button" onClick={() => handleVerifyInvoice(invoice.id, 'reject')} className="rounded bg-red-50 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-100">Tolak</button></div></td></tr>)}</tbody></table></div>}
