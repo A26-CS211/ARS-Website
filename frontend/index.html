@@ -3,12 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f8fafc" />
+    <meta name="theme-color" content="#f4f7fb" />
     <meta
       name="description"
       content="ARS Precision Engineering — fabrikasi 3D presisi dan layanan infrastruktur server onsite."
     />
     <title>ARS — Precision Engineering & IT Operations</title>
+    <!--
+      Resolve the saved/system theme before the first paint so a dark-mode visitor
+      never sees a white flash while React boots. Keep this in sync with
+      src/contexts/ThemeContext.jsx (same storage key and resolution order).
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("ars_theme");
+          var theme =
+            saved === "light" || saved === "dark"
+              ? saved
+              : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.setAttribute("data-theme", theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#08111f" : "#f4f7fb");
+        } catch (error) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

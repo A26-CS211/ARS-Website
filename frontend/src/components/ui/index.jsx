@@ -97,7 +97,8 @@ export function SummaryRow({ label, value }) {
   return (
     <div className="flex items-start justify-between gap-3">
       <span className="text-slate-400">{label}</span>
-      <span className="text-right font-medium text-slate-200">{value}</span>
+      {/* value inherits its parent colour: --text on light surfaces, white inside ink panels */}
+      <span className="text-right font-medium text-current">{value}</span>
     </div>
   );
 }

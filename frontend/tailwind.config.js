@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
+  // The toggle in src/contexts/ThemeContext.jsx writes data-theme="dark" on <html>,
+  // so dark: variants must follow that attribute instead of the OS preference.
+  darkMode: ["selector", '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
@@ -17,7 +20,9 @@ export default {
         mono: ['"JetBrains Mono"', "monospace"],
       },
       boxShadow: {
-        card: "0 8px 32px -12px rgba(15, 23, 42, .12)",
+        // Tokens live in src/styles/styles.css so shadows can follow the active theme.
+        card: "var(--shadow-card)",
+        raised: "var(--shadow-raised)",
       },
     },
   },

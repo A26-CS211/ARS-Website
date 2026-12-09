@@ -92,7 +92,10 @@ export default function Checkout() {
     setError(null);
 
     try {
-      const response = await api.post('/checkout', { address_id: selectedAddress });
+      const response = await api.post('/checkout', {
+        address_id: selectedAddress,
+        payment_method: "bank_transfer",
+      });
       const firstInvoice = response.data.invoices?.[0];
       if (!firstInvoice) throw new Error('Invoice tidak berhasil dibuat');
       navigate(`/payment/${firstInvoice.id}`);
@@ -310,7 +313,7 @@ export default function Checkout() {
             <button
               onClick={handleCheckout}
               disabled={processing || !selectedAddress || cartItems.length === 0}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-500 disabled:bg-slate-700"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-700 px-4 py-3 text-sm font-bold text-white hover:bg-green-600 disabled:bg-slate-700"
             >
               {processing ? 'Memproses...' : 'Bayar Sekarang'}
             </button>

@@ -192,7 +192,7 @@ export default function Cart() {
 
               <button
                 onClick={handleCheckout}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-500"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-700 px-4 py-3 text-sm font-bold text-white hover:bg-green-600"
               >
                 Lanjut ke Checkout <ArrowRight size={16} />
               </button>

@@ -176,16 +176,16 @@ export default function ModelPreview({ file }) {
         </p>
       )}
       {status === "loading" && (
-        <p className="px-4 py-3 text-center text-xs text-slate-300">Memuat preview model...</p>
+        <p className="px-4 py-3 text-center text-xs text-slate-500">Memuat preview model...</p>
       )}
-      {status === "error" && <p className="px-4 py-3 text-center text-xs text-red-300">{error}</p>}
+      {status === "error" && <p className="px-4 py-3 text-center text-xs text-red-600">{error}</p>}
       <div className="flex items-center justify-center gap-2 px-4 pt-3">
         <button
           type="button"
           onClick={() => rotateModel("y", -1)}
           aria-label="Putar kiri"
           disabled={status !== "ready"}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RotateCcw size={14} />
           Kiri
@@ -195,7 +195,7 @@ export default function ModelPreview({ file }) {
           onClick={() => rotateModel("y", 1)}
           aria-label="Putar kanan"
           disabled={status !== "ready"}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RotateCw size={14} />
           Kanan
@@ -205,7 +205,7 @@ export default function ModelPreview({ file }) {
           onClick={() => rotateModel("x", -1)}
           aria-label="Putar atas"
           disabled={status !== "ready"}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ArrowUp size={14} />
           Atas
@@ -215,7 +215,7 @@ export default function ModelPreview({ file }) {
           onClick={() => rotateModel("x", 1)}
           aria-label="Putar bawah"
           disabled={status !== "ready"}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ArrowDown size={14} />
           Bawah
@@ -236,7 +236,7 @@ export default function ModelPreview({ file }) {
             onClick={() => moveModel(axis, direction)}
             aria-label={label}
             disabled={status !== "ready"}
-            className="rounded-md border border-slate-700 px-2 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
+            className="rounded-md border border-slate-300 px-2 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {text}
           </button>

@@ -318,7 +318,7 @@ export default function Slicing() {
                 <button
                   onClick={handleCreateOrder}
                   disabled={creating}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-500 disabled:bg-slate-700"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-700 px-4 py-3 text-sm font-bold text-white hover:bg-green-600 disabled:bg-slate-700"
                 >
                   {creating ? (
                     <>
