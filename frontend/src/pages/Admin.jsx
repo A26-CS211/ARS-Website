@@ -5,6 +5,7 @@ import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 import api from "../lib/api.js";
+import { openPaymentProof } from "../lib/paymentProof.js";
 
 export default function Admin() {
   const { user } = useAuth();
@@ -59,6 +60,14 @@ export default function Admin() {
         payment_note: verificationNote[invoiceId] || '',
       });
       fetchAdminData();
+    } catch (err) {
+      showAlert(err.response?.data?.error || err.message, { type: "error" });
+    }
+  };
+
+  const handleViewProof = async (invoiceId) => {
+    try {
+      await openPaymentProof(invoiceId, { admin: true });
     } catch (err) {
       showAlert(err.response?.data?.error || err.message, { type: "error" });
     }
@@ -388,9 +397,9 @@ export default function Admin() {
             {/* Payment Verification */}
             <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
               <div className="border-b border-slate-100 p-5">
-                <div className="flex items-center justify-between gap-3"><div><h2 className="font-display font-bold text-slate-900">Verifikasi pembayaran</h2><p className="mt-1 text-xs text-slate-500">Periksa bukti transfer simulasi sebelum order diproses.</p></div><span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">{pendingInvoices.length} menunggu</span></div>
+                <div className="flex items-center justify-between gap-3"><div><h2 className="font-display font-bold text-slate-900">Verifikasi pembayaran</h2><p className="mt-1 text-xs text-slate-500">Periksa bukti transfer sebelum order diproses.</p></div><span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">{pendingInvoices.length} menunggu</span></div>
               </div>
-              {pendingInvoices.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Tidak ada pembayaran yang menunggu verifikasi.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="bg-slate-50 font-mono text-[9px] tracking-wider text-slate-400"><tr><th className="px-5 py-3">INVOICE</th><th className="px-5 py-3">CUSTOMER</th><th className="px-5 py-3">JUMLAH</th><th className="px-5 py-3">CATATAN</th><th className="px-5 py-3">ACTION</th></tr></thead><tbody className="divide-y divide-slate-100">{pendingInvoices.map((invoice) => <tr key={invoice.id}><td className="px-5 py-4 font-mono font-semibold text-blue-700">{invoice.invoice_number}<span className="mt-1 block text-slate-400">{invoice.order_number}</span></td><td className="px-5 py-4 text-slate-600">{invoice.full_name || invoice.email}</td><td className="px-5 py-4 font-semibold text-slate-900">Rp {Number(invoice.amount).toLocaleString('id-ID')}</td><td className="px-5 py-4"><p className="max-w-xs text-slate-600">{invoice.payment_note || 'Tidak ada catatan'}</p><input aria-label={`Catatan verifikasi ${invoice.invoice_number}`} value={verificationNote[invoice.id] || ''} onChange={(event) => setVerificationNote({ ...verificationNote, [invoice.id]: event.target.value })} placeholder="Catatan admin (opsional)" className="mt-2 w-full rounded border border-slate-200 px-2 py-1.5 text-xs" /></td><td className="px-5 py-4"><div className="flex gap-2"><button type="button" onClick={() => handleVerifyInvoice(invoice.id, 'approve')} className="rounded bg-green-600 px-3 py-1.5 font-semibold text-white hover:bg-green-500">Terima</button><button type="button" onClick={() => handleVerifyInvoice(invoice.id, 'reject')} className="rounded bg-red-50 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-100">Tolak</button></div></td></tr>)}</tbody></table></div>}
+              {pendingInvoices.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Tidak ada pembayaran yang menunggu verifikasi.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="bg-slate-50 font-mono text-[9px] tracking-wider text-slate-400"><tr><th className="px-5 py-3">INVOICE</th><th className="px-5 py-3">CUSTOMER</th><th className="px-5 py-3">JUMLAH</th><th className="px-5 py-3">CATATAN</th><th className="px-5 py-3">BUKTI</th><th className="px-5 py-3">ACTION</th></tr></thead><tbody className="divide-y divide-slate-100">{pendingInvoices.map((invoice) => <tr key={invoice.id}><td className="px-5 py-4 font-mono font-semibold text-blue-700">{invoice.invoice_number}<span className="mt-1 block text-slate-400">{invoice.order_number}</span></td><td className="px-5 py-4 text-slate-600">{invoice.full_name || invoice.email}</td><td className="px-5 py-4 font-semibold text-slate-900">Rp {Number(invoice.amount).toLocaleString('id-ID')}</td><td className="px-5 py-4"><p className="max-w-xs text-slate-600">{invoice.payment_note || 'Tidak ada catatan'}</p><input aria-label={`Catatan verifikasi ${invoice.invoice_number}`} value={verificationNote[invoice.id] || ''} onChange={(event) => setVerificationNote({ ...verificationNote, [invoice.id]: event.target.value })} placeholder="Catatan admin (opsional)" className="mt-2 w-full rounded border border-slate-200 px-2 py-1.5 text-xs" /></td><td className="px-5 py-4">{invoice.payment_proof_filename ? <div><button type="button" onClick={() => handleViewProof(invoice.id)} className="rounded bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-700">Lihat bukti</button><span className="mt-1 block max-w-[160px] truncate text-slate-400">{invoice.payment_proof_filename}</span></div> : <span className="text-slate-400">Tidak ada file</span>}</td><td className="px-5 py-4"><div className="flex gap-2"><button type="button" onClick={() => handleVerifyInvoice(invoice.id, 'approve')} className="rounded bg-green-700 px-3 py-1.5 font-semibold text-white hover:bg-green-600">Terima</button><button type="button" onClick={() => handleVerifyInvoice(invoice.id, 'reject')} className="rounded bg-red-50 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-100">Tolak</button></div></td></tr>)}</tbody></table></div>}
             </section>
 
             {/* Tickets Management */}
