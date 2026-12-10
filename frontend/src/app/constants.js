@@ -17,7 +17,6 @@ export const NAV_ITEMS = [
   { to: "/catalog", label: "Katalog Jasa", icon: Server },
   { to: "/slicing", label: "3D Slicing Studio", icon: Layers3 },
   { to: "/cart", label: "Keranjang", icon: ShoppingCart },
-  { to: "/konsultasi", label: "Konsultasi AI", icon: MessageCircle },
   { to: "/orders", label: "Riwayat Order", icon: Package },
   { to: "/ticket", label: "Tiket Teknisi", icon: ClipboardCheck },
   { to: "/invoice", label: "Faktur & Invoice", icon: FileText },

@@ -9,6 +9,7 @@ const catalogRoutes = require('../catalog/catalog.routes');
 const cartRoutes = require('../cart/cart.routes');
 const addressRoutes = require('../addresses/addresses.routes');
 const checkoutRoutes = require('../checkout/checkout.routes');
+const aiRoutes = require('../ai/ai.routes');
 
 const router = express.Router();
 
@@ -150,6 +151,9 @@ router.use('/addresses', addressRoutes);
 
 // Checkout routes - /api/v1/checkout
 router.use('/checkout', checkoutRoutes);
+
+// AI routes - /api/v1/ai
+router.use('/ai', aiRoutes);
 
 module.exports = router;
 module.exports.schemas = schemas;

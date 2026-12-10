@@ -98,6 +98,7 @@ export default function Slicing() {
           preset,
           infill,
           pattern,
+          color,
           estimated_time: sliceResult.estimatedTime,
           filament_used: sliceResult.filamentUsed,
           layer_count: sliceResult.layerCount,
