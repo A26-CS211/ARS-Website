@@ -185,6 +185,48 @@ router.post('/:id/proof', authMiddleware, receivePaymentProof, validateSubmitPro
   }
 });
 
+router.post('/:id/cancel', authMiddleware, async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const current = await client.query(
+      `SELECT i.id, i.order_id, i.status, o.status AS order_status
+       FROM invoices i JOIN orders o ON i.order_id = o.id
+       WHERE i.id = $1 AND o.user_id = $2 FOR UPDATE OF i, o`,
+      [req.params.id, req.userId],
+    );
+    if (!current.rows[0]) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Invoice not found' });
+    }
+    const { status, order_status: orderStatus } = current.rows[0];
+    if (!['unpaid', 'rejected'].includes(status) || orderStatus !== 'pending') {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ error: 'Order cannot be cancelled in its current status' });
+    }
+    const invoice = await client.query(
+      `UPDATE invoices SET status = 'cancelled', payment_proof_data = NULL,
+         payment_proof_filename = NULL, payment_proof_mime_type = NULL,
+         payment_proof_size = NULL, payment_proof_url = NULL
+       WHERE id = $1 RETURNING ${INVOICE_RETURNING}`,
+      [req.params.id],
+    );
+    const order = await client.query(
+      `UPDATE orders SET status = 'cancelled', updated_at = NOW()
+       WHERE id = $1 RETURNING id, order_number, status`,
+      [current.rows[0].order_id],
+    );
+    await client.query('COMMIT');
+    return res.json({ invoice: invoice.rows[0], order: order.rows[0] });
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error('Cancel invoice error:', err);
+    return res.status(500).json({ error: 'Failed to cancel order' });
+  } finally {
+    client.release();
+  }
+});
+
 router.put('/:id/verify', authMiddleware, requireAdmin, validateVerifyInvoice, async (req, res) => {
   const client = await pool.connect();
   try {

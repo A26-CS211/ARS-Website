@@ -55,6 +55,7 @@ const sliceJobFixture = {
   original_filename: "part.stl",
   output_filename: "part.gcode.3mf",
   material: "PLA",
+  color: "Black 2.0",
   preset: "0.20mm",
   infill: 20,
   pattern: "grid",
@@ -107,5 +108,13 @@ describe("Admin dashboard order queue", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Hapus permanen" }));
 
     await waitFor(() => expect(apiMock.delete).toHaveBeenCalledWith("/slices/admin/slice-1"));
+  });
+
+  it("shows the slicing color in the job configuration", async () => {
+    renderAdmin();
+
+    const file = await screen.findByText("part.gcode.3mf");
+    const row = file.closest("tr");
+    expect(row).toHaveTextContent("Black 2.0");
   });
 });

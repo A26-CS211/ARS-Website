@@ -95,6 +95,7 @@ export default function Slicing() {
           slice_job_id: sliceResult.jobId,
           file_url: sliceResult.fileUrl,
           material,
+          color,
           preset,
           infill,
           pattern,
@@ -269,6 +270,7 @@ export default function Slicing() {
                 )}
                 <div className="mt-5 space-y-3 border-y border-slate-800 py-5 text-xs">
                   <SummaryRow label="Material" value={material.split(" ")[0]} />
+                  <SummaryRow label="Warna" value={color} />
                   <SummaryRow label="Preset" value={preset.split("@")[0]} />
                   <SummaryRow label="Infill" value={`${pattern} · ${infill}%`} />
                   <SummaryRow label="Berkas CAD" value={fileName || "Belum diunggah"} />
@@ -304,6 +306,7 @@ export default function Slicing() {
                   <SummaryRow label="Filamen" value={`${sliceResult.filamentUsed}g`} />
                   <SummaryRow label="Layer count" value={sliceResult.layerCount} />
                   <SummaryRow label="Material" value={material.split(" ")[0]} />
+                  <SummaryRow label="Warna" value={color} />
                 </div>
                 <div className="py-5">
                   <p className="text-xs text-slate-400">Biaya produksi (kalkulasi otomatis)</p>

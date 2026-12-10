@@ -6,7 +6,8 @@ import { MemoryRouter } from "react-router-dom";
 vi.mock("../components/layout/AppLayout.jsx", () => ({
   Layout: ({ children }) => <div>{children}</div>,
 }));
-vi.mock("../components/ui/FeedbackModal.jsx", () => ({ useFeedbackModal: () => ({ showAlert: vi.fn() }) }));
+const feedbackMock = vi.hoisted(() => ({ showAlert: vi.fn(), showConfirm: vi.fn() }));
+vi.mock("../components/ui/FeedbackModal.jsx", () => ({ useFeedbackModal: () => feedbackMock }));
 
 const authFixture = {
   user: { id: 7 },
@@ -70,6 +71,20 @@ describe("manual bank transfer payment", () => {
     fireEvent.click(screen.getByRole("button", { name: "Kirim bukti transfer" }));
 
     expect(await screen.findByText(/pilih file bukti transfer/i)).toBeInTheDocument();
+    expect(apiMock.post).not.toHaveBeenCalled();
+  });
+
+  it("uses the themed confirmation modal before cancelling the order", async () => {
+    feedbackMock.showConfirm.mockResolvedValue(false);
+    render(<MemoryRouter><Payment /></MemoryRouter>);
+
+    expect(await screen.findByText("INV-11")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /batalkan order/i }));
+
+    expect(feedbackMock.showConfirm).toHaveBeenCalledWith(
+      "Batalkan order ORD-11? Tindakan ini tidak dapat dibatalkan.",
+      expect.objectContaining({ type: "warning" }),
+    );
     expect(apiMock.post).not.toHaveBeenCalled();
   });
 

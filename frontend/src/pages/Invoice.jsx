@@ -3,15 +3,18 @@ import { FileText } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
+import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 import { useNavigate } from "react-router-dom";
 import api from "../lib/api.js";
 
 export default function Invoice() {
   const { user } = useAuth();
+  const { showConfirm } = useFeedbackModal();
   const navigate = useNavigate();
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [cancellingId, setCancellingId] = useState(null);
 
   const fetchInvoices = useCallback(async () => {
     if (!user) return;
@@ -31,6 +34,24 @@ export default function Invoice() {
   useEffect(() => {
     fetchInvoices();
   }, [fetchInvoices]);
+
+  const cancelInvoice = async (invoice) => {
+    const confirmed = await showConfirm(
+      `Batalkan order ${invoice.order_number || invoice.invoice_number}? Tindakan ini tidak dapat dibatalkan.`,
+      { type: "warning", title: "Batalkan order", confirmLabel: "Batalkan" },
+    );
+    if (!confirmed) return;
+    setCancellingId(invoice.id);
+    setError(null);
+    try {
+      await api.post(`/invoices/${invoice.id}/cancel`);
+      await fetchInvoices();
+    } catch (err) {
+      setError(err.response?.data?.error || err.message);
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   const unpaidCount = invoices.filter(inv => inv.status === 'unpaid').length;
   const totalUnpaid = invoices
@@ -118,8 +139,8 @@ export default function Invoice() {
                         }
                       </td>
                       <td className="px-5 py-4">
-                        <Pill color={invoice.status === 'paid' ? 'green' : invoice.status === 'pending_verification' ? 'amber' : invoice.status === 'rejected' ? 'red' : 'blue'}>
-                           {invoice.status === 'paid' ? 'LUNAS' : invoice.status === 'pending_verification' ? 'MENUNGGU VERIFIKASI' : invoice.status === 'rejected' ? 'DITOLAK' : 'BELUM DIBAYAR'}
+                        <Pill color={invoice.status === 'paid' ? 'green' : invoice.status === 'pending_verification' ? 'amber' : invoice.status === 'rejected' ? 'red' : invoice.status === 'cancelled' ? 'slate' : 'blue'}>
+                           {invoice.status === 'paid' ? 'LUNAS' : invoice.status === 'pending_verification' ? 'MENUNGGU VERIFIKASI' : invoice.status === 'rejected' ? 'DITOLAK' : invoice.status === 'cancelled' ? 'DIBATALKAN' : 'BELUM DIBAYAR'}
                         </Pill>
                       </td>
                       <td className="px-5 py-4">
@@ -129,6 +150,15 @@ export default function Invoice() {
                             className="text-blue-600 hover:underline"
                           >
                             Bayar / kirim bukti →
+                          </button>
+                        )}
+                        {['unpaid', 'rejected'].includes(invoice.status) && (
+                          <button
+                            onClick={() => cancelInvoice(invoice)}
+                            disabled={cancellingId === invoice.id}
+                            className="ml-3 text-red-600 hover:underline disabled:opacity-60"
+                          >
+                            {cancellingId === invoice.id ? 'Membatalkan...' : 'Batalkan order'}
                           </button>
                         )}
                         {invoice.status === 'paid' && (
