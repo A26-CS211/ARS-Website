@@ -1,5 +1,6 @@
 import asyncio
 from datetime import datetime
+import os
 import re
 import time
 from makerworld_engine import clean_and_score_designs
@@ -7,9 +8,9 @@ from playwright.async_api import async_playwright
 import requests
 
 # URL server API tim Fullstack jika nantinya sudah deploy
-AI_SYNC_ENDPOINT = "https://gndlk6lr-8000.asse.devtunnels.ms/api/sync-makerworld"
-SYNC_SECRET_KEY = "rahasia-tim-capstone-2026"
-SYNC_INTERVAL_MINUTES = 2
+AI_SYNC_ENDPOINT = os.getenv("AI_SYNC_ENDPOINT", "")
+SYNC_SECRET_KEY = os.getenv("SYNC_SECRET_KEY", "")
+SYNC_INTERVAL_MINUTES = 1
 
 
 def parse_metric(val) -> int:

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { ArrowRight, Cpu, Loader2, X } from "lucide-react";
 import { WHATSAPP_URL } from "../../app/constants.js";
 import api from "../../lib/api.js";
+
 function MessageContent({ message }) {
   if (message.role === "user") {
     return <span>{message.text}</span>;
@@ -34,12 +35,23 @@ export default function ConsultationWidget({ isOpen, onClose }) {
     const trimmed = text.trim();
     if (!trimmed || loading || messages.filter((m) => m.role === "user").length >= 10) return;
 
+    const historyPayload = messages
+      .slice(1)
+      .filter((m) => m.text && !m.text.startsWith("[Error]"))
+      .map((m) => ({
+        role: m.role === "user" ? "user" : "assistant",
+        content: m.text,
+      }));
+
     setDraft("");
     setMessages((current) => [...current, { role: "user", text: trimmed }]);
     setLoading(true);
 
     try {
-      const res = await api.post("/ai/chat", { message: trimmed });
+      const res = await api.post("/ai/chat", {
+        message: trimmed,
+        history: historyPayload,
+      });
       const replyText = res.data?.data?.reply || "Maaf, tidak ada respons dari AI.";
       setMessages((current) => [...current, { role: "ars", text: replyText }]);
     } catch (err) {

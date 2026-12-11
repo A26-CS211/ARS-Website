@@ -10,7 +10,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 
-export const WHATSAPP_URL = "https://wa.me/6281250887490";
+export const WHATSAPP_URL = "https://wa.me/6287840714411";
 
 export const NAV_ITEMS = [
   { to: "/", label: "Beranda", icon: Box },
