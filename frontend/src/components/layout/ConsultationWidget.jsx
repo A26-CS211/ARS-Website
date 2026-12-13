@@ -6,7 +6,7 @@ export default function ConsultationWidget({ isOpen, onClose }) {
   const [messages, setMessages] = useState([
     {
       role: "ars",
-      text: "Halo, saya ARS Technical Assistant. Saya dapat membantu menyusun estimasi awal untuk layanan server onsite dan fabrikasi 3D. Ceritakan kebutuhan Anda.",
+      text: "Halo, saya asisten teknis ARS. Jelaskan kebutuhan Anda — misalnya ukuran rack, jumlah server, atau komponen yang mau dicetak — dan saya bantu susun estimasi awalnya.",
     },
   ]);
   const [draft, setDraft] = useState("");
@@ -21,7 +21,22 @@ export default function ConsultationWidget({ isOpen, onClose }) {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  if (!isOpen) return null;
+  const [visible, setVisible] = useState(isOpen);
+  // Mount during render when the parent opens the panel, so the entrance
+  // animation has a frame to run in.
+  if (isOpen && !visible) setVisible(true);
+
+  // Closing is derived rather than stored: the exit animation plays while the
+  // panel is still mounted and the parent has already flipped isOpen to false.
+  const closing = !isOpen && visible;
+
+  useEffect(() => {
+    if (!closing) return undefined;
+    const timer = window.setTimeout(() => setVisible(false), 140);
+    return () => window.clearTimeout(timer);
+  }, [closing]);
+
+  if (!visible) return null;
 
   function send(text = draft) {
     if (!text.trim() || messages.filter((m) => m.role === "user").length >= 5) return;
@@ -40,7 +55,7 @@ export default function ConsultationWidget({ isOpen, onClose }) {
   const limitReached = messages.filter((m) => m.role === "user").length >= 5;
 
   return (
-    <div className="fixed bottom-24 right-6 z-50 flex h-[500px] w-96 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div className={`fixed bottom-24 right-6 z-50 flex h-[500px] w-96 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl ${closing ? "ars-widget-out" : "ars-widget-in"}`}>
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-full bg-blue-50 text-blue-600">
@@ -90,7 +105,7 @@ export default function ConsultationWidget({ isOpen, onClose }) {
           <button
             onClick={() => send()}
             disabled={limitReached || !draft.trim()}
-            className="rounded-lg bg-blue-600 px-3 text-white disabled:opacity-50"
+            className="btn-industrial rounded-[4px] bg-blue-600 px-3 text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
           >
             <ArrowRight size={16} />
           </button>

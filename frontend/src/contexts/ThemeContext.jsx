@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const THEME_STORAGE_KEY = "ars_theme";
-const THEME_COLOR = { light: "#f4f7fb", dark: "#08111f" };
+const THEME_COLOR = { light: "#eef1f6", dark: "#101524" };
 const ThemeContext = createContext(null);
 
 function readStoredTheme() {
@@ -34,6 +34,20 @@ function applyTheme(theme) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[theme]);
 }
 
+/*
+  Wrap the theme swap in a `theme-transition` window so every surface, hairline,
+  gradient and text colour animates together (see styles.css). The class is
+  removed after the transition duration so it never interferes with
+  hover/interaction timing. Keep this in sync with --theme-duration.
+*/
+const THEME_TRANSITION_MS = 320;
+
+function scheduleThemeTransition() {
+  const root = document.documentElement;
+  root.classList.add("theme-transition");
+  window.setTimeout(() => root.classList.remove("theme-transition"), THEME_TRANSITION_MS + 60);
+}
+
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(getInitialTheme);
 
@@ -42,6 +56,7 @@ export function ThemeProvider({ children }) {
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
+    scheduleThemeTransition();
     setTheme((currentTheme) => {
       const nextTheme = currentTheme === "dark" ? "light" : "dark";
       try {

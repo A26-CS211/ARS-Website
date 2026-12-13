@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Cpu, ChevronDown, LogIn, LogOut, Menu, Moon, Shield, Sun, User, Users, X } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, Menu, Shield, User, Users, X } from "lucide-react";
 import { NAV_ITEMS } from "../../app/constants.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
-import { useTheme } from "../../contexts/ThemeContext.jsx";
+import ThemeToggle from "../ui/ThemeToggle.jsx";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileNavMounted, setMobileNavMounted] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const userMenuRef = useRef(null);
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const isAdmin = user && ["admin", "superadmin"].includes(user.role);
   const isSuperadmin = user?.role === "superadmin";
@@ -25,7 +26,25 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const closeUserMenu = () => setUserMenuOpen(false);
+
+  // Mount the mobile nav one frame before opening so the 0fr→1fr expansion
+  // transition can run; it then stays mounted so closing animates too.
+  const toggleMenu = () => {
+    if (menuOpen) {
+      setMenuOpen(false);
+    } else {
+      setMobileNavMounted(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setMenuOpen(true)));
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -35,18 +54,20 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className={`site-header sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur${scrolled ? " header-scrolled" : ""}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="ARS beranda">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-600 text-white shadow-sm">
-            <Cpu size={21} />
-          </span>
+          <img
+            src="/ARS_Logo.png"
+            alt="Logo ARS"
+            className="h-9 w-auto shrink-0"
+          />
           <span className="min-w-0">
             <span className="block truncate font-display text-sm font-bold tracking-tight text-slate-950 sm:text-base">
               ANDALAN RAPI SEJAHTERA
             </span>
             <span className="hidden font-mono text-[10px] text-slate-500 sm:block">
-              PRECISION ENGINEERING · IT OPERATIONS
+              Cetak 3D presisi — Server onsite
             </span>
           </span>
         </Link>
@@ -57,7 +78,7 @@ export default function Header() {
               to={item.to}
               end={item.to === "/"}
               className={({ isActive }) =>
-                `text-xs font-semibold transition-colors ${isActive ? "text-blue-600" : "text-slate-600 hover:text-blue-600"}`
+                `nav-link text-xs font-semibold transition-colors ${isActive ? "nav-link-active text-blue-600" : "text-slate-600 hover:text-blue-600"}`
               }
             >
               {item.label}
@@ -90,16 +111,7 @@ export default function Header() {
           )}
         </nav>
         <div className="hidden items-center gap-3 sm:flex">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="rounded-lg border border-slate-200 p-2 text-slate-700 transition hover:bg-slate-50"
-            aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-            aria-pressed={theme === "dark"}
-            title={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-          >
-            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
+          <ThemeToggle size={16} />
           {user ? (
             <div ref={userMenuRef} className="relative">
               <button
@@ -118,7 +130,7 @@ export default function Header() {
               {userMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg"
+                  className="ars-menu-in absolute right-0 mt-2 w-52 origin-top-right overflow-hidden rounded-[4px] border border-slate-200 bg-white py-1.5 shadow-card"
                 >
                   <Link
                     to="/profile?tab=overview"
@@ -152,25 +164,18 @@ export default function Header() {
         <div className="flex items-center gap-2 sm:hidden">
           <button
             className="rounded-lg border border-slate-200 p-2 text-slate-700 transition hover:bg-slate-50"
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={toggleMenu}
             aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+            aria-expanded={menuOpen}
           >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="rounded-lg border border-slate-200 p-2 text-slate-700 transition hover:bg-slate-50"
-            aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-            aria-pressed={theme === "dark"}
-            title={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-          >
-            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+          <ThemeToggle size={18} />
         </div>
       </div>
-      {menuOpen && (
-        <nav className="grid gap-1.5 border-t border-slate-100 bg-white px-4 py-4 sm:px-6 xl:hidden">
+      {mobileNavMounted && (
+      <div className={`mobile-nav xl:hidden${menuOpen ? " open" : ""}`}>
+        <nav className="grid gap-1.5 border-t border-slate-100 bg-white px-4 py-4 sm:px-6">
           {NAV_ITEMS.filter(({ to }) => to !== "/admin").map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -244,6 +249,7 @@ export default function Header() {
             </Link>
           )}
         </nav>
+      </div>
       )}
     </header>
   );
