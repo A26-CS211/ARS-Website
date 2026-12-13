@@ -60,18 +60,15 @@ export default function Slicing() {
   const addFiles = (incoming) => {
     if (!incoming || incoming.length === 0) return;
 
-    const room = MAX_MODELS - files.length;
-    const accepted = incoming.slice(0, Math.max(room, 0));
-
-    if (accepted.length < incoming.length) {
+    // Refuse the whole pick rather than silently slicing a partial set: the
+    // price and plate count would cover models the customer never gets.
+    if (files.length + incoming.length > MAX_MODELS) {
       setError(`Maksimal ${MAX_MODELS} model per satu kali slicing`);
-    } else {
-      setError(null);
+      return;
     }
 
-    if (accepted.length === 0) return;
-
-    setFiles((previous) => [...previous, ...accepted]);
+    setError(null);
+    setFiles((previous) => [...previous, ...incoming]);
     if (files.length === 0) setActiveIndex(0);
     resetResult();
   };

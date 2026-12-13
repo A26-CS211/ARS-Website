@@ -151,6 +151,30 @@ it("reports the plate count and warns when the models need more than one plate",
   expect(detail).toHaveTextContent(/model tidak muat dalam satu plate/i);
 });
 
+it("refuses more than ten models instead of slicing a partial set", () => {
+  render(<MemoryRouter><Slicing /></MemoryRouter>);
+  pick(
+    Array.from({ length: 11 }, (_, index) => new File(["stl"], `part-${index}.stl`, { type: "model/stl" })),
+  );
+
+  expect(screen.getByText(/maksimal 10 model/i)).toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: /daftar model/i })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /mulai slicing/i })).toBeDisabled();
+});
+
+it("keeps the current selection when more models would exceed the limit", () => {
+  render(<MemoryRouter><Slicing /></MemoryRouter>);
+  pick([new File(["stl"], "base.stl", { type: "model/stl" })]);
+  pick(
+    Array.from({ length: 10 }, (_, index) => new File(["stl"], `extra-${index}.stl`, { type: "model/stl" })),
+  );
+
+  expect(screen.getByText(/maksimal 10 model/i)).toBeInTheDocument();
+  const list = screen.getByRole("list", { name: /daftar model/i });
+  expect(list).toHaveTextContent("base.stl");
+  expect(list).not.toHaveTextContent("extra-0.stl");
+});
+
 it("records the whole model set in cart item metadata", async () => {
   apiMock.post.mockImplementation((url) => {
     if (url === "/slice") return Promise.resolve({ data: multiSliceResponse });
