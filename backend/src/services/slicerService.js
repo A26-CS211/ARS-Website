@@ -79,18 +79,41 @@ function formatPrintTime(seconds) {
   return hours > 0 ? `${hours} jam ${minutes} menit` : `${minutes} menit`;
 }
 
-function extractPrintTimeSeconds(sliceInfoContent) {
-  const predictionMatch = sliceInfoContent.match(
-    /(?:key\s*=\s*["']prediction["'][^>]*value\s*=\s*["']([\d.]+)["'])|(?:value\s*=\s*["']([\d.]+)["'][^>]*key\s*=\s*["']prediction["'])/i,
-  );
-  const predictionValue = predictionMatch?.[1] || predictionMatch?.[2];
-  const printTimeSeconds = Number.parseFloat(predictionValue);
+const PREDICTION_TAG_RE = /<[a-z_]+[^>]*key\s*=\s*["']prediction["'][^>]*>/gi;
+const PREDICTION_VALUE_RE = /value\s*=\s*["']([\d.]+)["']/i;
+
+function parseSliceMetadata(sliceInfoContent) {
+  const tags = sliceInfoContent.match(PREDICTION_TAG_RE) || [];
+  const printTimeSeconds = tags.reduce((total, tag) => {
+    const value = Number.parseFloat((tag.match(PREDICTION_VALUE_RE) || [])[1]);
+    return Number.isFinite(value) ? total + value : total;
+  }, 0);
 
   if (!Number.isFinite(printTimeSeconds) || printTimeSeconds <= 0) {
     throw new Error("OrcaSlicer tidak menghasilkan estimasi waktu printing");
   }
 
-  return printTimeSeconds;
+  const plateCount = Math.max((sliceInfoContent.match(/<plate\b/gi) || []).length, 1);
+  return { printTimeSeconds, plateCount };
+}
+
+function parseGcodeStats(gcodeContents) {
+  let filamentVolumeCm3 = 0;
+  let layerCount = 0;
+
+  for (const content of gcodeContents) {
+    const volumeMatch = content.match(/;\s*filament used \[cm3\]\s*=\s*([\d.]+)/);
+    if (volumeMatch) filamentVolumeCm3 += Number.parseFloat(volumeMatch[1]);
+
+    const layerMatch = content.match(/;\s*total layer number:\s*(\d+)/);
+    if (layerMatch) layerCount += Number.parseInt(layerMatch[1], 10);
+  }
+
+  return { filamentVolumeCm3, layerCount };
+}
+
+function extractPrintTimeSeconds(sliceInfoContent) {
+  return parseSliceMetadata(sliceInfoContent).printTimeSeconds;
 }
 
 function getMachineProfile(preset) {
@@ -400,6 +423,8 @@ async function persistSliceJob(jobId, userId, orderId) {
 
 module.exports = {
   extractPrintTimeSeconds,
+  parseSliceMetadata,
+  parseGcodeStats,
   formatPrintTime,
   sliceModel,
   persistSliceJob,
