@@ -449,8 +449,9 @@ async function persistSliceJob(jobId, userId, orderId) {
        id, user_id, order_id, original_filename, input_mime_type, input_file,
        output_filename, output_mime_type, output_file, material, preset,
        infill, pattern, color, estimated_cost, estimated_time_seconds,
-       estimated_time_minutes, filament_used, layer_count
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
+       estimated_time_minutes, filament_used, layer_count, model_count,
+       plate_count
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)`,
     [
       jobId,
       userId,
@@ -471,6 +472,8 @@ async function persistSliceJob(jobId, userId, orderId) {
       meta.printTimeMinutes,
       meta.weightGram,
       meta.layerCount,
+      meta.modelCount || 1,
+      meta.plateCount || 1,
     ],
   );
 

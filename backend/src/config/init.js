@@ -157,6 +157,8 @@ async function initDB() {
     `);
 
     await pool.query(`ALTER TABLE slice_jobs ADD COLUMN IF NOT EXISTS order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL`);
+    await pool.query(`ALTER TABLE slice_jobs ADD COLUMN IF NOT EXISTS model_count INTEGER`);
+    await pool.query(`ALTER TABLE slice_jobs ADD COLUMN IF NOT EXISTS plate_count INTEGER`);
 
     // Addresses table
     await pool.query(`

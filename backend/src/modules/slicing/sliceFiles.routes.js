@@ -13,6 +13,7 @@ router.get('/admin', authMiddleware, requireAdmin, async (_req, res) => {
               s.material, s.preset, s.infill, s.pattern, s.color,
               s.estimated_cost, s.estimated_time_seconds,
               s.estimated_time_minutes, s.filament_used, s.layer_count,
+              s.model_count, s.plate_count,
               s.created_at
        FROM slice_jobs s
        LEFT JOIN users u ON u.id = s.user_id
