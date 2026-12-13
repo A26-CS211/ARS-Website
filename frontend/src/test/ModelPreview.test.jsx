@@ -9,35 +9,30 @@ describe("ModelPreview", () => {
     expect(screen.getByText(/format file belum didukung/i)).toBeInTheDocument();
   });
 
-  it("keeps the preview compact instead of stretching across the card", () => {
+  it("uses a fixed, larger viewport", () => {
     render(<ModelPreview file={null} />);
 
-    expect(screen.getByLabelText("Preview model 3D")).toHaveClass("h-96", "w-96");
-    expect(screen.getByLabelText("Preview model 3D").parentElement).toHaveClass("h-96", "w-96");
-    expect(screen.getByLabelText("Preview model 3D").parentElement?.parentElement).toHaveClass(
-      "mx-auto",
-      "w-96",
-      "shrink-0",
-    );
+    const viewport = screen.getByLabelText("Preview model 3D");
+    expect(viewport).toHaveClass("h-full", "w-full");
+    expect(viewport.parentElement).toHaveClass("h-[520px]", "w-[720px]", "max-w-full");
   });
 
-  it("shows manual rotation controls", () => {
+  it("offers gizmo mode controls instead of manual nudge buttons", () => {
     render(<ModelPreview file={null} />);
 
-    expect(screen.getByRole("button", { name: "Putar kiri" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Putar kanan" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Putar atas" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Putar bawah" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /pindah/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /putar/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /tegak/i })).toBeInTheDocument();
+
+    // The old manual nudge grid was removed in favour of the 3D gizmo.
+    expect(screen.queryByRole("button", { name: "Putar kiri" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Geser X positif" })).not.toBeInTheDocument();
   });
 
-  it("shows model position controls for each axis", () => {
+  it("shows preview colour swatches", () => {
     render(<ModelPreview file={null} />);
 
-    expect(screen.getByRole("button", { name: "Geser X negatif" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Geser X positif" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Geser Y negatif" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Geser Y positif" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Geser Z negatif" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Geser Z positif" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Warna Kobalt" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Warna Amber" })).toBeInTheDocument();
   });
 });
