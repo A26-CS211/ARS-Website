@@ -37,7 +37,7 @@ describe("ARS application routes", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Satu partner, dua disiplin rekayasa.",
+        name: "Cetak 3D dan instalasi server.",
       }),
     ).toBeInTheDocument();
   });
@@ -48,12 +48,12 @@ describe("ARS application routes", () => {
     renderApp(["/slicing"]);
 
     expect(screen.getByText("Rp 0")).toBeInTheDocument();
-    expect(screen.getByText("Gyroid · 40%")).toBeInTheDocument();
+    expect(screen.getByText("Cubic · 15%")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("slider"), {
       target: { value: "50" },
     });
 
-    expect(screen.getByText("Gyroid · 50%")).toBeInTheDocument();
+    expect(screen.getByText("Cubic · 50%")).toBeInTheDocument();
     expect(screen.getByText("Rp 0")).toBeInTheDocument();
   });
 

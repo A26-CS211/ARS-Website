@@ -71,12 +71,12 @@ export default function Ticket() {
 
   const getStatusLabel = (status) => {
     const labels = {
-      open: 'OPEN',
-      in_progress: 'IN PROGRESS',
-      resolved: 'RESOLVED',
-      closed: 'CLOSED',
+      open: 'Terbuka',
+      in_progress: 'Diproses',
+      resolved: 'Selesai',
+      closed: 'Ditutup',
     };
-    return labels[status] || status.toUpperCase();
+    return labels[status] || status;
   };
 
   const getPriorityColor = (priority) => {
@@ -84,9 +84,19 @@ export default function Ticket() {
       low: 'slate',
       normal: 'blue',
       high: 'amber',
-      urgent: 'red',
+      urgent: 'amber',
     };
     return colors[priority] || 'slate';
+  };
+
+  const getPriorityLabel = (priority) => {
+    const labels = {
+      low: 'Rendah',
+      normal: 'Normal',
+      high: 'Tinggi',
+      urgent: 'Mendesak',
+    };
+    return labels[priority] || priority;
   };
 
   const openTickets = tickets.filter(t => t.status === 'open').length;
@@ -96,45 +106,47 @@ export default function Ticket() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="SUPPORT · TICKET MANAGEMENT"
-          title="Support Tickets"
+          eyebrow="Layanan · Tiket dukungan"
+          title="Tiket dukungan"
           description="Kelola pertanyaan, laporan masalah, dan permintaan bantuan."
           icon={MessageSquare}
         />
 
         {error && (
-          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="mb-6 rounded-[2px] border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             {error}
           </div>
         )}
 
         <div className="mb-6 grid gap-3 sm:grid-cols-3">
-          <StatCard label="OPEN" value={openTickets} detail="Belum ditangani" />
-          <StatCard label="IN PROGRESS" value={inProgressTickets} detail="Sedang ditangani" />
-          <StatCard label="TOTAL" value={tickets.length} detail="Semua ticket" />
+          <StatCard label="Terbuka" value={openTickets} detail="Belum ditangani" />
+          <StatCard label="Diproses" value={inProgressTickets} detail="Sedang ditangani" />
+          <StatCard label="Total" value={tickets.length} detail="Semua tiket" />
         </div>
 
         <div className="mb-6">
           <button
             onClick={() => setShowForm(!showForm)}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-500"
+            className="btn-industrial inline-flex items-center gap-2 rounded-[4px] bg-blue-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700"
           >
             <Plus size={16} />
-            Buat Ticket Baru
+            Buat tiket baru
           </button>
         </div>
 
         {showForm && (
-          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6">
-            <h3 className="font-display text-lg font-bold text-slate-900">Ticket Baru</h3>
+          <div className="mb-6 rounded-[2px] border border-slate-200 bg-white p-5 shadow-card sm:p-6">
+            <span className="font-mono text-xs text-slate-500">Formulir</span>
+            <h3 className="mt-2 font-display text-lg font-bold tracking-tight text-slate-950">Tiket baru</h3>
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-              <Field label="Subject">
+              <Field label="Subjek">
                 <input
                   type="text"
                   required
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                   placeholder="Judul masalah atau pertanyaan"
+                  className="w-full rounded-[2px] border border-slate-200 px-3 py-2.5 text-sm"
                 />
               </Field>
 
@@ -145,19 +157,20 @@ export default function Ticket() {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Jelaskan masalah atau pertanyaan Anda..."
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                  className="w-full rounded-[2px] border border-slate-200 px-3 py-2.5 text-sm"
                 />
               </Field>
 
-              <Field label="Priority">
+              <Field label="Prioritas">
                 <select
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
+                  className="w-full rounded-[2px] border border-slate-200 px-3 py-2.5 text-sm"
                 >
-                  <option value="low">Low</option>
+                  <option value="low">Rendah</option>
                   <option value="normal">Normal</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
+                  <option value="high">Tinggi</option>
+                  <option value="urgent">Mendesak</option>
                 </select>
               </Field>
 
@@ -165,14 +178,14 @@ export default function Ticket() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-500 disabled:bg-slate-400"
+                  className="btn-industrial rounded-[4px] bg-blue-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {creating ? 'Membuat...' : 'Kirim Ticket'}
+                  {creating ? 'Membuat...' : 'Kirim tiket'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                  className="rounded-[4px] border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
                 >
                   Batal
                 </button>
@@ -181,37 +194,38 @@ export default function Ticket() {
           </div>
         )}
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-100 p-5">
-            <h2 className="font-display font-bold text-slate-900">Daftar Ticket</h2>
+        <div className="ticket-edge overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-card">
+          <div className="border-b border-slate-200 p-5">
+            <span className="font-mono text-xs text-slate-500">Riwayat</span>
+            <h2 className="mt-2 font-display font-bold tracking-tight text-slate-950">Daftar tiket</h2>
             <p className="mt-1 text-xs text-slate-500">Riwayat pertanyaan dan laporan</p>
           </div>
 
           {loading ? (
-            <div className="p-8 text-center text-sm text-slate-500">
-              Memuat tickets...
+            <div className="p-10 text-center text-sm text-slate-500 sm:p-12">
+              Memuat tiket...
             </div>
           ) : tickets.length === 0 ? (
-            <div className="p-8 text-center">
+            <div className="p-10 text-center sm:p-12">
               <MessageSquare size={48} className="mx-auto text-slate-300" />
-              <p className="mt-4 text-sm text-slate-500">Belum ada ticket</p>
+              <p className="mt-4 text-sm text-slate-500">Belum ada tiket</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-xs">
-                <thead className="bg-slate-50 font-mono text-[9px] tracking-wider text-slate-400">
+                <thead className="bg-slate-50 font-mono text-[10px] text-slate-500">
                   <tr>
-                    <th className="px-5 py-3">TICKET</th>
-                    <th className="px-5 py-3">SUBJECT</th>
-                    <th className="px-5 py-3">PRIORITY</th>
-                    <th className="px-5 py-3">STATUS</th>
-                    <th className="px-5 py-3">CREATED</th>
+                    <th className="px-5 py-3 font-medium">Tiket</th>
+                    <th className="px-5 py-3 font-medium">Subjek</th>
+                    <th className="px-5 py-3 font-medium">Prioritas</th>
+                    <th className="px-5 py-3 font-medium">Status</th>
+                    <th className="px-5 py-3 font-medium">Dibuat</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {tickets.map((ticket) => (
                     <tr key={ticket.id}>
-                      <td className="px-5 py-4 font-mono font-semibold text-slate-800">
+                      <td className="px-5 py-4 font-mono font-bold text-slate-950">
                         {ticket.ticket_number}
                       </td>
                       <td className="px-5 py-4">
@@ -222,7 +236,7 @@ export default function Ticket() {
                       </td>
                       <td className="px-5 py-4">
                         <Pill color={getPriorityColor(ticket.priority)}>
-                          {ticket.priority.toUpperCase()}
+                          {getPriorityLabel(ticket.priority)}
                         </Pill>
                       </td>
                       <td className="px-5 py-4">
@@ -230,7 +244,7 @@ export default function Ticket() {
                           {getStatusLabel(ticket.status)}
                         </Pill>
                       </td>
-                      <td className="px-5 py-4 text-slate-500">
+                      <td className="px-5 py-4 font-mono text-slate-500">
                         {new Date(ticket.created_at).toLocaleDateString('id-ID')}
                       </td>
                     </tr>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Activity, ArrowRight, Check, FileText, Package } from "lucide-react";
+import { Activity, Check, FileText, Package } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, SummaryRow, StatCard } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
@@ -41,7 +41,7 @@ export default function Orders() {
       pending: 'amber',
       processing: 'blue',
       production: 'blue',
-      qc: 'purple',
+      qc: 'blue',
       completed: 'green',
       cancelled: 'slate',
     };
@@ -50,14 +50,14 @@ export default function Orders() {
 
   const getStatusLabel = (status) => {
     const labels = {
-      pending: 'MENUNGGU',
-      processing: 'DIPROSES',
-      production: 'DALAM PRODUKSI',
-      qc: 'QUALITY CHECK',
-      completed: 'SELESAI',
-      cancelled: 'DIBATALKAN',
+      pending: 'Menunggu',
+      processing: 'Diproses',
+      production: 'Dalam produksi',
+      qc: 'Quality check',
+      completed: 'Selesai',
+      cancelled: 'Dibatalkan',
     };
-    return labels[status] || status.toUpperCase();
+    return labels[status] || status;
   };
 
   const getProgressSteps = (status) => {
@@ -89,31 +89,31 @@ export default function Orders() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="CLIENT WORKSPACE · ORDER TRACKING"
+          eyebrow="Client workspace · Order tracking"
           title="Riwayat & progres order"
-          description="Pantau milestone pekerjaan dan status produksi melalui pembaruan operasional."
+          description="Pantau milestone pekerjaan dan status produksi di satu tempat."
           icon={Package}
         />
 
         {error && (
-          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="mb-6 rounded-[2px] border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             {error}
           </div>
         )}
 
         <div className="mb-6 grid gap-3 sm:grid-cols-3">
           <StatCard
-            label="ORDER AKTIF"
+            label="Order aktif"
             value={activeOrders}
             detail={`${activeOrders} sedang diproses`}
           />
           <StatCard
-            label="TOTAL TRANSAKSI"
+            label="Total transaksi"
             value={`Rp ${(totalSpent / 1000).toFixed(0)}k`}
             detail="Tercatat di workspace"
           />
           <StatCard
-            label="TOTAL ORDER"
+            label="Total order"
             value={orders.length}
             detail="Semua waktu"
           />
@@ -124,24 +124,25 @@ export default function Orders() {
             Memuat orders...
           </div>
         ) : orders.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
+          <div className="rounded-[2px] border border-slate-200 bg-white p-10 text-center shadow-card sm:p-12">
             <Package size={48} className="mx-auto text-slate-300" />
             <p className="mt-4 text-sm text-slate-500">
               Belum ada order. Mulai dengan upload file di Slicing page.
             </p>
             <Link
               to="/slicing"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-500"
+              className="btn-industrial mt-4 inline-block rounded-[4px] bg-blue-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700"
             >
-              Buat Order Baru <ArrowRight size={14} />
+              Buat order baru
             </Link>
           </div>
         ) : (
           <>
             {/* Order List */}
-            <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              <div className="border-b border-slate-100 p-5">
-                <h2 className="font-display font-bold text-slate-900">Daftar Order</h2>
+            <div className="mb-6 overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-card">
+              <div className="border-b border-slate-200 p-5">
+                <span className="font-mono text-xs text-slate-500">Order saya</span>
+                <h2 className="mt-2 font-display font-bold tracking-tight text-slate-950">Daftar order</h2>
                 <p className="mt-1 text-xs text-slate-500">Klik untuk lihat detail</p>
               </div>
               <div className="divide-y divide-slate-100">
@@ -149,17 +150,17 @@ export default function Orders() {
                   <div
                     key={order.id}
                     onClick={() => setSelectedOrder(order)}
-                    className={`cursor-pointer p-4 transition hover:bg-slate-50 ${selectedOrder?.id === order.id ? 'bg-blue-50' : ''}`}
+                    className={`cursor-pointer p-4 transition hover:bg-slate-50 ${selectedOrder?.id === order.id ? 'border-l-2 border-blue-600 bg-blue-50/60' : 'border-l-2 border-transparent'}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="font-mono text-xs font-semibold text-slate-800">
+                        <p className="font-mono text-xs font-bold text-slate-950">
                           {order.order_number}
                         </p>
                         <p className="mt-1 text-xs text-slate-600">{order.item_name}</p>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-xs text-slate-500">
+                        <span className="font-mono text-xs text-slate-500">
                           {new Date(order.created_at).toLocaleDateString('id-ID')}
                         </span>
                         <Pill color={getStatusColor(order.status)}>
@@ -174,10 +175,10 @@ export default function Orders() {
 
             {/* Selected Order Detail */}
             {selectedOrder && (
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
+              <div className="overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-card">
+                <div className="flex flex-col justify-between gap-3 border-b border-slate-200 p-5 sm:flex-row sm:items-center">
                   <div>
-                    <h2 className="font-display text-lg font-bold text-slate-900">
+                    <h2 className="font-mono text-lg font-bold tracking-tight text-slate-950">
                       {selectedOrder.order_number}
                     </h2>
                     <p className="mt-1 text-xs text-slate-500">
@@ -264,9 +265,10 @@ export default function Orders() {
                   </div>
 
                   {/* Summary */}
-                  <div className="rounded-xl bg-slate-50 p-4">
-                    <p className="font-mono text-[10px] font-bold tracking-wider text-slate-400">
-                      RINGKASAN ORDER
+                  <div className="spec-cell rounded-[2px] border border-slate-200 bg-slate-50 p-4">
+                    <p className="flex items-center gap-2 font-mono text-xs text-slate-500">
+                      <span className="mark-amber h-1.5 w-1.5 rotate-45" aria-hidden="true" />
+                      Ringkasan order
                     </p>
                     <div className="mt-4 space-y-3 text-xs">
                       <SummaryRow label="Item" value={selectedOrder.item_name} />
@@ -300,13 +302,13 @@ export default function Orders() {
             <div className="mt-5 flex flex-wrap gap-3">
               <Link
                 to="/ticket"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                className="rounded-[4px] border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
               >
-                Lihat tiket <ArrowRight size={14} />
+                Lihat tiket
               </Link>
               <Link
                 to="/invoice"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-2 rounded-[4px] border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
               >
                 Buka invoice <FileText size={14} />
               </Link>

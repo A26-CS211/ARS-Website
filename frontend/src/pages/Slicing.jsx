@@ -182,7 +182,7 @@ export default function Slicing() {
 
         <div className="grid gap-6 lg:grid-cols-[1.3fr_.7fr]">
           <div className="space-y-5">
-            <div className="rounded-[2px] border border-slate-200 bg-white p-5 pb-6 sm:p-6 sm:pb-8">
+            <div className="rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6">
               <div className="mb-5 flex items-center justify-between">
                 <div>
                   <h2 className="font-display text-lg font-bold text-slate-900">Model CAD</h2>
@@ -341,7 +341,7 @@ export default function Slicing() {
             {!isSliceCurrent ? (
               <>
                 {sliceResult && (
-                  <div className="mt-4 rounded-[2px] border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-5 text-amber-100">
+                  <div className="mt-4 rounded-[2px] border border-amber-400/30 bg-amber-400/10 p-4 text-xs leading-5 text-amber-100">
                     Parameter cetak berubah. Slice ulang sebelum menambahkan model ke keranjang.
                   </div>
                 )}
@@ -362,7 +362,7 @@ export default function Slicing() {
                 <button
                   onClick={handleSlice}
                   disabled={files.length === 0 || slicing}
-                  className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-blue-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:bg-slate-700 disabled:text-slate-500"
+                  className="btn-industrial flex w-full items-center justify-center gap-2 rounded-[4px] bg-blue-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
                 >
                   {slicing ? (
                     <>
@@ -386,7 +386,7 @@ export default function Slicing() {
                   <SummaryRow label="Warna" value={color} />
                 </div>
                 {sliceResult.plateCount > 1 && (
-                  <div className="mt-4 rounded-[2px] border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-5 text-amber-100">
+                  <div className="mt-4 rounded-[2px] border border-amber-400/30 bg-amber-400/10 p-4 text-xs leading-5 text-amber-100">
                     Model tidak muat dalam satu plate — file berisi {sliceResult.plateCount} plate dan
                     dicetak berurutan.
                   </div>
@@ -404,7 +404,7 @@ export default function Slicing() {
                 <button
                   onClick={handleCreateOrder}
                   disabled={creating}
-                  className="flex w-full items-center justify-center gap-2 rounded-[4px] bg-green-700 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-green-600 disabled:bg-slate-700"
+                  className="btn-industrial flex w-full items-center justify-center gap-2 rounded-[4px] bg-blue-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
                 >
                   {creating ? (
                     <>

@@ -38,6 +38,7 @@ const orders = [
     id: 2,
     order_number: "ORD-1002",
     item_name: "Panel rack",
+    metadata: { category: "Server Assembly" },
     status: "pending",
     estimated_cost: "150000",
     created_at: "2026-01-12T10:00:00Z",
@@ -101,6 +102,14 @@ describe("Profile order details", () => {
     const detail = await screen.findByRole("region", { name: "Detail pesanan" });
     expect(within(detail).getByText("Panel rack")).toBeInTheDocument();
     expect(within(detail).getByText("Menunggu")).toBeInTheDocument();
+    expect(within(detail).getByText("Kategori jasa")).toBeInTheDocument();
+    expect(within(detail).getByText("Server Assembly")).toBeInTheDocument();
+    // Services have no print settings, so those rows must not render at all.
+    expect(within(detail).queryByText("Material")).not.toBeInTheDocument();
+    expect(within(detail).queryByText("Warna")).not.toBeInTheDocument();
+    expect(within(detail).queryByText("Preset")).not.toBeInTheDocument();
+    expect(within(detail).queryByText("Infill · pola")).not.toBeInTheDocument();
+    expect(within(detail).queryByText("Estimasi waktu")).not.toBeInTheDocument();
   });
 
   it("shows print settings and estimated time from order metadata", async () => {

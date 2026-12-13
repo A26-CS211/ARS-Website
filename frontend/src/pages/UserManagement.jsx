@@ -66,7 +66,7 @@ export default function UserManagement() {
     const colors = {
       user: 'slate',
       admin: 'blue',
-      superadmin: 'purple',
+      superadmin: 'amber',
     };
     return colors[role] || 'slate';
   };
@@ -79,14 +79,14 @@ export default function UserManagement() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="SUPERADMIN · USER MANAGEMENT"
+          eyebrow="Superadmin · manajemen user"
           title="Manage Users"
-          description="Kelola user accounts dan role permissions."
+          description="Kelola akun pengguna dan hak akses."
           icon={Shield}
         />
 
         {error && (
-          <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="mb-6 rounded-[2px] border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <div className="flex items-center gap-2">
               <AlertCircle size={16} />
               <span>{error}</span>
@@ -95,56 +95,56 @@ export default function UserManagement() {
         )}
 
         <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="TOTAL USERS" value={users.length} detail="Registered" />
-          <StatCard label="REGULAR USERS" value={userCount} detail="Role: user" />
-          <StatCard label="ADMINS" value={adminCount} detail="Role: admin" />
-          <StatCard label="SUPERADMINS" value={superadminCount} detail="Role: superadmin" />
+          <StatCard label="Total user" value={users.length} detail="Terdaftar" />
+          <StatCard label="User reguler" value={userCount} detail="Role: user" />
+          <StatCard label="Admin" value={adminCount} detail="Role: admin" />
+          <StatCard label="Superadmin" value={superadminCount} detail="Role: superadmin" />
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-card">
           <div className="border-b border-slate-100 p-5">
-            <h2 className="font-display font-bold text-slate-900">User List</h2>
-            <p className="mt-1 text-xs text-slate-500">Manage roles and permissions</p>
+            <h2 className="font-display font-bold tracking-tight text-slate-950">Daftar user</h2>
+            <p className="mt-1 text-xs text-slate-500">Kelola role dan hak akses.</p>
           </div>
 
           {loading ? (
-            <div className="p-8 text-center text-sm text-slate-500">
+            <div className="p-10 text-center text-sm text-slate-500 sm:p-12">
               Memuat users...
             </div>
           ) : users.length === 0 ? (
-            <div className="p-8 text-center">
+            <div className="p-10 text-center sm:p-12">
               <Users size={48} className="mx-auto text-slate-300" />
               <p className="mt-4 text-sm text-slate-500">Belum ada users</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-xs">
-                <thead className="bg-slate-50 font-mono text-[9px] tracking-wider text-slate-400">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="border-b border-slate-200 font-mono text-[11px] text-slate-500">
                   <tr>
-                    <th className="px-5 py-3">ID</th>
-                    <th className="px-5 py-3">EMAIL</th>
-                    <th className="px-5 py-3">NAME</th>
-                    <th className="px-5 py-3">ROLE</th>
-                    <th className="px-5 py-3">STATUS</th>
-                    <th className="px-5 py-3">REGISTERED</th>
-                    <th className="px-5 py-3">ACTION</th>
+                    <th className="px-5 py-3 font-medium">ID</th>
+                    <th className="px-5 py-3 font-medium">Email</th>
+                    <th className="px-5 py-3 font-medium">Nama</th>
+                    <th className="px-5 py-3 font-medium">Role</th>
+                    <th className="px-5 py-3 font-medium">Status</th>
+                    <th className="px-5 py-3 font-medium">Terdaftar</th>
+                    <th className="px-5 py-3 font-medium">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200">
                   {users.map((u) => (
                     <tr key={u.id}>
-                      <td className="px-5 py-4 font-mono text-slate-500">#{u.id}</td>
-                      <td className="px-5 py-4 font-semibold text-slate-800">{u.email}</td>
-                      <td className="px-5 py-4 text-slate-600">{u.full_name || '-'}</td>
+                      <td className="px-5 py-4 font-mono font-semibold text-slate-900">#{u.id}</td>
+                      <td className="px-5 py-4 font-semibold text-slate-900">{u.email}</td>
+                      <td className="px-5 py-4 text-slate-700">{u.full_name || '-'}</td>
                       <td className="px-5 py-4">
                         <Pill color={getRoleColor(u.role)}>
                           {u.role.toUpperCase()}
                         </Pill>
                       </td>
                       <td className="px-5 py-4">
-                        <span className={u.status === 'active' ? 'text-emerald-600' : 'text-red-600'}>
+                        <Pill color={u.status === 'active' ? 'green' : 'red'}>
                           {u.status === 'active' ? 'ACTIVE' : 'DISABLED'}
-                        </span>
+                        </Pill>
                       </td>
                       <td className="px-5 py-4 text-slate-500">
                         {new Date(u.created_at).toLocaleDateString('id-ID')}
@@ -154,7 +154,7 @@ export default function UserManagement() {
                           <select
                             value={u.role}
                             onChange={(e) => handleUpdateRole(u.id, e.target.value)}
-                            className="rounded border border-slate-200 px-2 py-1 text-xs"
+                            className="rounded-[4px] border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700"
                           >
                             <option value="user">User</option>
                             <option value="admin">Admin</option>
@@ -182,7 +182,7 @@ export default function UserManagement() {
           )}
         </div>
 
-        <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
+        <div className="mt-6 rounded-[2px] border border-amber-200 bg-amber-50 p-4">
           <div className="flex gap-3">
             <AlertCircle size={20} className="text-amber-600 shrink-0" />
             <div className="text-sm text-amber-800">
