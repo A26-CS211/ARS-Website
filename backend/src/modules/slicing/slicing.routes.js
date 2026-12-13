@@ -5,7 +5,7 @@ const fs = require('fs');
 const Joi = require('joi');
 const { authMiddleware } = require('../auth/auth.routes');
 const { sliceModel } = require('../../services/slicerService');
-const { normalizeUploads, MAX_MODELS } = require('./uploadFiles');
+const { normalizeUploads, describeUploadError, MAX_MODELS } = require('./uploadFiles');
 
 const router = express.Router();
 
@@ -80,15 +80,32 @@ const upload = multer({
   },
 });
 
+// Multer aborts the request before the route handler runs, so an eleventh
+// model (or a rejected file type) would otherwise surface as Express's HTML
+// 500 page. Translate those into the same JSON errors the handler returns.
+const receiveUploads = (req, res, next) => {
+  const fields = upload.fields([
+    { name: 'files', maxCount: MAX_MODELS },
+    { name: 'file', maxCount: 1 },
+  ]);
+
+  fields(req, res, (err) => {
+    if (!err) return next();
+
+    const described = describeUploadError(err);
+    if (!described) return next(err);
+
+    removeUploadedFiles(req);
+    return res.status(described.status).json({ error: described.message });
+  });
+};
+
 // POST /api/v1/slice
 // `files` carries the model set; `file` stays accepted for older clients.
 router.post(
   '/',
   authMiddleware,
-  upload.fields([
-    { name: 'files', maxCount: MAX_MODELS },
-    { name: 'file', maxCount: 1 },
-  ]),
+  receiveUploads,
   validateSliceBody,
   async (req, res) => {
     try {

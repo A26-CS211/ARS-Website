@@ -1,6 +1,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { normalizeUploads, MAX_MODELS } = require('./uploadFiles');
+const multer = require('multer');
+const {
+  normalizeUploads,
+  describeUploadError,
+  MAX_MODELS,
+} = require('./uploadFiles');
 
 test('collects every file sent under the files field', () => {
   const result = normalizeUploads({
@@ -34,4 +39,26 @@ test('rejects more models than one slicing job allows', () => {
     () => normalizeUploads({ files }),
     /Maksimal 10 model per satu kali slicing/,
   );
+});
+
+test('turns an eleventh upload into a 400 the client can show', () => {
+  const error = new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'files');
+
+  assert.deepEqual(describeUploadError(error), {
+    status: 400,
+    message: 'Maksimal 10 model per satu kali slicing',
+  });
+});
+
+test('turns a rejected file type into a 400 the client can show', () => {
+  const error = new Error('Only .STL and .3MF files allowed');
+
+  assert.deepEqual(describeUploadError(error), {
+    status: 400,
+    message: 'Hanya file .STL dan .3MF yang diperbolehkan',
+  });
+});
+
+test('leaves unrelated failures to the generic error handler', () => {
+  assert.equal(describeUploadError(new Error('disk full')), null);
 });
