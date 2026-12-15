@@ -362,7 +362,10 @@ def build_chat_context(user_message: str) -> str:
     }
     if any(kw in cleaned for kw in server_keywords):
         budget_terdeteksi: Optional[float] = None
-        match_juta = re.search(r"(?:rp\s*)?(\d+(?:[.,]\d+)?)\s*(?:jt|juta)\b", cleaned)
+        match_juta = re.search(
+            r"(?:rp\s*)?(?<!\d)(\d{1,9}(?:[.,]\d{1,2})?)\s*(?:jt|juta)\b",
+            cleaned,
+        )
         if match_juta:
             budget_terdeteksi = float(match_juta.group(1).replace(",", ".")) * 1_000_000
 
