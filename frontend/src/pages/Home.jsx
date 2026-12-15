@@ -1,5 +1,5 @@
 import { Layout } from "../components/layout/AppLayout.jsx";
-import { Pill, SectionTitle, Metric, ServiceCard } from "../components/ui/index.jsx";
+import { SectionTitle, Metric, ServiceCard } from "../components/ui/index.jsx";
 import HeroScene from "../components/three/HeroScene.jsx";
 import { Link } from "react-router-dom";
 import { Gauge, Layers3, Printer, Server } from "lucide-react";
@@ -28,12 +28,8 @@ export default function Home() {
         <div className="hero-scene-overlay pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:px-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-8 lg:px-8 lg:py-16">
           <div className="space-y-4 lg:border-r lg:border-slate-200 lg:pr-12">
-            <p className="ars-hero-in flex items-center gap-2 font-mono text-xs text-slate-500">
-              <span className="mark-amber h-1.5 w-1.5 rotate-45" aria-hidden="true" />
-              PT Andalan Rapi Sejahtera — cetak 3D & instalasi server
-            </p>
             <h1 className="ars-hero-in ars-hero-d1 max-w-2xl font-display text-3xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl 2xl:text-5xl">
-              Cetak 3D presisi,
+              Cetak 3D presisi
               <span className="mt-1 block text-slate-400">instalasi server di lokasi</span>
             </h1>
             <p className="ars-hero-in ars-hero-d2 max-w-prose text-base leading-7 text-slate-600">
@@ -52,7 +48,7 @@ export default function Home() {
                 to="/slicing"
                 className="inline-flex items-center gap-2 rounded-[4px] border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
               >
-                <Layers3 size={16} />
+                <Layers3 size={16} aria-hidden="true" />
                 Hitung biaya cetak 3D
               </Link>
             </div>
@@ -76,9 +72,8 @@ export default function Home() {
           <div className="ars-hero-in ars-hero-d3 lg:pl-8">
             {/* The job ticket: machined-edge card with ticket notches */}
             <div className="ticket-edge relative rounded-[2px] border border-slate-200 bg-white">
-              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 lg:px-5">
+              <div className="border-b border-slate-200 px-4 py-3 lg:px-5">
                 <p className="font-mono text-xs text-slate-500">Spesifikasi teknis</p>
-                <Pill color="amber">Armada aktif</Pill>
               </div>
               <dl className="divide-y divide-slate-100 px-4 text-sm lg:px-5">
                 {[
@@ -139,7 +134,6 @@ export default function Home() {
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <SectionTitle
-          eyebrow="Layanan ARS"
           title="Cetak 3D dan instalasi server."
           link={
             <Link
@@ -181,8 +175,7 @@ export default function Home() {
       <section className="border-y border-slate-200 bg-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:px-8 lg:py-20">
           <div>
-            <span className="font-mono text-xs text-slate-500">Cara kerja</span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-950">
+            <h2 className="font-display text-3xl font-bold tracking-tight text-slate-950">
               Alur kerja yang bisa diperiksa.
             </h2>
             <p className="mt-3 max-w-sm text-sm leading-6 text-slate-600">
@@ -211,8 +204,7 @@ export default function Home() {
           <div className="layer-lines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
           <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <p className="text-amber-mark font-mono text-xs">Order baru</p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight">
+              <h2 className="font-display text-2xl font-bold tracking-tight">
                 Kirim spesifikasi Anda, kami hitung biayanya.
               </h2>
               <p className="mt-2 max-w-prose text-sm leading-6 text-slate-400">
@@ -231,42 +223,30 @@ export default function Home() {
       </section>
 
       <section className="border-t border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-20">
-          <div>
-            <span className="font-mono text-xs text-slate-500">Tentang ARS</span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-950">
-              Bengkel digital dan tim infrastruktur dalam satu atap.
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[.9fr_1.1fr] lg:gap-16 lg:px-8 lg:py-20">
+          <div className="max-w-xl">
+            <h2 className="font-display text-3xl font-bold tracking-tight text-slate-950">
+              Layanan teknis dengan ruang lingkup yang jelas.
             </h2>
-            <p className="mt-4 max-w-prose text-sm leading-7 text-slate-600">
-              PT Andalan Rapi Sejahtera (ARS) adalah bengkel teknik di Indonesia yang
-              menggabungkan dua layanan: pencetakan 3D fungsional dengan armada
-              Bambu Lab P2S, dan instalasi server rak di lokasi klien.
-            </p>
-            <p className="mt-3 max-w-prose text-sm leading-7 text-slate-600">
-              Kami bekerja dengan spesifikasi tertulis dan harga tarif baku. Biaya
-              cetak dihitung dari berat filament hasil slicing; biaya kunjungan
-              instalasi disepakati di muka. Perangkat keras disediakan klien —
-              kami menyediakan jasa, keahlian, dan pencatatan QC.
-            </p>
-            <p className="mt-3 max-w-prose text-sm leading-7 text-slate-600">
-              Semua pekerjaan on-premise: data produksi dan server Anda tidak
-              menyentuh cloud publik.
+            <p className="mt-4 text-sm leading-7 text-slate-600">
+              PT Andalan Rapi Sejahtera (ARS) menangani cetak 3D fungsional dan
+              instalasi server onsite. Kami menyepakati spesifikasi, biaya, dan
+              ruang lingkup sebelum pekerjaan dimulai—lalu mencatat progres serta
+              pemeriksaan kualitasnya.
             </p>
           </div>
-          <div className="grid content-start gap-px self-start overflow-hidden rounded-[2px] border border-slate-200 bg-slate-200 sm:grid-cols-2">
+          <dl className="divide-y divide-slate-200 border-y border-slate-200">
             {[
-              ["Basis", "Indonesia", "Kunjungan onsite terjadwal"],
-              ["Armada cetak", "P2S", "Bambu Lab, multi-material"],
-              ["Klien", "Bengkel & kantor", "Prototipe hingga server produksi"],
-              ["Model kerja", "On-premise", "Tanpa cloud publik"],
-            ].map(([label, value, note]) => (
-              <div key={label} className="bg-white px-5 py-4">
-                <dt className="font-mono text-[10px] text-slate-500">{label}</dt>
-                <dd className="mt-1.5 font-display text-lg font-bold tracking-tight text-slate-950">{value}</dd>
-                <dd className="mt-1 text-xs text-slate-500">{note}</dd>
+              ["Spesifikasi disepakati tertulis", "Ruang lingkup pekerjaan ditinjau bersama sebelum order dikonfirmasi."],
+              ["Biaya diketahui sebelum pekerjaan dimulai", "Biaya cetak mengikuti berat filament hasil slicing; biaya kunjungan instalasi disepakati di muka."],
+              ["Pekerjaan on-premise", "Perangkat keras disediakan klien. Data server dan produksi tetap di lokasi, tanpa cloud publik."],
+            ].map(([title, description]) => (
+              <div key={title} className="grid gap-1 py-5 sm:grid-cols-[minmax(13rem,.8fr)_1.2fr] sm:gap-8">
+                <dt className="font-display text-base font-bold tracking-tight text-slate-950">{title}</dt>
+                <dd className="text-sm leading-6 text-slate-600">{description}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
     </Layout>

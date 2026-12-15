@@ -60,9 +60,11 @@ export default function Header() {
           <img
             src="/ARS_Logo.png"
             alt="Logo ARS"
+            width={36}
+            height={36}
             className="h-9 w-auto shrink-0"
           />
-          <span className="min-w-0">
+          <span className="hidden min-w-0 sm:block">
             <span className="block truncate font-display text-sm font-bold tracking-tight text-slate-950 sm:text-base">
               ANDALAN RAPI SEJAHTERA
             </span>
@@ -86,7 +88,7 @@ export default function Header() {
           ))}
           {isAdmin && (
             <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50/70 p-1">
-              <span className="px-2 text-[10px] font-bold text-slate-400">KELOLA</span>
+              <span className="px-2 text-[10px] font-bold text-slate-400">Kelola</span>
               <NavLink
                 to="/admin"
                 className={({ isActive }) =>
@@ -110,67 +112,77 @@ export default function Header() {
             </div>
           )}
         </nav>
-        <div className="hidden items-center gap-3 sm:flex">
-          <ThemeToggle size={16} />
-          {user ? (
-            <div ref={userMenuRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setUserMenuOpen((open) => !open)}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2 transition ${userMenuOpen ? "border-blue-200 bg-blue-50 text-blue-700" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
-                aria-haspopup="menu"
-                aria-expanded={userMenuOpen}
-              >
-                <User size={14} className={userMenuOpen ? "text-blue-600" : "text-slate-500"} />
-                <span className="text-xs font-semibold">
-                  {user.name || user.email}
-                </span>
-                <ChevronDown size={14} className={`transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
-              </button>
-              {userMenuOpen && (
-                <div
-                  role="menu"
-                  className="ars-menu-in absolute right-0 mt-2 w-52 origin-top-right overflow-hidden rounded-[4px] border border-slate-200 bg-white py-1.5 shadow-card"
+        {/* One right-hand cluster: the toolbar and the menu button stay together
+            instead of justify-between flinging the button to the far edge. */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="hidden items-center gap-3 sm:flex">
+            <ThemeToggle size={16} />
+            {user ? (
+              <div ref={userMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((open) => !open)}
+                  className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 transition ${userMenuOpen ? "border-blue-200 bg-blue-50 text-blue-700" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
+                  aria-haspopup="menu"
+                  aria-expanded={userMenuOpen}
                 >
-                  <Link
-                    to="/profile?tab=overview"
-                    onClick={closeUserMenu}
-                    role="menuitem"
-                    className="flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+                  <User size={14} className={userMenuOpen ? "text-blue-600" : "text-slate-500"} />
+                  <span className="text-xs font-semibold">
+                    {user.name || user.email}
+                  </span>
+                  <ChevronDown size={14} className={`transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
+                </button>
+                {userMenuOpen && (
+                  <div
+                    role="menu"
+                    className="ars-menu-in absolute right-0 mt-2 w-52 origin-top-right overflow-hidden rounded-[4px] border border-slate-200 bg-white py-1.5 shadow-card"
                   >
-                    <User size={15} className="text-slate-500" />
-                    Profil Saya
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    role="menuitem"
-                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-                  >
-                    <LogOut size={15} className="text-slate-500" />
-                    Keluar
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <Link
-              to="/login"
-              className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    <Link
+                      to="/profile?tab=overview"
+                      onClick={closeUserMenu}
+                      role="menuitem"
+                      className="flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+                    >
+                      <User size={15} className="text-slate-500" />
+                      Profil Saya
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      role="menuitem"
+                      className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                    >
+                      <LogOut size={15} className="text-slate-500" />
+                      Keluar
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Masuk
+              </Link>
+            )}
+          </div>
+          {/* The inline nav starts at xl, so the button must stay available all
+              the way up to xl — it used to stop at sm and left 640–1279px with
+              no navigation at all. */}
+          <div className="flex items-center gap-2 xl:hidden">
+            <button
+              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50"
+              onClick={toggleMenu}
+              aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+              aria-expanded={menuOpen}
             >
-              Masuk
-            </Link>
-          )}
-        </div>
-        <div className="flex items-center gap-2 sm:hidden">
-          <button
-            className="rounded-lg border border-slate-200 p-2 text-slate-700 transition hover:bg-slate-50"
-            onClick={toggleMenu}
-            aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-          <ThemeToggle size={18} />
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+            {/* Below sm the toolbar group is hidden, so this is the only toggle. */}
+            <div className="sm:hidden">
+              <ThemeToggle size={18} />
+            </div>
+          </div>
         </div>
       </div>
       {mobileNavMounted && (
@@ -192,7 +204,7 @@ export default function Header() {
           ))}
           {isAdmin && (
             <div className="mt-2 border-t border-slate-100 pt-2">
-              <p className="px-3 pb-1 text-[10px] font-bold tracking-wide text-slate-400">KELOLA</p>
+              <p className="px-3 pb-1 text-[10px] font-bold text-slate-400">Kelola</p>
               <NavLink
                 to="/admin"
                 onClick={() => setMenuOpen(false)}

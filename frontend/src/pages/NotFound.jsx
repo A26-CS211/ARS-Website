@@ -5,11 +5,7 @@ export default function NotFound() {
   return (
     <Layout>
       <div className="mx-auto max-w-3xl px-4 py-24 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2 font-mono text-xs text-slate-500">
-          <span className="mark-amber h-1.5 w-1.5 rotate-45" aria-hidden="true" />
-          Error 404
-        </div>
-        <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
           Halaman tidak ditemukan
         </h1>
         <p className="mt-3 max-w-prose text-sm leading-6 text-slate-600">

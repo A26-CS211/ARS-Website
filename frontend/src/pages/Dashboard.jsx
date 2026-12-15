@@ -93,7 +93,6 @@ function UserDashboard() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow={`Dashboard · ${user?.name || user?.email || "user"}`}
           title="Selamat Datang"
           description="Lihat progres order dan dokumen Anda."
           icon={Package}
@@ -115,8 +114,7 @@ function UserDashboard() {
             <div className="overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-card">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5">
                 <div>
-                  <span className="font-mono text-xs text-slate-500">Aktivitas terakhir</span>
-                  <h2 className="mt-2 font-display font-bold tracking-tight text-slate-950">Order terbaru</h2>
+                  <h2 className="font-display font-bold tracking-tight text-slate-950">Order terbaru</h2>
                   <p className="mt-1 text-xs text-slate-500">Riwayat order Anda</p>
                 </div>
                 {orders.length === 0 && <Pill color="slate">Belum ada data</Pill>}

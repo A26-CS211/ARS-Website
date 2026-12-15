@@ -106,7 +106,6 @@ export default function Ticket() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="Layanan · Tiket dukungan"
           title="Tiket dukungan"
           description="Kelola pertanyaan, laporan masalah, dan permintaan bantuan."
           icon={MessageSquare}
@@ -136,8 +135,7 @@ export default function Ticket() {
 
         {showForm && (
           <div className="mb-6 rounded-[2px] border border-slate-200 bg-white p-5 shadow-card sm:p-6">
-            <span className="font-mono text-xs text-slate-500">Formulir</span>
-            <h3 className="mt-2 font-display text-lg font-bold tracking-tight text-slate-950">Tiket baru</h3>
+            <h3 className="font-display text-lg font-bold tracking-tight text-slate-950">Tiket baru</h3>
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <Field label="Subjek">
                 <input
@@ -196,8 +194,7 @@ export default function Ticket() {
 
         <div className="ticket-edge overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-card">
           <div className="border-b border-slate-200 p-5">
-            <span className="font-mono text-xs text-slate-500">Riwayat</span>
-            <h2 className="mt-2 font-display font-bold tracking-tight text-slate-950">Daftar tiket</h2>
+            <h2 className="font-display font-bold tracking-tight text-slate-950">Daftar tiket</h2>
             <p className="mt-1 text-xs text-slate-500">Riwayat pertanyaan dan laporan</p>
           </div>
 

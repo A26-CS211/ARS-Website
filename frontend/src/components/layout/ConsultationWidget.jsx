@@ -5,12 +5,15 @@ import { WHATSAPP_URL } from "../../app/constants.js";
 export default function ConsultationWidget({ isOpen, onClose }) {
   const [messages, setMessages] = useState([
     {
+      id: 0,
       role: "ars",
       text: "Halo, saya asisten teknis ARS. Jelaskan kebutuhan Anda — misalnya ukuran rack, jumlah server, atau komponen yang mau dicetak — dan saya bantu susun estimasi awalnya.",
     },
   ]);
   const [draft, setDraft] = useState("");
   const messagesEndRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const nextIdRef = useRef(1);
   const replies = [
     "Untuk server 4U, ruang lingkup dapat mencakup pemasangan rackmount, cable management, instalasi Linux headless, konfigurasi software RAID, dan uji termal. Biaya dasar racking 4U adalah Rp 450.000 per kunjungan. Seluruh hardware disediakan oleh klien.",
     "Untuk braket server, rekomendasi awal adalah material PETG atau PETG-CF dengan pola Gyroid 40% dan preset 0.20mm Standard @BBL P2S. Parameter akhir perlu disesuaikan dengan geometri dan beban aktual.",
@@ -36,6 +39,23 @@ export default function ConsultationWidget({ isOpen, onClose }) {
     return () => window.clearTimeout(timer);
   }, [closing]);
 
+  // The panel is not modal: the page behind it stays usable. Move focus into
+  // the panel when it opens; AppLayout hands focus back to the trigger on close.
+  useEffect(() => {
+    if (!visible) return undefined;
+    closeButtonRef.current?.focus();
+    return undefined;
+  }, [visible]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!visible) return null;
 
   function send(text = draft) {
@@ -45,32 +65,44 @@ export default function ConsultationWidget({ isOpen, onClose }) {
       : /siap|persiap|onsite/i.test(text)
         ? replies[2]
         : replies[0];
+    const id = nextIdRef.current;
+    nextIdRef.current += 2;
     setMessages((current) => [
       ...current,
-      { role: "user", text: text.trim() },
-      { role: "ars", text: reply },
+      { id, role: "user", text: text.trim() },
+      { id: id + 1, role: "ars", text: reply },
     ]);
     setDraft("");
   }
   const limitReached = messages.filter((m) => m.role === "user").length >= 5;
 
   return (
-    <div className={`fixed bottom-24 right-6 z-50 flex h-[500px] w-96 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl ${closing ? "ars-widget-out" : "ars-widget-in"}`}>
+    <div
+      role="dialog"
+      aria-labelledby="ars-chat-title"
+      className={`ars-widget fixed bottom-24 left-4 right-4 z-50 flex h-[min(500px,calc(100dvh-9rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:left-auto sm:right-6 sm:w-96 ${closing ? "ars-widget-out" : "ars-widget-in"}`}
+    >
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-full bg-blue-50 text-blue-600">
-            <Cpu size={16} />
+            <Cpu size={16} aria-hidden="true" />
           </span>
-          <h2 className="font-display text-sm font-bold text-slate-900">ARS Tech Assistant</h2>
+          <h2 id="ars-chat-title" className="font-display text-sm font-bold text-slate-900">ARS Tech Assistant</h2>
         </div>
-        <button onClick={onClose} className="rounded-full p-1 hover:bg-slate-100">
-          <X size={18} />
+        <button
+          type="button"
+          ref={closeButtonRef}
+          onClick={onClose}
+          aria-label="Tutup konsultasi"
+          className="rounded-full p-1 hover:bg-slate-100"
+        >
+          <X size={18} aria-hidden="true" />
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto bg-slate-50/70 p-4 space-y-3">
-        {messages.map((message, i) => (
+      <div role="log" aria-live="polite" className="flex-1 overflow-y-auto bg-slate-50/70 p-4 space-y-3">
+        {messages.map((message) => (
           <div
-            key={i}
+            key={message.id}
             className={`max-w-[85%] rounded-xl px-3 py-2 text-xs leading-5 ${message.role === "user" ? "ml-auto bg-blue-600 text-white" : "border border-slate-200 bg-white text-slate-700"}`}
           >
             {message.text}
@@ -99,15 +131,18 @@ export default function ConsultationWidget({ isOpen, onClose }) {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
             disabled={limitReached}
+            aria-label="Tulis pesan konsultasi"
             placeholder="Tulis pesan..."
             className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-400 disabled:bg-slate-100"
           />
           <button
+            type="button"
             onClick={() => send()}
             disabled={limitReached || !draft.trim()}
+            aria-label="Kirim pesan"
             className="btn-industrial rounded-[4px] bg-blue-600 px-3 text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
           >
-            <ArrowRight size={16} />
+            <ArrowRight size={16} aria-hidden="true" />
           </button>
         </div>
       </div>

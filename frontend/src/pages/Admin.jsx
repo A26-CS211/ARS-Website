@@ -173,7 +173,6 @@ export default function Admin() {
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <PageHeading
-            eyebrow="Admin panel · operasi"
             title="Admin Dashboard"
             description="Pantau antrean order, progres produksi, dan tiket masuk."
             icon={Shield}
@@ -327,11 +326,7 @@ export default function Admin() {
 
             <aside className="overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-card xl:sticky xl:top-24" aria-label="Detail order terpilih">
               <div className="border-b border-slate-100 p-5">
-                <div className="flex items-center gap-2 font-mono text-xs text-slate-500">
-                  <span className="mark-amber h-1.5 w-1.5 rotate-45" aria-hidden="true" />
-                  Rincian antrean
-                </div>
-                <h2 className="mt-2 font-display text-lg font-bold tracking-tight text-slate-950">Detail order</h2>
+                <h2 className="font-display text-lg font-bold tracking-tight text-slate-950">Detail order</h2>
               </div>
               {selectedOrder ? (
                 <div className="space-y-4 p-5">

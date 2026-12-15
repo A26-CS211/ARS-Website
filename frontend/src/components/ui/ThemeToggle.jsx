@@ -22,7 +22,7 @@ export default function ThemeToggle({ size = 16 }) {
     <button
       type="button"
       onClick={handleToggle}
-      className="grid place-items-center rounded-lg border border-slate-200 p-2 text-slate-700 transition hover:bg-slate-50"
+      className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-50"
       aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
       aria-pressed={dark}
       title={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}

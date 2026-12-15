@@ -103,7 +103,6 @@ export default function Payment() {
           Kembali ke invoice
         </button>
         <PageHeading
-          eyebrow="Pembayaran · transfer bank"
           title="Pembayaran manual"
           description="Transfer ke rekening tujuan, lalu unggah bukti transfer. Pembayaran baru dianggap selesai setelah diverifikasi admin."
           icon={Banknote}
@@ -207,10 +206,7 @@ export default function Payment() {
             </section>
 
             <aside className="panel-amber-edge h-fit rounded-[2px] bg-slate-950 p-6 text-white">
-              <p className="flex items-center gap-2 font-mono text-xs text-slate-400">
-                <span className="mark-amber h-1.5 w-1.5 rotate-45" aria-hidden="true" />
-                Rekening tujuan
-              </p>
+              <h2 className="font-display text-xl font-bold tracking-tight">Rekening tujuan</h2>
               <p className="text-amber-mark mt-4 font-mono text-lg font-bold">BCA 1234567890</p>
               <p className="mt-1 text-sm text-slate-400">a.n. ARS</p>
               <p className="mt-6 border-t border-slate-800 pt-4 text-xs leading-5 text-slate-400">

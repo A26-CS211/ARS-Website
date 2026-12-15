@@ -126,7 +126,6 @@ export default function Checkout() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="Checkout · pembayaran"
           title="Checkout"
           description="Konfirmasi alamat pengiriman dan selesaikan pembayaran."
           icon={CreditCard}
@@ -287,11 +286,7 @@ export default function Checkout() {
 
           {/* Summary */}
           <aside className="panel-amber-edge h-fit rounded-[2px] bg-slate-950 p-6 text-white">
-            <p className="flex items-center gap-2 font-mono text-xs text-slate-400">
-              <span className="mark-amber h-1.5 w-1.5 rotate-45" aria-hidden="true" />
-              Ringkasan order
-            </p>
-            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight">Pembayaran</h2>
+            <h2 className="font-display text-2xl font-bold tracking-tight">Pembayaran</h2>
 
             <div className="mt-5 space-y-3 border-y border-slate-800 py-5 text-xs">
               {cartItems.map((item) => (

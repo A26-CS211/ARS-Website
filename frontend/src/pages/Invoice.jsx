@@ -62,7 +62,6 @@ export default function Invoice() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="Keuangan · tagihan"
           title="Invoice & tagihan"
           description="Kelola pembayaran dan invoice order Anda."
           icon={FileText}

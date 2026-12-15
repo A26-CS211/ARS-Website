@@ -49,6 +49,11 @@
   --accent: #0e71b8;
   --accent-strong: #0a5a94;
   --accent-hover: #1ea6e0;
+  /* Solid fills that carry white labels are a separate step from the accent
+     used for text/icons: white needs a darker blue than a 4.5:1 text link does. */
+  --accent-fill: #0e71b8;
+  --accent-fill-strong: #0a5a94;
+  --accent-fill-hover: #0b63a3;
   --accent-soft: #eef5fb;
   --accent-soft-strong: #d9eaf7;
   --accent-soft-hover: #e4f0fa;
@@ -133,12 +138,18 @@
 
   --text: #eef2f7;
   --text-muted: #94a0b8;
-  --text-subtle: #7c88a3;
+  /* Subtle still has to clear 4.5:1 on --surface-muted (the ticker strip and
+     table headers sit there), not just on --surface. */
+  --text-subtle: #8b97b0;
 
   /* cobalt brightened for dark backgrounds */
   --accent: #2494e0;
   --accent-strong: #4dabea;
   --accent-hover: #1ea6e0;
+  /* Fills stay a deep cobalt so white labels keep their contrast. */
+  --accent-fill: #1a73ba;
+  --accent-fill-strong: #155e99;
+  --accent-fill-hover: #1a76bd;
   --accent-soft: rgba(36, 148, 224, 0.18);
   --accent-soft-strong: rgba(36, 148, 224, 0.26);
   --accent-soft-hover: rgba(36, 148, 224, 0.3);
@@ -216,6 +227,9 @@
 @property --accent-soft-hover { syntax: "<color>"; inherits: true; initial-value: #e4f0fa; }
 @property --accent-border { syntax: "<color>"; inherits: true; initial-value: #b8d7ec; }
 @property --accent-border-strong { syntax: "<color>"; inherits: true; initial-value: #7cb9de; }
+@property --accent-fill { syntax: "<color>"; inherits: true; initial-value: #0e71b8; }
+@property --accent-fill-strong { syntax: "<color>"; inherits: true; initial-value: #0a5a94; }
+@property --accent-fill-hover { syntax: "<color>"; inherits: true; initial-value: #0b63a3; }
 @property --amber { syntax: "<color>"; inherits: true; initial-value: #f7b724; }
 @property --danger { syntax: "<color>"; inherits: true; initial-value: #b91c1c; }
 @property --danger-bg { syntax: "<color>"; inherits: true; initial-value: #fef2f2; }
@@ -704,13 +718,14 @@ a {
   background-color: var(--accent-soft-strong);
 }
 
-/* Solid brand surfaces: primary buttons, chat bubbles, step markers */
+/* Solid brand surfaces: primary buttons, chat bubbles, step markers.
+   These carry white labels, so they use the fill tokens rather than --accent. */
 :root .bg-blue-600 {
-  background-color: var(--accent);
+  background-color: var(--accent-fill);
 }
 
 :root .bg-blue-700 {
-  background-color: var(--accent-strong);
+  background-color: var(--accent-fill-strong);
 }
 
 :root .bg-amber-50 {
@@ -768,6 +783,24 @@ a {
 
 :root .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--border-soft);
+}
+
+:root .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border);
+}
+
+/* Breakpoint-scoped variant of .border-slate-200 (hero column rule). */
+:root .lg\:border-slate-200 {
+  border-color: var(--border);
+}
+
+:root .focus\:border-blue-400:focus,
+:root .focus\:border-blue-600:focus {
+  border-color: var(--focus-ring);
+}
+
+:root .focus\:ring-blue-600\/30:focus {
+  --tw-ring-color: var(--ring-soft);
 }
 
 /* --------------------------------------------------------------------- text */
@@ -900,11 +933,11 @@ a {
 
 :root .hover\:bg-blue-500:hover,
 :root .hover\:bg-blue-600:hover {
-  background-color: var(--accent-hover);
+  background-color: var(--accent-fill-hover);
 }
 
 :root .hover\:bg-blue-700:hover {
-  background-color: var(--accent-strong);
+  background-color: var(--accent-fill-strong);
 }
 
 :root .hover\:border-slate-300:hover {

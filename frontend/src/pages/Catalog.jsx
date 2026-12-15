@@ -84,7 +84,6 @@ export default function Catalog() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="Katalog layanan ARS"
           title="Jasa perakitan server & IT"
           description="Paket jasa perakitan dan instalasi server dengan tarif tetap. Hardware disediakan klien; ARS mengerjakan pemasangan dan konfigurasi."
           icon={Server}

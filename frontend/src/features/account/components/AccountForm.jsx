@@ -92,11 +92,7 @@ export default function AccountForm({ register = false }) {
       <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
         <form className="rounded-[2px] border border-slate-200 bg-white p-6 shadow-card sm:p-8" onSubmit={handleEmailSubmit}>
           <img src="/ARS_Logo.png" alt="ARS" className="h-10 w-auto" />
-          <div className="mt-5 flex items-center gap-2 font-mono text-xs text-slate-500">
-            <span className="mark-amber h-1.5 w-1.5 rotate-45" aria-hidden="true" />
-            Portal klien ARS
-          </div>
-          <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-slate-950">
+          <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-slate-950">
             {register ? "Buat akun ARS" : "Masuk ke akun ARS"}
           </h1>
           <p className="mt-1 text-xs text-slate-500">Masuk dengan Google atau email & password.</p>
@@ -137,7 +133,7 @@ export default function AccountForm({ register = false }) {
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                   disabled={loading}
-                  className="w-full rounded-[4px] border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30 disabled:bg-slate-50"
+                  className="w-full rounded-[4px] border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30"
                 />
               </Field>
             )}
@@ -149,7 +145,7 @@ export default function AccountForm({ register = false }) {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 disabled={loading}
-                className="w-full rounded-[4px] border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30 disabled:bg-slate-50"
+                className="w-full rounded-[4px] border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30"
               />
             </Field>
             <Field label="Kata sandi">
@@ -161,7 +157,7 @@ export default function AccountForm({ register = false }) {
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 disabled={loading}
-                className="w-full rounded-[4px] border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30 disabled:bg-slate-50"
+                className="w-full rounded-[4px] border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30"
               />
             </Field>
             {register && (

@@ -89,7 +89,6 @@ export default function Orders() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="Client workspace · Order tracking"
           title="Riwayat & progres order"
           description="Pantau milestone pekerjaan dan status produksi di satu tempat."
           icon={Package}
@@ -141,8 +140,7 @@ export default function Orders() {
             {/* Order List */}
             <div className="mb-6 overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-card">
               <div className="border-b border-slate-200 p-5">
-                <span className="font-mono text-xs text-slate-500">Order saya</span>
-                <h2 className="mt-2 font-display font-bold tracking-tight text-slate-950">Daftar order</h2>
+                <h2 className="font-display font-bold tracking-tight text-slate-950">Daftar order</h2>
                 <p className="mt-1 text-xs text-slate-500">Klik untuk lihat detail</p>
               </div>
               <div className="divide-y divide-slate-100">
@@ -266,10 +264,7 @@ export default function Orders() {
 
                   {/* Summary */}
                   <div className="spec-cell rounded-[2px] border border-slate-200 bg-slate-50 p-4">
-                    <p className="flex items-center gap-2 font-mono text-xs text-slate-500">
-                      <span className="mark-amber h-1.5 w-1.5 rotate-45" aria-hidden="true" />
-                      Ringkasan order
-                    </p>
+                    <h3 className="font-display text-base font-bold tracking-tight text-slate-950">Ringkasan order</h3>
                     <div className="mt-4 space-y-3 text-xs">
                       <SummaryRow label="Item" value={selectedOrder.item_name} />
                       {selectedOrder.material && (

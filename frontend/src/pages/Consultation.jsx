@@ -42,7 +42,6 @@ export default function Consultation() {
     <Layout>
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="Konsultasi · preview"
           title="Konsultasi teknis"
           description="Tanya-jawab awal untuk layanan server onsite dan cetak 3D. Jawaban di halaman ini contoh antarmuka, belum terhubung ke layanan AI."
           icon={MessageCircle}

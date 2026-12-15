@@ -168,7 +168,6 @@ export default function Slicing() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="Estimasi cetak 3D"
           title="Kalkulator cetak 3D"
           description="Atur parameter cetak dan unggah file CAD; biaya dihitung otomatis dari hasil slicing. Harga final dikonfirmasi setelah file ditinjau teknisi."
           icon={Layers3}
@@ -301,7 +300,7 @@ export default function Slicing() {
                     disabled={slicing || creating}
                     onChange={(e) => setPattern(e.target.value)}
                   >
-                    {["Gyroid", "Honeycomb", "Cubic", "Grid"].map((x) => (
+                    {["Cubic", "Gyroid", "Honeycomb", "Grid"].map((x) => (
                       <option key={x}>{x}</option>
                     ))}
                   </select>
@@ -331,10 +330,7 @@ export default function Slicing() {
           </div>
 
           <aside className="h-fit rounded-[2px] bg-slate-950 p-6 text-white">
-            <p className="font-mono text-xs text-slate-400">
-              {isSliceCurrent ? "Hasil slicing" : "Estimasi awal"}
-            </p>
-            <h2 className="mt-5 font-display text-2xl font-bold">
+            <h2 className="font-display text-2xl font-bold">
               {isSliceCurrent ? "Detail cetak" : "Ringkasan konfigurasi"}
             </h2>
 

@@ -1,13 +1,10 @@
 import { Link } from "react-router-dom";
 
-export function PageHeading({ eyebrow, title, description, icon: Icon }) {
+export function PageHeading({ title, description, icon: Icon }) {
   return (
     <div className="mb-8 border-b border-slate-200 pb-6">
-      <div className="flex items-center gap-2 font-mono text-xs text-slate-500">
-        {Icon && <Icon size={14} className="text-blue-600" />}
-        {eyebrow}
-      </div>
-      <h1 className="mt-3 font-display text-3xl font-bold leading-[1.1] tracking-tight text-slate-950 sm:text-4xl">
+      <h1 className="flex items-center gap-3 font-display text-3xl font-bold leading-[1.1] tracking-tight text-slate-950 sm:text-4xl">
+        {Icon && <Icon size={28} className="shrink-0 text-blue-600" />}
         {title}
       </h1>
       <p className="mt-3 max-w-prose text-sm leading-7 text-slate-600">{description}</p>
@@ -30,15 +27,12 @@ export function Pill({ children, color = "blue" }) {
   );
 }
 
-export function SectionTitle({ eyebrow, title, link }) {
+export function SectionTitle({ title, link }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
-      <div>
-        <span className="font-mono text-xs text-slate-500">{eyebrow}</span>
-        <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-slate-950">
-          {title}
-        </h2>
-      </div>
+      <h2 className="font-display text-2xl font-bold tracking-tight text-slate-950">
+        {title}
+      </h2>
       {link}
     </div>
   );
@@ -60,7 +54,7 @@ export function ServiceCard({ icon: Icon, title, description, specs, to, linkLab
   return (
     <Link
       to={to}
-      className="group grid gap-4 border-t border-slate-200 px-4 py-6 transition-all duration-200 hover:bg-white hover:shadow-card sm:grid-cols-[14rem_1fr_auto] sm:items-baseline sm:gap-8 sm:px-6"
+      className="group grid gap-4 border-t border-slate-200 px-4 py-6 transition-[background-color,box-shadow] duration-200 hover:bg-white hover:shadow-card sm:grid-cols-[14rem_1fr_auto] sm:items-baseline sm:gap-8 sm:px-6"
     >
       <h3 className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-950">
         <Icon size={17} className="shrink-0 text-slate-400 transition-colors group-hover:text-blue-600" />
