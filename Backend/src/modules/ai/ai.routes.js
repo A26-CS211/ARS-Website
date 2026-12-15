@@ -73,8 +73,11 @@ router.post("/recommend/3d", validate(schemas.recommend3d), (req, res) =>
 );
 
 router.get("/recommend/3d/trending", (req, res) => {
-  const top_k = req.query.top_k || 8;
-  forward(res, `/api/recommend/3d/trending?top_k=${top_k}`, null, "GET");
+  const top_k = Number(req.query.top_k ?? 8);
+  if (!Number.isInteger(top_k) || top_k < 1 || top_k > 20) {
+    return res.status(400).json({ error: "top_k must be an integer between 1 and 20" });
+  }
+  return forward(res, `/api/recommend/3d/trending?top_k=${top_k}`, null, "GET");
 });
 
 router.post(

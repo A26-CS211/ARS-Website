@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ClipboardCheck, FileText, Package, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Layout } from "../../../components/layout/AppLayout.jsx";
-import { Field, Pill } from "../../../components/ui/index.jsx";
+import { Field } from "../../../components/ui/index.jsx";
 import { useAuth } from "../../../contexts/AuthContext.jsx";
 import { auth, googleProvider } from "../../../config/firebase.js";
 import { signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, getIdToken, updateProfile } from "firebase/auth";
@@ -89,40 +89,18 @@ export default function AccountForm({ register = false }) {
 
   return (
     <Layout>
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8">
-        <div>
-          <Pill>ARS CLIENT PORTAL</Pill>
-          <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+      <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
+        <form className="rounded-[2px] border border-slate-200 bg-white p-6 shadow-card sm:p-8" onSubmit={handleEmailSubmit}>
+          <img src="/ARS_Logo.png" alt="ARS" className="h-10 w-auto" />
+          <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-slate-950">
             {register ? "Buat akun ARS" : "Masuk ke akun ARS"}
           </h1>
-          <p className="mt-3 max-w-md text-sm leading-6 text-slate-500">
-            Akses progres order, dokumen invoice, dan informasi penugasan teknisi dalam satu portal.
-          </p>
-          <div className="mt-8 space-y-3">
-            {[
-              ["Riwayat & tracking order", Package],
-              ["Invoice dan dokumen resmi", FileText],
-              ["Jadwal kunjungan teknisi", ClipboardCheck],
-            ].map(([label, Icon]) => (
-              <div key={label} className="flex items-center gap-3 text-sm font-semibold text-slate-700">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-blue-600">
-                  <Icon size={16} />
-                </span>
-                {label}
-              </div>
-            ))}
-          </div>
-        </div>
-        <form className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8" onSubmit={handleEmailSubmit}>
-          <h2 className="font-display text-xl font-bold text-slate-900">
-            {register ? "Informasi akun" : "Selamat datang kembali"}
-          </h2>
           <p className="mt-1 text-xs text-slate-500">Masuk dengan Google atau email & password.</p>
 
           <button
             type="button"
             disabled={loading}
-            className="mt-6 flex w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded-[4px] border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
             onClick={handleGoogleSignIn}
           >
             {loading ? <Loader2 size={18} className="animate-spin" /> : (
@@ -141,11 +119,11 @@ export default function AccountForm({ register = false }) {
 
           <div className="my-5 flex items-center gap-3">
             <span className="h-px flex-1 bg-slate-200" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">atau dengan email</span>
+            <span className="font-mono text-[10px] text-slate-400">atau dengan email</span>
             <span className="h-px flex-1 bg-slate-200" />
           </div>
 
-          <div className="mt-6 space-y-4">
+          <div className="space-y-4">
             {register && (
               <Field label="Nama lengkap">
                 <input
@@ -155,6 +133,7 @@ export default function AccountForm({ register = false }) {
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                   disabled={loading}
+                  className="w-full rounded-[4px] border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30"
                 />
               </Field>
             )}
@@ -166,6 +145,7 @@ export default function AccountForm({ register = false }) {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 disabled={loading}
+                className="w-full rounded-[4px] border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30"
               />
             </Field>
             <Field label="Kata sandi">
@@ -177,6 +157,7 @@ export default function AccountForm({ register = false }) {
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 disabled={loading}
+                className="w-full rounded-[4px] border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30"
               />
             </Field>
             {register && (
@@ -188,13 +169,12 @@ export default function AccountForm({ register = false }) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="btn-industrial flex w-full items-center justify-center gap-2 rounded-[4px] bg-blue-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
             >
               {loading ? <Loader2 size={18} className="animate-spin" /> : (register ? "Buat akun" : "Masuk")}
-              <ArrowRight className="ml-1 inline" size={15} />
             </button>
             {notice && (
-              <p role="status" className="rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+              <p role="status" className="rounded-[4px] border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
                 {notice}
               </p>
             )}

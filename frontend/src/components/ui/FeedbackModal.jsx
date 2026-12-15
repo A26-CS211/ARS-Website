@@ -19,10 +19,16 @@ const ACCENT_CLASSES = {
 
 export function FeedbackModalProvider({ children }) {
   const [modal, setModal] = useState(null);
+  const [closing, setClosing] = useState(false);
 
   const closeModal = (result) => {
-    modal?.resolve?.(result);
-    setModal(null);
+    if (closing) return;
+    setClosing(true);
+    window.setTimeout(() => {
+      modal?.resolve?.(result);
+      setModal(null);
+      setClosing(false);
+    }, 140);
   };
 
   const showAlert = (message, options = {}) => {
@@ -54,12 +60,12 @@ export function FeedbackModalProvider({ children }) {
     <FeedbackModalContext.Provider value={{ showAlert, showConfirm }}>
       {children}
       {modal && (
-        <div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm">
+        <div className={`fixed inset-0 z-[100] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm ${closing ? "ars-overlay-out" : "ars-overlay-in"}`}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="feedback-modal-title"
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className={`w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl ${closing ? "ars-modal-out" : "ars-modal-in"}`}
           >
             <div className="flex items-start gap-4">
               <span
@@ -92,7 +98,7 @@ export function FeedbackModalProvider({ children }) {
                 <button
                   type="button"
                   onClick={() => closeModal(false)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  className="rounded-[4px] border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
                 >
                   Batal
                 </button>
@@ -100,7 +106,7 @@ export function FeedbackModalProvider({ children }) {
               <button
                 type="button"
                 onClick={() => closeModal(modal.type === "confirm" ? true : undefined)}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-500"
+                className="btn-industrial rounded-[4px] bg-blue-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-blue-700"
               >
                 {modal.type === "confirm" ? modal.confirmLabel : modal.closeLabel}
               </button>

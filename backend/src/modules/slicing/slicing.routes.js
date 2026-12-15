@@ -5,6 +5,7 @@ const fs = require('fs');
 const Joi = require('joi');
 const { authMiddleware } = require('../auth/auth.routes');
 const { sliceModel } = require('../../services/slicerService');
+const { normalizeUploads, describeUploadError, MAX_MODELS } = require('./uploadFiles');
 
 const router = express.Router();
 
@@ -25,9 +26,23 @@ const sliceBodySchema = Joi.object({
   color: Joi.string().required()
 });
 
+// Multer writes every upload to disk before validation runs, so an invalid
+// request has to clean up after itself or the temp folder grows forever.
+const removeUploadedFiles = (req) => {
+  const files = [
+    ...((req.files && req.files.files) || []),
+    ...((req.files && req.files.file) || []),
+    ...(req.file ? [req.file] : []),
+  ];
+  files.forEach((file) => {
+    fs.promises.unlink(file.path).catch(() => {});
+  });
+};
+
 const validateSliceBody = (req, res, next) => {
   const { error } = sliceBodySchema.validate(req.body, { abortEarly: false });
   if (error) {
+    removeUploadedFiles(req);
     const details = error.details.map(d => d.message).join(', ');
     return res.status(400).json({ error: `Validation failed: ${details}` });
   }
@@ -65,44 +80,74 @@ const upload = multer({
   },
 });
 
+// Multer aborts the request before the route handler runs, so an eleventh
+// model (or a rejected file type) would otherwise surface as Express's HTML
+// 500 page. Translate those into the same JSON errors the handler returns.
+const receiveUploads = (req, res, next) => {
+  const fields = upload.fields([
+    { name: 'files', maxCount: MAX_MODELS },
+    { name: 'file', maxCount: 1 },
+  ]);
+
+  fields(req, res, (err) => {
+    if (!err) return next();
+
+    const described = describeUploadError(err);
+    if (!described) return next(err);
+
+    removeUploadedFiles(req);
+    return res.status(described.status).json({ error: described.message });
+  });
+};
+
 // POST /api/v1/slice
-router.post('/', authMiddleware, upload.single('file'), validateSliceBody, async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ error: 'No file uploaded' });
+// `files` carries the model set; `file` stays accepted for older clients.
+router.post(
+  '/',
+  authMiddleware,
+  receiveUploads,
+  validateSliceBody,
+  async (req, res) => {
+    try {
+      const files = normalizeUploads(req.files);
+
+      const { material, preset, infill, pattern, color } = req.body;
+
+      const result = await sliceModel({
+        models: files.map((file) => ({
+          path: file.path,
+          originalFilename: file.originalname,
+          mimeType: file.mimetype,
+        })),
+        material,
+        preset,
+        infillDensity: parseInt(infill, 10),
+        infillPattern: pattern,
+        color: color || 'Black',
+        userId: req.userId,
+      });
+
+      res.json({
+        success: true,
+        estimatedCost: result.finalPrice,
+        estimatedTime: result.printTimeMinutes, // backwards-compatible minutes field
+        estimatedTimeSeconds: result.printTimeSeconds,
+        estimatedTimeMinutes: result.printTimeMinutes,
+        estimatedTimeFormatted: result.printTimeFormatted,
+        filamentUsed: result.weightGram,
+        layerCount: result.layerCount || 0,
+        modelCount: result.modelCount,
+        plateCount: result.plateCount,
+        fileUrl: result.fileUrl,
+        jobId: result.jobId,
+      });
+    } catch (err) {
+      console.error('Slice error:', err);
+      removeUploadedFiles(req);
+      res.status(err.status || 500).json({ error: err.message || 'Slicing failed' });
     }
-
-    const { material, preset, infill, pattern, color } = req.body;
-
-    const result = await sliceModel({
-      modelPath: req.file.path,
-      originalFilename: req.file.originalname,
-      inputMimeType: req.file.mimetype,
-      material,
-      preset,
-      infillDensity: parseInt(infill, 10),
-      infillPattern: pattern,
-      color: color || 'Black',
-      userId: req.userId,
-    });
-
-    res.json({
-      success: true,
-      estimatedCost: result.finalPrice,
-      estimatedTime: result.printTimeMinutes, // backwards-compatible minutes field
-      estimatedTimeSeconds: result.printTimeSeconds,
-      estimatedTimeMinutes: result.printTimeMinutes,
-      estimatedTimeFormatted: result.printTimeFormatted,
-      filamentUsed: result.weightGram,
-      layerCount: result.layerCount || 0,
-       fileUrl: result.fileUrl,
-       jobId: result.jobId,
-    });
-  } catch (err) {
-    console.error('Slice error:', err);
-    res.status(500).json({ error: err.message || 'Slicing failed' });
   }
-});
+);
 
 // Slice job admin listing/download/delete live in sliceFiles.routes (/api/v1/slices).
 

@@ -62,6 +62,10 @@ async function initDB() {
         due_date DATE,
          paid_at TIMESTAMP,
          payment_proof_url VARCHAR(500),
+         payment_proof_filename VARCHAR(255),
+         payment_proof_mime_type VARCHAR(100),
+         payment_proof_size INTEGER,
+         payment_proof_data BYTEA,
          payment_note TEXT,
          verified_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
          verified_at TIMESTAMP,
@@ -70,6 +74,10 @@ async function initDB() {
       `);
 
     await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS payment_proof_url VARCHAR(500)`);
+    await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS payment_proof_filename VARCHAR(255)`);
+    await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS payment_proof_mime_type VARCHAR(100)`);
+    await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS payment_proof_size INTEGER`);
+    await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS payment_proof_data BYTEA`);
     await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS payment_note TEXT`);
     await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS verified_by INTEGER REFERENCES users(id) ON DELETE SET NULL`);
     await pool.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS verified_at TIMESTAMP`);
@@ -149,6 +157,8 @@ async function initDB() {
     `);
 
     await pool.query(`ALTER TABLE slice_jobs ADD COLUMN IF NOT EXISTS order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL`);
+    await pool.query(`ALTER TABLE slice_jobs ADD COLUMN IF NOT EXISTS model_count INTEGER`);
+    await pool.query(`ALTER TABLE slice_jobs ADD COLUMN IF NOT EXISTS plate_count INTEGER`);
 
     // Addresses table
     await pool.query(`

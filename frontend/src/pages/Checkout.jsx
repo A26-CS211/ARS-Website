@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { CreditCard, AlertCircle } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
-import { PageHeading, Field } from "../components/ui/index.jsx";
+import { PageHeading, Pill, Field, SummaryRow } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 import api from "../lib/api.js";
@@ -92,7 +92,10 @@ export default function Checkout() {
     setError(null);
 
     try {
-      const response = await api.post('/checkout', { address_id: selectedAddress });
+      const response = await api.post('/checkout', {
+        address_id: selectedAddress,
+        payment_method: "bank_transfer",
+      });
       const firstInvoice = response.data.invoices?.[0];
       if (!firstInvoice) throw new Error('Invoice tidak berhasil dibuat');
       navigate(`/payment/${firstInvoice.id}`);
@@ -113,7 +116,7 @@ export default function Checkout() {
     return (
       <Layout>
         <div className="mx-auto max-w-7xl px-4 py-10 text-center">
-          <p className="text-slate-500">Memuat...</p>
+          <p className="text-sm text-slate-500">Memuat...</p>
         </div>
       </Layout>
     );
@@ -123,14 +126,13 @@ export default function Checkout() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="CHECKOUT · PEMBAYARAN"
           title="Checkout"
           description="Konfirmasi alamat pengiriman dan selesaikan pembayaran."
           icon={CreditCard}
         />
 
         {error && (
-          <div className="mb-6 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="mb-6 flex items-center gap-2 rounded-[2px] border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             <AlertCircle size={16} />
             {error}
           </div>
@@ -139,14 +141,17 @@ export default function Checkout() {
         <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
           <div className="space-y-6">
             {/* Address Selection */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-bold text-slate-900">Alamat Pengiriman</h2>
+            <div className="rounded-[2px] border border-slate-200 bg-white p-5 shadow-card sm:p-6">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-lg font-bold tracking-tight text-slate-950">Alamat pengiriman</h2>
+                  <p className="mt-1 text-xs text-slate-500">Pilih alamat tujuan atau tambah alamat baru.</p>
+                </div>
                 <button
                   onClick={() => setShowAddressForm(!showAddressForm)}
-                  className="text-sm font-bold text-blue-600 hover:text-blue-500"
+                  className="shrink-0 text-sm font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline"
                 >
-                  {showAddressForm ? 'Batal' : '+ Tambah Alamat'}
+                  {showAddressForm ? 'Batal' : '+ Tambah alamat'}
                 </button>
               </div>
 
@@ -161,7 +166,7 @@ export default function Checkout() {
                     />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Nama Lengkap">
+                    <Field label="Nama lengkap">
                       <input
                         type="text"
                         required
@@ -169,7 +174,7 @@ export default function Checkout() {
                         onChange={(e) => setAddressForm({ ...addressForm, full_name: e.target.value })}
                       />
                     </Field>
-                    <Field label="Nomor Telepon">
+                    <Field label="Nomor telepon">
                       <input
                         type="tel"
                         required
@@ -178,7 +183,7 @@ export default function Checkout() {
                       />
                     </Field>
                   </div>
-                  <Field label="Alamat Lengkap">
+                  <Field label="Alamat lengkap">
                     <input
                       type="text"
                       required
@@ -187,7 +192,7 @@ export default function Checkout() {
                       placeholder="Jalan, No. Rumah, RT/RW"
                     />
                   </Field>
-                  <Field label="Detail Alamat (opsional)">
+                  <Field label="Detail alamat (opsional)">
                     <input
                       type="text"
                       value={addressForm.address_line2}
@@ -212,7 +217,7 @@ export default function Checkout() {
                         onChange={(e) => setAddressForm({ ...addressForm, province: e.target.value })}
                       />
                     </Field>
-                    <Field label="Kode Pos">
+                    <Field label="Kode pos">
                       <input
                         type="text"
                         required
@@ -231,9 +236,9 @@ export default function Checkout() {
                   </label>
                   <button
                     type="submit"
-                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-500"
+                    className="btn-industrial rounded-[4px] bg-blue-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700"
                   >
-                    Simpan Alamat
+                    Simpan alamat
                   </button>
                 </form>
               )}
@@ -245,10 +250,10 @@ export default function Checkout() {
                   addresses.map((addr) => (
                     <label
                       key={addr.id}
-                      className={`flex cursor-pointer gap-3 rounded-lg border p-4 transition ${
+                      className={`flex cursor-pointer gap-3 rounded-[2px] border p-4 transition-colors ${
                         selectedAddress === addr.id
-                          ? 'border-blue-600 bg-blue-50'
-                          : 'border-slate-200 hover:bg-slate-50'
+                          ? 'border-blue-600 bg-blue-50/60'
+                          : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                       }`}
                     >
                       <input
@@ -260,19 +265,15 @@ export default function Checkout() {
                       />
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900">{addr.full_name}</span>
-                          {addr.label && (
-                            <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                              {addr.label}
-                            </span>
-                          )}
+                          <span className="text-sm font-bold text-slate-900">{addr.full_name}</span>
+                          {addr.label && <Pill color="slate">{addr.label}</Pill>}
                         </div>
-                        <p className="mt-1 text-sm text-slate-600">{addr.phone}</p>
-                        <p className="mt-1 text-sm text-slate-600">
+                        <p className="mt-1 text-sm leading-6 text-slate-600">{addr.phone}</p>
+                        <p className="text-sm leading-6 text-slate-600">
                           {addr.address_line1}
                           {addr.address_line2 && `, ${addr.address_line2}`}
                         </p>
-                        <p className="text-sm text-slate-600">
+                        <p className="text-sm leading-6 text-slate-600">
                           {addr.city}, {addr.province} {addr.postal_code}
                         </p>
                       </div>
@@ -284,19 +285,16 @@ export default function Checkout() {
           </div>
 
           {/* Summary */}
-          <aside className="h-fit rounded-2xl bg-slate-950 p-6 text-white">
-            <h2 className="font-display text-xl font-bold">Ringkasan Order</h2>
+          <aside className="panel-amber-edge h-fit rounded-[2px] bg-slate-950 p-6 text-white">
+            <h2 className="font-display text-2xl font-bold tracking-tight">Pembayaran</h2>
 
-            <div className="mt-5 space-y-3 border-y border-slate-800 py-5 text-sm">
+            <div className="mt-5 space-y-3 border-y border-slate-800 py-5 text-xs">
               {cartItems.map((item) => (
-                <div key={item.id} className="flex justify-between">
-                  <span className="text-slate-400">
-                    {item.item_name} x{item.quantity}
-                  </span>
-                  <span className="font-mono font-bold">
-                    Rp {(parseFloat(item.price) * item.quantity).toLocaleString('id-ID')}
-                  </span>
-                </div>
+                <SummaryRow
+                  key={item.id}
+                  label={`${item.item_name} x${item.quantity}`}
+                  value={`Rp ${(parseFloat(item.price) * item.quantity).toLocaleString('id-ID')}`}
+                />
               ))}
             </div>
 
@@ -310,13 +308,13 @@ export default function Checkout() {
             <button
               onClick={handleCheckout}
               disabled={processing || !selectedAddress || cartItems.length === 0}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-500 disabled:bg-slate-700"
+              className="btn-industrial flex w-full items-center justify-center gap-2 rounded-[4px] bg-blue-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
             >
               {processing ? 'Memproses...' : 'Bayar Sekarang'}
             </button>
 
-            <p className="mt-3 text-center font-mono text-[9px] text-slate-500">
-              SECURE PAYMENT
+            <p className="mt-3 text-center font-mono text-[10px] text-slate-500">
+              Transfer bank · verifikasi manual
             </p>
           </aside>
         </div>

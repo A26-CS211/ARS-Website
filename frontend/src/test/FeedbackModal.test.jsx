@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { FeedbackModalProvider, useFeedbackModal } from "../components/ui/FeedbackModal.jsx";
 
@@ -14,7 +14,7 @@ function ModalTrigger() {
 }
 
 describe("FeedbackModal", () => {
-  it("displays a custom modal for alerts and closes it", () => {
+  it("displays a custom modal for alerts and closes it", async () => {
     render(
       <FeedbackModalProvider>
         <ModalTrigger />
@@ -25,7 +25,7 @@ describe("FeedbackModal", () => {
 
     expect(screen.getByRole("dialog")).toHaveTextContent("Berhasil disimpan");
     fireEvent.click(screen.getByRole("button", { name: "Tutup" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("resolves a confirmation from the selected action", async () => {
@@ -39,6 +39,6 @@ describe("FeedbackModal", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Hapus item ini?");
 
     fireEvent.click(screen.getByRole("button", { name: "Batal" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });

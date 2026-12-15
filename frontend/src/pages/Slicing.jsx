@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Layers3, SlidersHorizontal, Upload, Loader2, CheckCircle } from "lucide-react";
+import { Layers3, Upload, Loader2, CheckCircle, X } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill, Field, SummaryRow } from "../components/ui/index.jsx";
 import { useAuth } from "../contexts/AuthContext.jsx";
@@ -11,6 +11,8 @@ import presets from "../features/slicing/data/presets.json";
 import materialColors from "../features/slicing/data/materialColors.json";
 import ModelPreview from "../features/slicing/components/ModelPreview.jsx";
 
+const MAX_MODELS = 10;
+
 export default function Slicing() {
   const { user } = useAuth();
   const { showAlert } = useFeedbackModal();
@@ -19,10 +21,10 @@ export default function Slicing() {
   const [material, setMaterial] = useState(materials[0]);
   const [color, setColor] = useState(materialColors[materials[0]][0]);
   const [preset, setPreset] = useState(presets[0]);
-  const [pattern, setPattern] = useState("Gyroid");
-  const [infill, setInfill] = useState(40);
-  const [fileName, setFileName] = useState("");
-  const [fileObject, setFileObject] = useState(null);
+  const [pattern, setPattern] = useState("Cubic");
+  const [infill, setInfill] = useState(15);
+  const [files, setFiles] = useState([]);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const [slicing, setSlicing] = useState(false);
   const [sliceResult, setSliceResult] = useState(null);
@@ -30,9 +32,54 @@ export default function Slicing() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState(null);
 
-  const currentParameters = { material, preset, infill, pattern, color };
+  const activeFile = files[activeIndex] || null;
+  const fileNames = files.map((file) => file.name);
+  // The item name mirrors the backend's display name: "base.stl +2".
+  const modelLabel = fileNames.length === 0
+    ? ""
+    : fileNames.length === 1
+      ? fileNames[0]
+      : `${fileNames[0]} +${fileNames.length - 1}`;
+
+  const currentParameters = {
+    material,
+    preset,
+    infill,
+    pattern,
+    color,
+    models: fileNames.join("|"),
+  };
   const isSliceCurrent = sliceResult && slicedParameters && Object.keys(currentParameters)
     .every((key) => currentParameters[key] === slicedParameters[key]);
+
+  const resetResult = () => {
+    setSliceResult(null);
+    setSlicedParameters(null);
+  };
+
+  const addFiles = (incoming) => {
+    if (!incoming || incoming.length === 0) return;
+
+    // Refuse the whole pick rather than silently slicing a partial set: the
+    // price and plate count would cover models the customer never gets.
+    if (files.length + incoming.length > MAX_MODELS) {
+      setError(`Maksimal ${MAX_MODELS} model per satu kali slicing`);
+      return;
+    }
+
+    setError(null);
+    setFiles((previous) => [...previous, ...incoming]);
+    if (files.length === 0) setActiveIndex(0);
+    resetResult();
+  };
+
+  const removeFile = (index) => {
+    const next = files.filter((_, position) => position !== index);
+    setFiles(next);
+    setActiveIndex((previous) => Math.min(previous, Math.max(next.length - 1, 0)));
+    setError(null);
+    resetResult();
+  };
 
   const printTime =
     sliceResult?.estimatedTimeFormatted ||
@@ -43,7 +90,7 @@ export default function Slicing() {
         : null);
 
   const handleSlice = async () => {
-    if (!fileObject) {
+    if (files.length === 0) {
       setError("Pilih file STL terlebih dahulu");
       return;
     }
@@ -58,7 +105,7 @@ export default function Slicing() {
 
     try {
       const formData = new FormData();
-      formData.append("file", fileObject);
+      files.forEach((file) => formData.append("files", file));
       formData.append("material", material);
       formData.append("preset", preset);
       formData.append("infill", infill);
@@ -88,13 +135,14 @@ export default function Slicing() {
     try {
       await api.post('/cart', {
         item_type: "3d_printing",
-        item_name: fileName,
+        item_name: modelLabel,
         price: sliceResult.estimatedCost,
         quantity: 1,
         metadata: {
           slice_job_id: sliceResult.jobId,
           file_url: sliceResult.fileUrl,
           material,
+          color,
           preset,
           infill,
           pattern,
@@ -102,6 +150,9 @@ export default function Slicing() {
           estimated_time: sliceResult.estimatedTime,
           filament_used: sliceResult.filamentUsed,
           layer_count: sliceResult.layerCount,
+          model_count: sliceResult.modelCount || files.length,
+          plate_count: sliceResult.plateCount || 1,
+          file_names: fileNames,
         },
       });
       showAlert("Berhasil ditambahkan ke keranjang!", { type: "success", title: "Berhasil" });
@@ -118,9 +169,8 @@ export default function Slicing() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow="ARS FABRICATION LAB · TOOL 02"
-          title="3D Slicing Studio"
-          description="Konfigurasikan parameter awal untuk estimasi fabrikasi. Perhitungan bersifat indikatif dan perlu divalidasi setelah file CAD ditinjau."
+          title="Kalkulator cetak 3D"
+          description="Atur parameter cetak dan unggah file CAD; biaya dihitung otomatis dari hasil slicing. Harga final dikonfirmasi setelah file ditinjau teknisi."
           icon={Layers3}
         />
 
@@ -132,50 +182,80 @@ export default function Slicing() {
 
         <div className="grid gap-6 lg:grid-cols-[1.3fr_.7fr]">
           <div className="space-y-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 pb-6 shadow-sm sm:p-6 sm:pb-8">
+            <div className="rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6">
               <div className="mb-5 flex items-center justify-between">
                 <div>
                   <h2 className="font-display text-lg font-bold text-slate-900">Model CAD</h2>
                   <p className="mt-1 text-xs text-slate-500">
-                    Unggah file .STL untuk slicing otomatis.
+                    Unggah 1–{MAX_MODELS} file .STL atau .3MF; model disusun otomatis dalam satu plate.
                   </p>
                 </div>
-                <Pill color="slate">MAX 100 MB</Pill>
+                <Pill color="slate">MAX {MAX_MODELS} MODEL</Pill>
               </div>
-              <label className="flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-4 text-center transition hover:border-blue-300 hover:bg-blue-50/40">
-                <span className="grid h-12 w-12 place-items-center rounded-xl bg-white text-blue-600 shadow-sm">
-                  {fileObject ? <CheckCircle size={21} /> : <Upload size={21} />}
+              <label className="flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-[2px] border border-dashed border-slate-300 bg-slate-50/70 px-4 text-center transition-colors hover:border-blue-400 hover:bg-blue-50/40">
+                <span className="grid h-12 w-12 place-items-center rounded-[2px] border border-slate-200 bg-white text-blue-600">
+                  {files.length > 0 ? <CheckCircle size={21} /> : <Upload size={21} />}
                 </span>
                 <span className="mt-3 text-sm font-bold text-slate-800">
-                  {fileName || "Pilih file model 3D"}
+                  {modelLabel || "Pilih file model 3D"}
                 </span>
                 <span className="mt-1 text-xs text-slate-500">
-                  Klik untuk memilih .STL atau .3MF
+                  {files.length > 0
+                    ? `${files.length} model dipilih · klik untuk menambah lagi`
+                    : "Klik untuk memilih .STL atau .3MF"}
                 </span>
                 <input
                   type="file"
                   accept=".stl,.3mf"
+                  multiple
+                  aria-label="Pilih file model 3D"
                   className="sr-only"
                   disabled={slicing || creating}
                   onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) {
-                      setFileName(file.name);
-                      setFileObject(file);
-                      setSliceResult(null);
-                      setSlicedParameters(null);
-                      setError(null);
-                    }
+                    addFiles(Array.from(event.target.files || []));
+                    event.target.value = "";
                   }}
                 />
               </label>
-              {fileObject && <ModelPreview file={fileObject} />}
+              {files.length > 0 && (
+                <ul aria-label="Daftar model" className="mt-3 space-y-1">
+                  {files.map((file, index) => (
+                    <li
+                      key={`${file.name}-${index}`}
+                      className={`flex items-center justify-between gap-2 rounded-[2px] border px-3 py-2 text-xs ${
+                        index === activeIndex
+                          ? "border-blue-300 bg-blue-50/60"
+                          : "border-slate-200 bg-white"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setActiveIndex(index)}
+                        className="flex-1 truncate text-left font-mono text-slate-700"
+                        title={file.name}
+                      >
+                        {file.name}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Hapus ${file.name}`}
+                        disabled={slicing || creating}
+                        onClick={() => removeFile(index)}
+                        className="grid h-6 w-6 shrink-0 place-items-center rounded-[2px] text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                      >
+                        <X size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {activeFile && <ModelPreview file={activeFile} />}
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <h2 className="font-display text-lg font-bold text-slate-900">Parameter fabrikasi</h2>
+            <div className="rounded-[2px] border border-slate-200 bg-white p-5 sm:p-6">
+              <h2 className="font-display text-lg font-bold text-slate-900">Parameter cetak</h2>
               <p className="mt-1 text-xs text-slate-500">
-                Preset Bambu Lab A1/P2S · parameter akan digunakan untuk slicing otomatis.
+                Preset Bambu Lab P2S · dipakai apa adanya untuk slicing otomatis.
               </p>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <Field label="Material">
@@ -221,7 +301,7 @@ export default function Slicing() {
                     disabled={slicing || creating}
                     onChange={(e) => setPattern(e.target.value)}
                   >
-                    {["Gyroid", "Honeycomb", "Cubic", "Grid"].map((x) => (
+                    {["Cubic", "Gyroid", "Honeycomb", "Grid"].map((x) => (
                       <option key={x}>{x}</option>
                     ))}
                   </select>
@@ -250,29 +330,24 @@ export default function Slicing() {
             </div>
           </div>
 
-          <aside className="h-fit rounded-2xl bg-slate-950 p-6 text-white">
-            <div className="flex items-center gap-2 text-blue-300">
-              <SlidersHorizontal size={17} />
-              <span className="font-mono text-[10px] font-bold tracking-widest">
-              {isSliceCurrent ? "HASIL SLICING" : "ESTIMASI AWAL"}
-              </span>
-            </div>
-            <h2 className="mt-5 font-display text-2xl font-bold">
-              {isSliceCurrent ? "Detail Fabrikasi" : "Ringkasan konfigurasi"}
+          <aside className="h-fit rounded-[2px] bg-slate-950 p-6 text-white">
+            <h2 className="font-display text-2xl font-bold">
+              {isSliceCurrent ? "Detail cetak" : "Ringkasan konfigurasi"}
             </h2>
 
             {!isSliceCurrent ? (
               <>
                 {sliceResult && (
-                  <div className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-5 text-amber-100">
-                    Parameter fabrikasi berubah. Silakan lakukan slicing ulang sebelum menambahkan model ke keranjang.
+                  <div className="mt-4 rounded-[2px] border border-amber-400/30 bg-amber-400/10 p-4 text-xs leading-5 text-amber-100">
+                    Parameter cetak berubah. Slice ulang sebelum menambahkan model ke keranjang.
                   </div>
                 )}
                 <div className="mt-5 space-y-3 border-y border-slate-800 py-5 text-xs">
                   <SummaryRow label="Material" value={material.split(" ")[0]} />
+                  <SummaryRow label="Warna" value={color} />
                   <SummaryRow label="Preset" value={preset.split("@")[0]} />
                   <SummaryRow label="Infill" value={`${pattern} · ${infill}%`} />
-                  <SummaryRow label="Berkas CAD" value={fileName || "Belum diunggah"} />
+                  <SummaryRow label="Berkas CAD" value={modelLabel || "Belum diunggah"} />
                 </div>
                 <div className="py-5">
                   <p className="text-xs text-slate-400">Estimasi biaya indikatif</p>
@@ -283,32 +358,39 @@ export default function Slicing() {
                 </div>
                 <button
                   onClick={handleSlice}
-                  disabled={!fileObject || slicing}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-500"
+                  disabled={files.length === 0 || slicing}
+                  className="btn-industrial flex w-full items-center justify-center gap-2 rounded-[4px] bg-blue-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
                 >
                   {slicing ? (
                     <>
                       <Loader2 size={16} className="animate-spin" />
-                      Memproses slicing...
+                      Memproses slicing…
                     </>
                   ) : (
-                    <>
-                      {sliceResult ? "Slice Ulang" : "Mulai Slicing"} <ArrowRight size={16} />
-                    </>
+                    (sliceResult ? "Slice ulang" : "Mulai slicing")
                   )}
                 </button>
               </>
             ) : (
-              <>
+              <div key={sliceResult.jobId || "result"} className="ars-result-in">
                 <div className="mt-5 space-y-3 border-y border-slate-800 py-5 text-xs">
                   <SummaryRow label="Estimasi waktu print" value={printTime || "Tidak tersedia"} />
                   <SummaryRow label="Filamen" value={`${sliceResult.filamentUsed}g`} />
                   <SummaryRow label="Layer count" value={sliceResult.layerCount} />
+                  <SummaryRow label="Jumlah model" value={`${sliceResult.modelCount || files.length} model`} />
+                  <SummaryRow label="Jumlah plate" value={`${sliceResult.plateCount || 1} plate`} />
                   <SummaryRow label="Material" value={material.split(" ")[0]} />
+                  <SummaryRow label="Warna" value={color} />
                 </div>
+                {sliceResult.plateCount > 1 && (
+                  <div className="mt-4 rounded-[2px] border border-amber-400/30 bg-amber-400/10 p-4 text-xs leading-5 text-amber-100">
+                    Model tidak muat dalam satu plate — file berisi {sliceResult.plateCount} plate dan
+                    dicetak berurutan.
+                  </div>
+                )}
                 <div className="py-5">
-                  <p className="text-xs text-slate-400">Biaya produksi (kalkulasi otomatis)</p>
-                  <p className="mt-1 font-mono text-3xl font-bold">
+                  <p className="text-xs text-slate-400">Biaya cetak (Rp 450 per gram)</p>
+                  <p className="mt-1 font-mono text-3xl font-bold text-blue-400">
                     Rp {sliceResult.estimatedCost.toLocaleString("id-ID")}
                   </p>
                   <p className="mt-2 text-[10px] leading-5 text-slate-400">
@@ -319,24 +401,24 @@ export default function Slicing() {
                 <button
                   onClick={handleCreateOrder}
                   disabled={creating}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-500 disabled:bg-slate-700"
+                  className="btn-industrial flex w-full items-center justify-center gap-2 rounded-[4px] bg-blue-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
                 >
                   {creating ? (
                     <>
                       <Loader2 size={16} className="animate-spin" />
-                      Menambahkan...
+                      Menambahkan…
                     </>
                   ) : (
-                    <>
-                      Tambah ke Keranjang <ArrowRight size={16} />
-                    </>
+                    "Tambah ke keranjang"
                   )}
                 </button>
-              </>
+              </div>
             )}
 
-            <p className="mt-3 text-center font-mono text-[9px] text-slate-500">
-              {isSliceCurrent ? "HASIL SLICING FINAL" : "PARAMETER BELUM DISLICING"}
+            <p className="mt-3 font-mono text-[10px] text-slate-500">
+              {isSliceCurrent
+                ? "Hasil slicing OrcaSlicer — parameter terkunci"
+                : "Parameter belum dislicing"}
             </p>
           </aside>
         </div>

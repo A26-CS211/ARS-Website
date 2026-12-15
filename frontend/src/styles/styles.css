@@ -2,391 +2,1210 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Theme tokens
+  ------------
+  Every component keeps using plain Tailwind utilities (bg-white, text-slate-500,
+  border-slate-200, ...). The rules further down map those utilities onto the
+  semantic tokens below, so both themes are driven by one variable set and no
+  rule needs `!important`.
+
+  Because Tailwind utilities live in `@layer utilities`, unlayered rules in this
+  file always win over them — that is what makes the mapping work.
+*/
+
 :root {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  --light-page: #f4f7fb;
-  --light-surface: #ffffff;
-  --light-surface-muted: #eef3f9;
-  --light-surface-raised: #ffffff;
-  --light-border: #d7e1ed;
-  --light-border-soft: #e5ebf3;
-  --light-text: #172033;
-  --light-text-muted: #52627a;
-  --light-text-subtle: #718198;
-  --light-accent: #075fd6;
-  --light-accent-strong: #004db5;
-  color: var(--light-text);
-  background: var(--light-page);
+  color-scheme: light;
+  font-family: "IBM Plex Sans", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-}
 
-html,
-body {
-  background: var(--light-page);
-  color: var(--light-text);
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
+  /* surfaces — page is the darkest, raised sits on top of surface.
+     Off-white, never pure #ffffff: pure white at large areas glares. */
+  --page: #eef1f6;
+  --surface: #fcfdfe;
+  --surface-raised: #fcfdfe;
+  --surface-muted: #eceff4;
+  --surface-sunken: #dfe4ec;
+  --surface-hover: #e6ebf2;
+  --surface-hover-raised: #f8fafc;
+  --field: #ffffff;
+  /* inverted panels — deep navy, not near-black, so they read as deliberate
+     ink instead of a harsh black cutout against the light page */
+  --ink-panel: #1c2542;
+
+  /* lines */
+  --border: #d6dce5;
+  --border-soft: #e4e9f0;
+  --border-hover: #b8c2d2;
+
+  /* text — deep navy-charcoal matching the logo gear outlines.
+     Subtle stays ≥4.5:1 on surface so secondary text never washes out. */
+  --text: #141b33;
+  --text-muted: #4e5a72;
+  --text-subtle: #5d6880;
+
+  /* brand accent — logo cobalt blue */
+  --accent: #0e71b8;
+  --accent-strong: #0a5a94;
+  --accent-hover: #1ea6e0;
+  /* Solid fills that carry white labels are a separate step from the accent
+     used for text/icons: white needs a darker blue than a 4.5:1 text link does. */
+  --accent-fill: #0e71b8;
+  --accent-fill-strong: #0a5a94;
+  --accent-fill-hover: #0b63a3;
+  --accent-soft: #eef5fb;
+  --accent-soft-strong: #d9eaf7;
+  --accent-soft-hover: #e4f0fa;
+  --accent-border: #b8d7ec;
+  --accent-border-strong: #7cb9de;
+
+  /* logo amber gold — status highlights only, always with dark text */
+  --amber: #f7b724;
+
+  /* semantic status colours; warning tint doubles as the logo amber highlight */
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-bg-strong: #fee2e2;
+  --danger-border: #fecaca;
+  --warning: #8a6d1a;
+  --warning-bg: #fef6dd;
+  --warning-bg-strong: #fdeec4;
+  --warning-border: #f5dd9a;
+  --success: #047857;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+
+  /* rings, focus, chrome */
+  --ring-soft: rgba(14, 113, 184, 0.16);
+  --ring-neutral: #e4e9f0;
+  --ring-warning: rgba(247, 183, 36, 0.35);
+  --ring-success: rgba(4, 120, 87, 0.2);
+  --focus-ring: #0e71b8;
+  --panel-text-muted: #a0aec8;
+  --scrollbar: #c3ccd9;
+  --scrollbar-hover: #a7b3c5;
+
+  /* decoration — layered ambient shadows: tight contact line + soft falloff */
+  --shadow-card:
+    0 1px 2px rgba(16, 21, 36, 0.06),
+    0 6px 18px -4px rgba(16, 21, 36, 0.09);
+  --shadow-raised:
+    0 2px 4px rgba(16, 21, 36, 0.07),
+    0 18px 44px -14px rgba(16, 21, 36, 0.24);
+  --layer-line: rgba(20, 27, 51, 0.05);
+  /* Gradient stops are separate registered colours (see @property below) so the
+     theme swap can interpolate them — background-image is not animatable. */
+  --sheen-top: rgba(255, 255, 255, 0);
+  --hero-top: #fcfdfe;
+  /* top-light sheen for machined panels; invisible on white, lifts dark mode */
+  --panel-sheen: linear-gradient(180deg, var(--sheen-top), rgba(255, 255, 255, 0) 96px);
+  /* hero field falls away from the content plane */
+  --hero-field: linear-gradient(180deg, var(--hero-top) 0%, var(--page) 100%);
+
+  /*
+    Motion — decisive and mechanical, never bouncy.
+    ease-out-quint: fast start, hard settle, like a machine engaging.
+  */
+  --motion-fast: 120ms;
+  --motion-med: 200ms;
+  --ease-industrial: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Theme swap: deliberately slower than UI motion so the exposure change
+     reads as one continuous fade rather than a flicker. */
+  --theme-duration: 320ms;
+  --theme-ease: var(--ease-industrial);
+
+  color: var(--text);
+  background: var(--page);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --dark-page: #08111f;
-  --dark-surface: #101d30;
-  --dark-surface-raised: #15243a;
-  --dark-surface-muted: #1a2c45;
-  --dark-border: #2b4260;
-  --dark-border-soft: #203550;
-  --dark-text: #edf4ff;
-  --dark-text-muted: #a9bad0;
-  --dark-text-subtle: #8298b4;
-  --dark-accent: #79adff;
-  --dark-accent-strong: #4d91f7;
+
+  /* Elevation in dark mode comes from lighter surfaces, not shadows. */
+  --page: #101524;
+  --surface: #171e33;
+  --surface-raised: #1e2640;
+  --surface-muted: #232c47;
+  --surface-sunken: #2a3450;
+  --surface-hover: #27304a;
+  --surface-hover-raised: #1e2640;
+  --field: #1c2440;
+
+  --border: #2a3450;
+  --border-soft: #232b44;
+  --border-hover: #3d4c72;
+
+  --text: #eef2f7;
+  --text-muted: #94a0b8;
+  /* Subtle still has to clear 4.5:1 on --surface-muted (the ticker strip and
+     table headers sit there), not just on --surface. */
+  --text-subtle: #8b97b0;
+
+  /* cobalt brightened for dark backgrounds */
+  --accent: #2494e0;
+  --accent-strong: #4dabea;
+  --accent-hover: #1ea6e0;
+  /* Fills stay a deep cobalt so white labels keep their contrast. */
+  --accent-fill: #1a73ba;
+  --accent-fill-strong: #155e99;
+  --accent-fill-hover: #1a76bd;
+  --accent-soft: rgba(36, 148, 224, 0.18);
+  --accent-soft-strong: rgba(36, 148, 224, 0.26);
+  --accent-soft-hover: rgba(36, 148, 224, 0.3);
+  --accent-border: rgba(36, 148, 224, 0.38);
+  --accent-border-strong: rgba(36, 148, 224, 0.58);
+
+  /* amber stays as-is; pair with dark text */
+  --amber: #f7b724;
+
+  --danger: #ffb0b0;
+  --danger-bg: rgba(190, 55, 55, 0.2);
+  --danger-bg-strong: rgba(190, 55, 55, 0.3);
+  --danger-border: rgba(255, 125, 125, 0.45);
+  --warning: #f7b724;
+  --warning-bg: rgba(247, 183, 36, 0.14);
+  --warning-bg-strong: rgba(247, 183, 36, 0.22);
+  --warning-border: rgba(247, 183, 36, 0.42);
+  --success: #6ee7b7;
+  --success-bg: rgba(24, 133, 91, 0.2);
+  --success-border: rgba(110, 231, 183, 0.4);
+
+  --ring-soft: rgba(36, 148, 224, 0.35);
+  --ring-neutral: rgba(255, 255, 255, 0.14);
+  --ring-warning: rgba(247, 183, 36, 0.35);
+  --ring-success: rgba(110, 231, 183, 0.3);
+  --focus-ring: #2494e0;
+  --panel-text-muted: #93a0b8;
+  --scrollbar: #2f3a56;
+  --scrollbar-hover: #3e4c6e;
+
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 10px 28px -6px rgba(0, 0, 0, 0.5);
+  --shadow-raised:
+    0 2px 6px rgba(0, 0, 0, 0.5),
+    0 28px 64px -18px rgba(0, 0, 0, 0.65);
+  --layer-line: rgba(238, 242, 247, 0.05);
+  --sheen-top: rgba(255, 255, 255, 0.045);
+  --hero-top: #1a2138;
+  --panel-sheen: linear-gradient(180deg, var(--sheen-top), rgba(255, 255, 255, 0) 96px);
+  --hero-field: linear-gradient(180deg, var(--hero-top) 0%, var(--page) 100%);
 }
 
-[data-theme="dark"] body {
-  background: var(--dark-page);
-  color: var(--dark-text);
+/*
+  Animatable theme tokens
+  -----------------------
+  A custom property is a plain token substitution by default and cannot be
+  interpolated — which is why gradients like `--hero-field` used to snap while
+  the rest of the page faded, and why card shadows popped. Declaring a syntax
+  makes the browser treat the value as a real colour/shadow and interpolate it.
+  Every surface, hairline, gradient stop and shadow built from these tokens then
+  recomputes smoothly frame by frame, with no per-element transition rules at all
+  (transitioning both the token and its consumer would double-animate).
+  Browsers without @property simply swap instantly, as before.
+*/
+@property --page { syntax: "<color>"; inherits: true; initial-value: #eef1f6; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #fcfdfe; }
+@property --surface-raised { syntax: "<color>"; inherits: true; initial-value: #fcfdfe; }
+@property --ink-panel { syntax: "<color>"; inherits: true; initial-value: #1c2542; }
+@property --surface-muted { syntax: "<color>"; inherits: true; initial-value: #eceff4; }
+@property --surface-sunken { syntax: "<color>"; inherits: true; initial-value: #dfe4ec; }
+@property --surface-hover { syntax: "<color>"; inherits: true; initial-value: #e6ebf2; }
+@property --surface-hover-raised { syntax: "<color>"; inherits: true; initial-value: #f8fafc; }
+@property --field { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: #d6dce5; }
+@property --border-soft { syntax: "<color>"; inherits: true; initial-value: #e4e9f0; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #141b33; }
+@property --text-muted { syntax: "<color>"; inherits: true; initial-value: #4e5a72; }
+@property --text-subtle { syntax: "<color>"; inherits: true; initial-value: #5d6880; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #0e71b8; }
+@property --accent-strong { syntax: "<color>"; inherits: true; initial-value: #0a5a94; }
+@property --accent-hover { syntax: "<color>"; inherits: true; initial-value: #1ea6e0; }
+@property --accent-soft { syntax: "<color>"; inherits: true; initial-value: #eef5fb; }
+@property --accent-soft-strong { syntax: "<color>"; inherits: true; initial-value: #d9eaf7; }
+@property --accent-soft-hover { syntax: "<color>"; inherits: true; initial-value: #e4f0fa; }
+@property --accent-border { syntax: "<color>"; inherits: true; initial-value: #b8d7ec; }
+@property --accent-border-strong { syntax: "<color>"; inherits: true; initial-value: #7cb9de; }
+@property --accent-fill { syntax: "<color>"; inherits: true; initial-value: #0e71b8; }
+@property --accent-fill-strong { syntax: "<color>"; inherits: true; initial-value: #0a5a94; }
+@property --accent-fill-hover { syntax: "<color>"; inherits: true; initial-value: #0b63a3; }
+@property --amber { syntax: "<color>"; inherits: true; initial-value: #f7b724; }
+@property --danger { syntax: "<color>"; inherits: true; initial-value: #b91c1c; }
+@property --danger-bg { syntax: "<color>"; inherits: true; initial-value: #fef2f2; }
+@property --danger-bg-strong { syntax: "<color>"; inherits: true; initial-value: #fee2e2; }
+@property --danger-border { syntax: "<color>"; inherits: true; initial-value: #fecaca; }
+@property --warning { syntax: "<color>"; inherits: true; initial-value: #8a6d1a; }
+@property --warning-bg { syntax: "<color>"; inherits: true; initial-value: #fef6dd; }
+@property --warning-bg-strong { syntax: "<color>"; inherits: true; initial-value: #fdeec4; }
+@property --warning-border { syntax: "<color>"; inherits: true; initial-value: #f5dd9a; }
+@property --success { syntax: "<color>"; inherits: true; initial-value: #047857; }
+@property --success-bg { syntax: "<color>"; inherits: true; initial-value: #ecfdf5; }
+@property --success-border { syntax: "<color>"; inherits: true; initial-value: #a7f3d0; }
+@property --ring-soft { syntax: "<color>"; inherits: true; initial-value: rgba(14, 113, 184, 0.16); }
+@property --ring-neutral { syntax: "<color>"; inherits: true; initial-value: #e4e9f0; }
+@property --ring-warning { syntax: "<color>"; inherits: true; initial-value: rgba(247, 183, 36, 0.35); }
+@property --ring-success { syntax: "<color>"; inherits: true; initial-value: rgba(4, 120, 87, 0.2); }
+@property --focus-ring { syntax: "<color>"; inherits: true; initial-value: #0e71b8; }
+@property --panel-text-muted { syntax: "<color>"; inherits: true; initial-value: #a0aec8; }
+@property --scrollbar { syntax: "<color>"; inherits: true; initial-value: #c3ccd9; }
+@property --scrollbar-hover { syntax: "<color>"; inherits: true; initial-value: #a7b3c5; }
+@property --layer-line { syntax: "<color>"; inherits: true; initial-value: rgba(20, 27, 51, 0.05); }
+@property --hero-top { syntax: "<color>"; inherits: true; initial-value: #fcfdfe; }
+@property --sheen-top { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0); }
+
+@property --shadow-card {
+  syntax: "<shadow>";
+  inherits: true;
+  initial-value: 0 1px 2px rgba(16, 21, 36, 0.06), 0 6px 18px -4px rgba(16, 21, 36, 0.09);
 }
 
-[data-theme="dark"] .bg-white,
-[data-theme="dark"] .bg-white\/95,
-[data-theme="dark"] .bg-white\/90 {
-  background-color: var(--dark-surface) !important;
-}
-
-[data-theme="dark"] .bg-slate-50,
-[data-theme="dark"] .bg-slate-50\/70,
-[data-theme="dark"] .bg-slate-100 {
-  background-color: var(--dark-surface-muted) !important;
-}
-
-[data-theme="dark"] .bg-slate-950 {
-  background-color: #06101d !important;
-}
-
-[data-theme="dark"] .bg-blue-50,
-[data-theme="dark"] .bg-blue-50\/40,
-[data-theme="dark"] .bg-blue-50\/50,
-[data-theme="dark"] .bg-blue-50\/70 {
-  background-color: rgba(57, 119, 211, 0.2) !important;
-}
-
-[data-theme="dark"] .bg-blue-100 {
-  background-color: rgba(57, 119, 211, 0.28) !important;
-}
-
-[data-theme="dark"] .bg-amber-50 {
-  background-color: rgba(180, 111, 19, 0.22) !important;
-}
-
-[data-theme="dark"] .bg-red-50 {
-  background-color: rgba(190, 55, 55, 0.2) !important;
-}
-
-[data-theme="dark"] .bg-emerald-50,
-[data-theme="dark"] .bg-green-50 {
-  background-color: rgba(24, 133, 91, 0.2) !important;
-}
-
-[data-theme="dark"] .bg-red-100 {
-  background-color: rgba(190, 55, 55, 0.3) !important;
-}
-
-[data-theme="dark"] .bg-amber-100 {
-  background-color: rgba(180, 111, 19, 0.32) !important;
-}
-
-[data-theme="dark"] .border-slate-100,
-[data-theme="dark"] .border-slate-200,
-[data-theme="dark"] .border-slate-800 {
-  border-color: var(--dark-border) !important;
-}
-
-[data-theme="dark"] .border-red-200 {
-  border-color: rgba(255, 125, 125, 0.45) !important;
-}
-
-[data-theme="dark"] .border-amber-200 {
-  border-color: rgba(245, 196, 109, 0.45) !important;
-}
-
-[data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: var(--dark-border-soft) !important;
-}
-
-[data-theme="dark"] .text-slate-950,
-[data-theme="dark"] .text-slate-900,
-[data-theme="dark"] .text-slate-800,
-[data-theme="dark"] .text-slate-700 {
-  color: var(--dark-text) !important;
-}
-
-[data-theme="dark"] .text-slate-600,
-[data-theme="dark"] .text-slate-500,
-[data-theme="dark"] .text-slate-400,
-[data-theme="dark"] .text-slate-300 {
-  color: var(--dark-text-muted) !important;
-}
-
-[data-theme="dark"] .text-slate-200 {
-  color: var(--dark-text) !important;
-}
-
-[data-theme="dark"] .text-blue-600,
-[data-theme="dark"] .text-blue-700 {
-  color: var(--dark-accent) !important;
-}
-
-[data-theme="dark"] .text-amber-700 {
-  color: #f5c46d !important;
-}
-
-[data-theme="dark"] .text-red-700 {
-  color: #ff9b9b !important;
-}
-
-[data-theme="dark"] .text-red-800,
-[data-theme="dark"] .text-red-600 {
-  color: #ffb0b0 !important;
-}
-
-[data-theme="dark"] .text-amber-900,
-[data-theme="dark"] .text-amber-800,
-[data-theme="dark"] .text-amber-600 {
-  color: #f5c46d !important;
-}
-
-[data-theme="dark"] .text-green-600,
-[data-theme="dark"] .text-emerald-600,
-[data-theme="dark"] .text-emerald-700 {
-  color: #6ee7b7 !important;
-}
-
-[data-theme="dark"] .ring-blue-100 {
-  --tw-ring-color: rgba(77, 145, 247, 0.35) !important;
-}
-
-[data-theme="dark"] .hover\:bg-slate-50:hover,
-[data-theme="dark"] .hover\:bg-slate-100:hover {
-  background-color: #213853 !important;
-}
-
-[data-theme="dark"] .hover\:bg-white:hover {
-  background-color: var(--dark-surface-raised) !important;
-}
-
-[data-theme="dark"] .hover\:bg-blue-50:hover,
-[data-theme="dark"] .hover\:bg-blue-50\/40:hover {
-  background-color: rgba(57, 119, 211, 0.3) !important;
-}
-
-[data-theme="dark"] .hover\:bg-red-100:hover {
-  background-color: rgba(190, 55, 55, 0.35) !important;
-}
-
-[data-theme="dark"] .hover\:border-blue-200:hover {
-  border-color: #4b78b0 !important;
-}
-
-[data-theme="dark"] .hover\:text-blue-600:hover,
-[data-theme="dark"] .hover\:text-blue-700:hover {
-  color: #a4c8ff !important;
-}
-
-[data-theme="dark"] .hover\:bg-blue-500:hover {
-  background-color: var(--dark-accent-strong) !important;
-}
-
-[data-theme="dark"] input:not([type="checkbox"]):not([type="range"]):not([type="file"]),
-[data-theme="dark"] select,
-[data-theme="dark"] textarea {
-  background-color: var(--dark-surface-muted);
-  border-color: var(--dark-border);
-  color: var(--dark-text);
-}
-
-[data-theme="dark"] input:disabled,
-[data-theme="dark"] select:disabled,
-[data-theme="dark"] textarea:disabled,
-[data-theme="dark"] .disabled\:bg-slate-100:disabled {
-  background-color: #203550 !important;
-  color: var(--dark-text-subtle) !important;
-}
-
-[data-theme="dark"] ::placeholder {
-  color: var(--dark-text-subtle);
-}
-
-[data-theme="dark"] .shadow-card,
-[data-theme="dark"] .shadow-sm,
-[data-theme="dark"] .shadow-lg {
-  --tw-shadow-color: rgba(0, 0, 0, 0.28);
-}
-
-[data-theme="dark"] :focus-visible {
-  outline: 2px solid var(--dark-accent) !important;
-  outline-offset: 2px;
-}
-
-[data-theme="dark"] ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-track {
-  background: var(--dark-page);
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  border: 2px solid var(--dark-page);
-  border-radius: 999px;
-  background: #304b6c;
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: #41648e;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html,
-  body {
-    scroll-behavior: auto;
-    transition: none;
-  }
-}
-
-[data-theme="dark"] .blueprint-grid {
-  background-image:
-    linear-gradient(to right, rgba(93, 155, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(93, 155, 255, 0.08) 1px, transparent 1px);
+@property --shadow-raised {
+  syntax: "<shadow>";
+  inherits: true;
+  initial-value: 0 2px 4px rgba(16, 21, 36, 0.07), 0 18px 44px -14px rgba(16, 21, 36, 0.24);
 }
 
 * {
   box-sizing: border-box;
 }
+
 html {
   scroll-behavior: smooth;
+  /* Both html and body are painted so overscroll never flashes the other theme. */
+  background: var(--page);
+  color: var(--text);
 }
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: var(--page);
+  color: var(--text);
 }
+
+/*
+  Theme switching: only while the `theme-transition` class is on <html> (applied
+  by ThemeContext at toggle time) do the theme tokens animate — so light ↔ dark
+  reads as a single exposure change instead of parts snapping. Outside that
+  window nothing here affects hover or interaction transitions, which keep their
+  own scoped utilities.
+
+  Only the tokens are transitioned. Because every utility is mapped onto them
+  (see the mapping layer below), the browser recomputes each surface, hairline,
+  gradient and shadow from the interpolating value — one synchronised fade with
+  no per-element lag and no double animation.
+*/
+html.theme-transition {
+  transition-property:
+    --page, --surface, --surface-raised, --surface-muted, --surface-sunken, --ink-panel,
+    --surface-hover, --surface-hover-raised, --field,
+    --border, --border-soft,
+    --text, --text-muted, --text-subtle,
+    --accent, --accent-strong, --accent-hover, --accent-soft,
+    --accent-soft-strong, --accent-soft-hover, --accent-border,
+    --accent-border-strong, --amber,
+    --danger, --danger-bg, --danger-bg-strong, --danger-border,
+    --warning, --warning-bg, --warning-bg-strong, --warning-border,
+    --success, --success-bg, --success-border,
+    --ring-soft, --ring-neutral, --ring-warning, --ring-success, --focus-ring,
+    --panel-text-muted, --scrollbar, --scrollbar-hover,
+    --layer-line, --hero-top, --sheen-top,
+    --shadow-card, --shadow-raised;
+  transition-duration: var(--theme-duration) !important;
+  transition-timing-function: var(--theme-ease) !important;
+}
+
 button,
 input,
 select,
 textarea {
   font: inherit;
 }
+
 button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
+
 ::selection {
   color: white;
-  background: #0062ff;
+  background: #0e71b8;
 }
 
-.blueprint-grid {
-  background-image:
-    linear-gradient(to right, rgba(0, 98, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 98, 255, 0.055) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
+/* ------------------------------------------------------- tactile textures */
 
-.hero-orb {
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(0, 98, 255, 0.2),
-    rgba(0, 98, 255, 0.06) 34%,
-    transparent 68%
+/*
+  Layer lines: fine horizontal striations like FDM layer stacking or a
+  machined surface. Deliberately at the edge of legibility — texture, not pattern.
+*/
+.layer-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    var(--layer-line) 3px,
+    var(--layer-line) 4px
   );
+  /* fade out toward the bottom so the texture reads as surface finish, not noise */
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 65%);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 65%);
+}
+
+.layer-lines-dark {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    rgba(255, 255, 255, 0.045) 3px,
+    rgba(255, 255, 255, 0.045) 4px
+  );
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
+}
+
+/* Job-ticket notches: the punched-ticket edge of a work order. */
+.ticket-edge::before,
+.ticket-edge::after {
+  content: "";
+  position: absolute;
+  top: 52%;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--page);
+  border: 1px solid var(--border);
+}
+
+/* The job ticket floats above its surroundings like a physical card. */
+.ticket-edge {
+  background-image: var(--panel-sheen);
+  box-shadow: var(--shadow-raised);
+}
+
+.ticket-edge::before {
+  left: -8px;
+}
+
+.ticket-edge::after {
+  right: -8px;
+}
+
+/*
+  Industrial button: cobalt face with a 2px machined bottom edge that engages
+  (presses flat) on click — tactile without shadows or transforms on hover.
+*/
+.btn-industrial {
+  /* top-light sheen + machined bottom edge: the face reads as milled stock */
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%);
+  box-shadow:
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 6px 16px -6px rgba(14, 113, 184, 0.5);
+  transition:
+    background-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    transform var(--motion-fast) ease;
+}
+
+.btn-industrial:active {
+  box-shadow:
+    inset 0 1px 0 rgba(0, 0, 0, 0.18),
+    0 2px 6px -4px rgba(14, 113, 184, 0.5);
+  transform: translateY(1px);
+}
+
+[data-theme="dark"] .btn-industrial {
+  box-shadow:
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .btn-industrial:active {
+  box-shadow:
+    inset 0 1px 0 rgba(0, 0, 0, 0.3),
+    0 2px 6px -4px rgba(0, 0, 0, 0.6);
+}
+
+/* Amber index marks — the logo's gold, used sparingly like paint marks on
+   machined parts: small, functional, never a large fill. */
+.mark-amber {
+  background: var(--amber);
+}
+
+.text-amber-mark {
+  color: var(--amber);
+}
+
+.ticker-dot {
+  background: var(--amber);
+  opacity: 0.75;
+}
+
+/* Spec-strip cells carry a 2px amber top edge, like an instrument index. */
+.spec-cell {
+  border-top: 2px solid var(--amber);
+}
+
+/* Amber leading edge on the dark CTA panel — gold on navy, from the logo. */
+.panel-amber-edge {
+  border-left: 3px solid var(--amber);
+}
+
+/* Extrusion ticker: one slow ambient loop, like filament feeding. */
+@keyframes ars-ticker {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.ticker-track {
+  animation: ars-ticker 36s linear infinite;
+}
+
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+/* ------------------------------------------------------------------- motion */
+
+/*
+  Result print-in: the quote ticket "prints" its figures like a terminal —
+  fast rise, hard settle. Used for slice results and cart confirmations.
+*/
+@keyframes ars-result-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ars-result-in {
+  animation: ars-result-in var(--motion-med) var(--ease-industrial) both;
+}
+
+/*
+  Theme toggle icon: cross-fades and rotates as the Sun/Moon swap, timed to
+  --theme-duration so the control animates in lockstep with the page-wide fade.
+  Runs only when the theme actually changes (the icon is keyed on `theme`).
+*/
+@keyframes ars-theme-icon {
+  from {
+    opacity: 0;
+    transform: rotate(-100deg) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.ars-theme-icon {
+  animation: ars-theme-icon var(--theme-duration) var(--theme-ease) both;
+  transform-origin: center;
+}
+
+/*
+  Hero load reveal: the one orchestrated entrance. Eyebrow, headline, body,
+  and actions rise 10px in sequence (70ms steps), like a machine homing its
+  axes before a print. Runs once per page mount; never on scroll.
+*/
+@keyframes ars-hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ars-hero-in {
+  animation: ars-hero-in 420ms var(--ease-industrial) both;
+}
+
+.ars-hero-d1 {
+  animation-delay: 70ms;
+}
+
+.ars-hero-d2 {
+  animation-delay: 140ms;
+}
+
+.ars-hero-d3 {
+  animation-delay: 210ms;
+}
+
+/*
+  Page enter: a single subtle rise-and-settle on the routed content region, so
+  every page after the homepage transitions in instead of snapping. Re-runs per
+  navigation because Layout keys <main> on the route. The homepage keeps its own
+  hero choreography (ars-hero-in above); this is the baseline for the rest.
+*/
+@keyframes ars-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ars-page-in {
+  animation: ars-page-in 320ms var(--ease-industrial) both;
+}
+
+/* Menus and dropdowns: snappy open via @starting-style transition — retargets mid-motion instead of restarting like keyframes. */
+.ars-menu-in {
+  transition:
+    opacity var(--motion-fast) var(--ease-industrial),
+    transform var(--motion-fast) var(--ease-industrial);
+}
+
+@starting-style {
+  .ars-menu-in {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+
+/* Modal: the one blocking dialog — grounded entrance, quicker exit. */
+@keyframes ars-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ars-modal-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes ars-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ars-modal-in {
+  transform-origin: center;
+  animation: ars-modal-in 240ms var(--ease-industrial) both;
+}
+
+.ars-modal-out {
+  transform-origin: center;
+  animation: ars-modal-out 140ms var(--ease-industrial) both;
+}
+
+.ars-overlay-in {
+  animation: ars-overlay-in var(--motion-med) ease both;
+}
+
+.ars-overlay-out {
+  animation: ars-modal-out 140ms ease both; /* opacity is the only visible channel */
+}
+
+/* Chat widget: grows out of the floating consult button. */
+@keyframes ars-widget-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ars-widget-in {
+  transform-origin: bottom right;
+  animation: ars-widget-in var(--motion-med) var(--ease-industrial) both;
+}
+
+.ars-widget-out {
+  transform-origin: bottom right;
+  animation: ars-modal-out 140ms var(--ease-industrial) both;
+}
+
+/* Confirm tick: button state swap gets one crisp pop. */
+@keyframes ars-confirm-pop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.ars-confirm-pop {
+  transform-origin: center;
+  animation: ars-confirm-pop var(--motion-fast) var(--ease-industrial) both;
+}
+
+/* ---------------------------------------------------------------- scrollbar */
+
+:root ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+:root ::-webkit-scrollbar-track {
+  background: var(--page);
+}
+
+:root ::-webkit-scrollbar-thumb {
+  border: 2px solid var(--page);
+  border-radius: 999px;
+  background: var(--scrollbar);
+}
+
+:root ::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
+
+:root :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ surfaces */
+
+:root .bg-white,
+:root .bg-white\/80,
+:root .bg-white\/90,
+:root .bg-white\/95 {
+  background-color: var(--surface);
+}
+
+:root .bg-slate-50,
+:root .bg-slate-50\/70,
+:root .bg-slate-100 {
+  background-color: var(--surface-muted);
+}
+
+:root .bg-slate-200 {
+  background-color: var(--surface-sunken);
+}
+
+:root .bg-blue-50,
+:root .bg-blue-50\/40,
+:root .bg-blue-50\/50,
+:root .bg-blue-50\/60,
+:root .bg-blue-50\/70 {
+  background-color: var(--accent-soft);
+}
+
+:root .bg-blue-100 {
+  background-color: var(--accent-soft-strong);
+}
+
+/* Solid brand surfaces: primary buttons, chat bubbles, step markers.
+   These carry white labels, so they use the fill tokens rather than --accent. */
+:root .bg-blue-600 {
+  background-color: var(--accent-fill);
+}
+
+:root .bg-blue-700 {
+  background-color: var(--accent-fill-strong);
+}
+
+:root .bg-amber-50 {
+  background-color: var(--warning-bg);
+}
+
+:root .bg-amber-100 {
+  background-color: var(--warning-bg-strong);
+}
+
+:root .bg-red-50 {
+  background-color: var(--danger-bg);
+}
+
+:root .bg-red-100 {
+  background-color: var(--danger-bg-strong);
+}
+
+:root .bg-emerald-50,
+:root .bg-green-50 {
+  background-color: var(--success-bg);
+}
+
+/* -------------------------------------------------------------------- lines */
+
+:root .border-slate-100 {
+  border-color: var(--border-soft);
+}
+
+:root .border-slate-200,
+:root .border-slate-200\/80,
+:root .border-slate-300 {
+  border-color: var(--border);
+}
+
+:root .border-red-100,
+:root .border-red-200 {
+  border-color: var(--danger-border);
+}
+
+:root .border-amber-200,
+:root .border-amber-300,
+:root .border-amber-400\/30 {
+  border-color: var(--warning-border);
+}
+
+:root .border-blue-200,
+:root .border-blue-300 {
+  border-color: var(--accent-border);
+}
+
+:root .border-blue-400 {
+  border-color: var(--accent-border-strong);
+}
+
+:root .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-soft);
+}
+
+:root .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border);
+}
+
+/* Breakpoint-scoped variant of .border-slate-200 (hero column rule). */
+:root .lg\:border-slate-200 {
+  border-color: var(--border);
+}
+
+:root .focus\:border-blue-400:focus,
+:root .focus\:border-blue-600:focus {
+  border-color: var(--focus-ring);
+}
+
+:root .focus\:ring-blue-600\/30:focus {
+  --tw-ring-color: var(--ring-soft);
+}
+
+/* --------------------------------------------------------------------- text */
+
+:root .text-slate-950,
+:root .text-slate-900,
+:root .text-slate-800 {
+  color: var(--text);
+}
+
+:root .text-slate-700,
+:root .text-slate-600 {
+  color: var(--text-muted);
+}
+
+:root .text-slate-500,
+:root .text-slate-400 {
+  color: var(--text-subtle);
+}
+
+:root .text-blue-500,
+:root .text-blue-600 {
+  color: var(--accent);
+}
+
+/* Used only inside dark "ink" panels, which stay dark in both themes. */
+:root .text-blue-300,
+:root .text-blue-400 {
+  color: #4dabea;
+}
+
+:root .text-blue-700 {
+  color: var(--accent-strong);
+}
+
+:root .text-emerald-600,
+:root .text-emerald-700,
+:root .text-green-600 {
+  color: var(--success);
+}
+
+/* Amber is a highlight, never a text color on light tints — pair it with ink. */
+:root .text-amber-600,
+:root .text-amber-700,
+:root .text-amber-800,
+:root .text-amber-900 {
+  color: #141b33;
+}
+
+/* In dark mode amber tints are translucent dark panels — ink must be light. */
+[data-theme="dark"] .text-amber-600,
+[data-theme="dark"] .text-amber-700,
+[data-theme="dark"] .text-amber-800,
+[data-theme="dark"] .text-amber-900 {
+  color: var(--text);
+}
+
+:root .text-red-600,
+:root .text-red-700,
+:root .text-red-800 {
+  color: var(--danger);
+}
+
+/* -------------------------------------------------------------------- rings */
+
+:root .ring-blue-100 {
+  --tw-ring-color: var(--ring-soft);
+}
+
+:root .ring-slate-200 {
+  --tw-ring-color: var(--ring-neutral);
+}
+
+:root .ring-amber-100 {
+  --tw-ring-color: var(--ring-warning);
+}
+
+:root .ring-emerald-100 {
+  --tw-ring-color: var(--ring-success);
+}
+
+:root .focus-visible\:ring-red-500:focus-visible {
+  --tw-ring-color: var(--danger);
+}
+
+:root .focus\:ring-blue-100:focus {
+  --tw-ring-color: var(--ring-soft);
+}
+
+:root .focus-visible\:ring-blue-500:focus-visible {
+  --tw-ring-color: var(--focus-ring);
+}
+
+/* -------------------------------------------------------------------- hover */
+
+:root .hover\:bg-slate-50:hover,
+:root .hover\:bg-slate-100:hover {
+  background-color: var(--surface-hover);
+}
+
+:root .hover\:bg-white:hover {
+  background-color: var(--surface-hover-raised);
+}
+
+:root .hover\:bg-blue-50:hover,
+:root .hover\:bg-blue-50\/40:hover {
+  background-color: var(--accent-soft-hover);
+}
+
+:root .hover\:bg-red-50:hover {
+  background-color: var(--danger-bg);
+}
+
+:root .hover\:bg-red-100:hover {
+  background-color: var(--danger-bg-strong);
+}
+
+:root .hover\:bg-amber-100:hover {
+  background-color: var(--warning-bg-strong);
+}
+
+/* Fractional-opacity row tints are separate Tailwind classes — same tokens. */
+:root .hover\:bg-slate-50\/60:hover {
+  background-color: var(--surface-hover);
+}
+
+:root .hover\:bg-blue-50\/50:hover {
+  background-color: var(--accent-soft-hover);
+}
+
+:root .hover\:bg-blue-500:hover,
+:root .hover\:bg-blue-600:hover {
+  background-color: var(--accent-fill-hover);
+}
+
+:root .hover\:bg-blue-700:hover {
+  background-color: var(--accent-fill-strong);
+}
+
+:root .hover\:border-slate-300:hover {
+  border-color: var(--border-hover);
+}
+
+:root .hover\:border-blue-200:hover,
+:root .hover\:border-blue-400:hover {
+  border-color: var(--accent-border-strong);
+}
+
+:root .hover\:border-red-200:hover {
+  border-color: var(--danger-border);
+}
+
+:root .hover\:text-blue-600:hover,
+:root .hover\:text-blue-700:hover {
+  color: var(--accent-strong);
+}
+
+:root .group:hover .group-hover\:text-blue-600 {
+  color: var(--accent);
+}
+
+:root .hover\:text-slate-700:hover,
+:root .hover\:text-slate-800:hover {
+  color: var(--text);
+}
+
+:root .hover\:text-red-600:hover {
+  color: var(--danger);
+}
+
+/* ------------------------------------------------------------------- fields */
+
+:root input:not([type="checkbox"]):not([type="range"]):not([type="file"]),
+:root select,
+:root textarea {
+  background-color: var(--field);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/*
+  The native dropdown popup ignores the select's own colours: options inherit
+  the (light) dark-mode text colour but paint on the OS white popup, making
+  every choice invisible. Pin options to the field tokens so the list stays
+  readable in both themes.
+*/
+:root select option {
+  background-color: var(--field);
+  color: var(--text);
+}
+
+/*
+  Disabled controls collapse to one muted surface in both themes. Buttons carry
+  their disabled colour as a utility (bg-slate-100/300/400/700 depending on the
+  page), so every one of those classes is mapped here — otherwise the raw slate
+  value survives into dark mode as a bright slab.
+*/
+:root input:disabled,
+:root select:disabled,
+:root textarea:disabled,
+:root .disabled\:bg-slate-100:disabled,
+:root .disabled\:bg-slate-300:disabled,
+:root .disabled\:bg-slate-400:disabled,
+:root .disabled\:bg-slate-700:disabled {
+  background-color: var(--surface-muted);
+  color: var(--text-subtle);
+}
+
+:root .disabled\:text-slate-300:disabled,
+:root .disabled\:text-slate-500:disabled {
+  color: var(--text-subtle);
+}
+
+:root ::placeholder {
+  color: var(--text-subtle);
+  opacity: 1;
+}
+
+/*
+  Inverted "ink" panels (bg-slate-950) stay dark in BOTH themes, so their muted
+  text must stay light even though .text-slate-400/.text-slate-500 are mapped to
+  the page-level muted colours above. In light mode the panel is softened from
+  near-black (#020617) to the deep navy ink token so it doesn't sit as a harsh
+  black cutout against the light page.
+*/
+:root .bg-slate-950 {
+  background-color: var(--ink-panel);
+}
+
+:root .bg-slate-950 .text-slate-400,
+:root .bg-slate-950 .text-slate-500 {
+  color: var(--panel-text-muted);
+}
+
+/* ------------------------------------------------ dark-only divergences */
+
+/* In dark mode the ink panels become an elevated surface instead of near-black. */
+[data-theme="dark"] .bg-slate-950 {
+  background-color: var(--surface-raised);
+}
+
+[data-theme="dark"] .bg-slate-950\/50 {
+  background-color: rgba(2, 6, 23, 0.72);
+}
+
+/* Decorative empty-state icons read too bright on dark surfaces. */
+[data-theme="dark"] .text-slate-300 {
+  color: var(--text-muted);
+}
+
+/* Controls inside the ink panels need a lighter active/hover state in dark mode. */
+[data-theme="dark"] .bg-slate-800 {
+  background-color: var(--surface-sunken);
+}
+
+[data-theme="dark"] .hover\:bg-slate-800:hover {
+  background-color: var(--surface-hover);
+}
+
+/* Tailwind shadow utilities resolve to the token scale in BOTH themes, so
+   depth stays consistent wherever an untouched page uses shadow-*. */
+:root .shadow-sm,
+:root .shadow-md {
+  --tw-shadow: var(--shadow-card);
+}
+
+:root .shadow-lg,
+:root .shadow-xl,
+:root .shadow-2xl {
+  --tw-shadow: var(--shadow-raised);
+}
+
+/* Machined panels: top-light sheen over the surface colour. */
+.panel-depth {
+  background-image: var(--panel-sheen);
+}
+
+/* Hero field: the content plane falls away toward the page colour. */
+.hero-field {
+  background: var(--hero-field);
+}
+
+/* 3D hero scene: a static gradient overlay sits above the canvas so the text
+   column stays legible and the scene dissolves toward the ticker. A normal
+   overlay (not a CSS mask on the canvas) keeps the animating layer cheap to
+   composite — the browser caches this layer instead of re-masking every frame. */
+.hero-scene-overlay {
+  background:
+    linear-gradient(90deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 45%, transparent) 34%, transparent 58%),
+    linear-gradient(180deg, transparent 72%, var(--page) 100%);
+}
+
+/* Header lifts off the page once content passes underneath it. */
+.site-header {
+  transition: box-shadow var(--motion-med) ease;
+}
+
+.site-header.header-scrolled {
+  box-shadow: var(--shadow-card);
+}
+
+/* Header nav links: the underline sweeps in from the left instead of
+   popping on hover/active. */
+.nav-link {
+  position: relative;
+  text-decoration: none !important;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--motion-med) var(--ease-industrial);
+}
+
+.nav-link:hover::after,
+.nav-link.nav-link-active::after {
+  transform: scaleX(1);
+}
+
+/* Mobile header nav: always mounted, expands by animating grid-template-rows
+   so open AND close are smooth instead of teleporting. */
+.mobile-nav {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--motion-med) var(--ease-industrial),
+    visibility 0s linear var(--motion-med);
+}
+
+.mobile-nav.open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--motion-med) var(--ease-industrial);
+}
+
+.mobile-nav > nav {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .range-input {
-  accent-color: #0062ff;
+  accent-color: var(--accent);
 }
 
 @layer components {
   input:not([type="checkbox"]):not([type="range"]):not([type="file"]),
   select {
-    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100;
+    @apply w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100;
   }
 }
 
-/* Light mode surfaces are intentionally layered instead of using plain gray. */
-:root:not([data-theme="dark"]) .bg-white,
-:root:not([data-theme="dark"]) .bg-white\/95,
-:root:not([data-theme="dark"]) .bg-white\/90 {
-  background-color: var(--light-surface) !important;
-}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-:root:not([data-theme="dark"]) .bg-slate-50,
-:root:not([data-theme="dark"]) .bg-slate-50\/70,
-:root:not([data-theme="dark"]) .bg-slate-100 {
-  background-color: var(--light-surface-muted) !important;
-}
+  /* Theme switches must be instant for users who opt out of motion. */
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: none !important;
+  }
 
-:root:not([data-theme="dark"]) .border-slate-100,
-:root:not([data-theme="dark"]) .border-slate-200 {
-  border-color: var(--light-border) !important;
-}
+  .ars-result-in,
+  .ars-confirm-pop,
+  .ars-hero-in,
+  .ars-page-in,
+  .ticker-track,
+  .ars-modal-in,
+  .ars-modal-out,
+  .ars-overlay-in,
+  .ars-overlay-out,
+  .ars-widget-in,
+  .ars-widget-out {
+    animation: none;
+  }
 
-:root:not([data-theme="dark"]) .text-slate-950,
-:root:not([data-theme="dark"]) .text-slate-900,
-:root:not([data-theme="dark"]) .text-slate-800 {
-  color: var(--light-text) !important;
-}
+  .ars-menu-in {
+    animation: none;
+    transition: none;
+  }
 
-:root:not([data-theme="dark"]) .text-slate-700,
-:root:not([data-theme="dark"]) .text-slate-600 {
-  color: var(--light-text-muted) !important;
-}
+  .site-header,
+  .btn-industrial,
+  .mobile-nav {
+    transition: none;
+  }
 
-:root:not([data-theme="dark"]) .text-slate-500,
-:root:not([data-theme="dark"]) .text-slate-400 {
-  color: var(--light-text-subtle) !important;
-}
+  .nav-link::after {
+    transition: none;
+  }
 
-:root:not([data-theme="dark"]) .text-blue-600 {
-  color: var(--light-accent) !important;
-}
-
-:root:not([data-theme="dark"]) .text-blue-700 {
-  color: var(--light-accent-strong) !important;
-}
-
-:root:not([data-theme="dark"]) .hover\:bg-slate-50:hover,
-:root:not([data-theme="dark"]) .hover\:bg-slate-100:hover {
-  background-color: #e8f0fb !important;
-}
-
-:root:not([data-theme="dark"]) .hover\:bg-white:hover {
-  background-color: #f8fbff !important;
-}
-
-:root:not([data-theme="dark"]) .hover\:text-blue-600:hover,
-:root:not([data-theme="dark"]) .hover\:text-blue-700:hover {
-  color: var(--light-accent-strong) !important;
-}
-
-:root:not([data-theme="dark"]) input:not([type="checkbox"]):not([type="range"]):not([type="file"]),
-:root:not([data-theme="dark"]) select,
-:root:not([data-theme="dark"]) textarea {
-  background-color: var(--light-surface) !important;
-  border-color: var(--light-border) !important;
-  color: var(--light-text) !important;
-}
-
-:root:not([data-theme="dark"]) ::placeholder {
-  color: var(--light-text-subtle);
-}
-
-:root:not([data-theme="dark"]) :focus-visible {
-  outline: 2px solid #4f8fe8;
-  outline-offset: 2px;
+  /* Ticker content must remain fully visible when motion is off. */
+  .ticker {
+    overflow-x: auto;
+  }
 }
 
 @media print {

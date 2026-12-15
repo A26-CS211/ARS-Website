@@ -70,7 +70,7 @@ function UserDashboard() {
       pending: 'amber',
       processing: 'blue',
       production: 'blue',
-      qc: 'purple',
+      qc: 'blue',
       completed: 'green',
       cancelled: 'slate',
     };
@@ -93,9 +93,8 @@ function UserDashboard() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
-          eyebrow={`DASHBOARD · ${user?.name || user?.email || "USER"}`}
           title="Selamat Datang"
-          description="Pantau progress order dan dokumen Anda dalam satu dashboard."
+          description="Lihat progres order dan dokumen Anda."
           icon={Package}
         />
 
@@ -106,23 +105,23 @@ function UserDashboard() {
         ) : (
           <>
             <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard label="ORDER AKTIF" value={activeOrders} detail="Dalam proses" />
-              <StatCard label="SELESAI" value={completedThisMonth} detail="Bulan ini" />
-              <StatCard label="INVOICE" value={unpaidInvoices} detail="Belum dibayar" />
-              <StatCard label="TOTAL ORDER" value={orders.length} detail="Semua waktu" />
+              <StatCard label="Order aktif" value={activeOrders} detail="Dalam proses" />
+              <StatCard label="Selesai" value={completedThisMonth} detail="Bulan ini" />
+              <StatCard label="Invoice" value={unpaidInvoices} detail="Belum dibayar" />
+              <StatCard label="Total order" value={orders.length} detail="Semua waktu" />
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
+            <div className="overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-card">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5">
                 <div>
-                  <h2 className="font-display font-bold text-slate-900">Order Terbaru</h2>
+                  <h2 className="font-display font-bold tracking-tight text-slate-950">Order terbaru</h2>
                   <p className="mt-1 text-xs text-slate-500">Riwayat order Anda</p>
                 </div>
-                {orders.length === 0 && <Pill color="slate">NO DATA</Pill>}
+                {orders.length === 0 && <Pill color="slate">Belum ada data</Pill>}
               </div>
 
               {recentOrders.length === 0 ? (
-                <div className="p-8 text-center">
+                <div className="p-10 text-center sm:p-12">
                   <Package size={48} className="mx-auto text-slate-300" />
                   <p className="mt-4 text-sm text-slate-500">
                     Belum ada order. Mulai dengan upload file di Slicing page.
@@ -131,31 +130,31 @@ function UserDashboard() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] text-left text-xs">
-                    <thead className="bg-slate-50 font-mono text-[9px] tracking-wider text-slate-400">
+                    <thead className="bg-slate-50 font-mono text-[10px] text-slate-500">
                       <tr>
-                        <th className="px-5 py-3">ORDER ID</th>
-                        <th className="px-5 py-3">ITEM</th>
-                        <th className="px-5 py-3">TANGGAL</th>
-                        <th className="px-5 py-3">STATUS</th>
-                        <th className="px-5 py-3">ESTIMASI</th>
+                        <th className="px-5 py-3 font-medium">Order</th>
+                        <th className="px-5 py-3 font-medium">Item</th>
+                        <th className="px-5 py-3 font-medium">Tanggal</th>
+                        <th className="px-5 py-3 font-medium">Status</th>
+                        <th className="px-5 py-3 font-medium">Estimasi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {recentOrders.map((order) => (
                         <tr key={order.id}>
-                          <td className="px-5 py-4 font-mono font-semibold text-slate-800">
+                          <td className="px-5 py-4 font-mono font-bold text-slate-950">
                             {order.order_number}
                           </td>
                           <td className="px-5 py-4 text-slate-600">{order.item_name}</td>
-                          <td className="px-5 py-4 text-slate-500">
+                          <td className="px-5 py-4 font-mono text-slate-500">
                             {new Date(order.created_at).toLocaleDateString("id-ID")}
                           </td>
                           <td className="px-5 py-4">
                             <Pill color={getStatusColor(order.status)}>
-                              {getStatusLabel(order.status).toUpperCase()}
+                              {getStatusLabel(order.status)}
                             </Pill>
                           </td>
-                          <td className="px-5 py-4 text-slate-600">
+                          <td className="px-5 py-4 font-mono font-bold text-slate-950">
                             {order.estimated_cost
                               ? `Rp ${parseFloat(order.estimated_cost).toLocaleString('id-ID')}`
                               : '-'
@@ -170,13 +169,13 @@ function UserDashboard() {
             </div>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <div className="rounded-[2px] border border-slate-200 bg-white p-5 shadow-card sm:p-6">
                 <div className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-blue-50 text-blue-600">
+                  <span className="grid h-10 w-10 place-items-center rounded-[2px] bg-blue-50 text-blue-600">
                     <FileText size={20} />
                   </span>
                   <div>
-                    <h3 className="font-semibold text-slate-900">Invoice & Dokumen</h3>
+                    <h3 className="font-semibold text-slate-900">Invoice & dokumen</h3>
                     <p className="text-xs text-slate-500">
                       {unpaidInvoices} invoice belum dibayar
                     </p>
@@ -184,13 +183,13 @@ function UserDashboard() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <div className="rounded-[2px] border border-slate-200 bg-white p-5 shadow-card sm:p-6">
                 <div className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-lg bg-green-50 text-green-600">
+                  <span className="grid h-10 w-10 place-items-center rounded-[2px] bg-emerald-50 text-emerald-600">
                     <TrendingUp size={20} />
                   </span>
                   <div>
-                    <h3 className="font-semibold text-slate-900">Progress</h3>
+                    <h3 className="font-semibold text-slate-900">Progres</h3>
                     <p className="text-xs text-slate-500">
                       {activeOrders} order sedang dikerjakan
                     </p>

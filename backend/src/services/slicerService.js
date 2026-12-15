@@ -79,22 +79,97 @@ function formatPrintTime(seconds) {
   return hours > 0 ? `${hours} jam ${minutes} menit` : `${minutes} menit`;
 }
 
-function extractPrintTimeSeconds(sliceInfoContent) {
-  const predictionMatch = sliceInfoContent.match(
-    /(?:key\s*=\s*["']prediction["'][^>]*value\s*=\s*["']([\d.]+)["'])|(?:value\s*=\s*["']([\d.]+)["'][^>]*key\s*=\s*["']prediction["'])/i,
-  );
-  const predictionValue = predictionMatch?.[1] || predictionMatch?.[2];
-  const printTimeSeconds = Number.parseFloat(predictionValue);
+const PREDICTION_TAG_RE = /<[a-z_]+[^>]*key\s*=\s*["']prediction["'][^>]*>/gi;
+const PREDICTION_VALUE_RE = /value\s*=\s*["']([\d.]+)["']/i;
+
+function parseSliceMetadata(sliceInfoContent) {
+  const tags = sliceInfoContent.match(PREDICTION_TAG_RE) || [];
+  const printTimeSeconds = tags.reduce((total, tag) => {
+    const value = Number.parseFloat((tag.match(PREDICTION_VALUE_RE) || [])[1]);
+    return Number.isFinite(value) ? total + value : total;
+  }, 0);
 
   if (!Number.isFinite(printTimeSeconds) || printTimeSeconds <= 0) {
     throw new Error("OrcaSlicer tidak menghasilkan estimasi waktu printing");
   }
 
-  return printTimeSeconds;
+  const plateCount = Math.max((sliceInfoContent.match(/<plate\b/gi) || []).length, 1);
+  return { printTimeSeconds, plateCount };
+}
+
+function parseGcodeStats(gcodeContents) {
+  let filamentVolumeCm3 = 0;
+  let layerCount = 0;
+
+  for (const content of gcodeContents) {
+    const volumeMatch = content.match(/;\s*filament used \[cm3\]\s*=\s*([\d.]+)/);
+    if (volumeMatch) filamentVolumeCm3 += Number.parseFloat(volumeMatch[1]);
+
+    const layerMatch = content.match(/;\s*total layer number:\s*(\d+)/);
+    if (layerMatch) layerCount += Number.parseInt(layerMatch[1], 10);
+  }
+
+  return { filamentVolumeCm3, layerCount };
+}
+
+function extractPrintTimeSeconds(sliceInfoContent) {
+  return parseSliceMetadata(sliceInfoContent).printTimeSeconds;
 }
 
 function getMachineProfile(preset) {
   return MACHINE_PROFILE_MAP[preset] || DEFAULT_MACHINE_PROFILE;
+}
+
+function buildSlicerArgs({
+  machineProfile,
+  processProfile,
+  filamentProfile,
+  outputPath,
+  logPath,
+  modelPaths,
+}) {
+  return [
+    "--debug",
+    "2",
+    "--logfile",
+    logPath,
+    "--load-settings",
+    `${machineProfile};${processProfile}`,
+    "--load-filaments",
+    filamentProfile,
+    "--orient",
+    "1",
+    "--arrange",
+    "1",
+    "--slice",
+    "0",
+    "--export-3mf",
+    outputPath,
+    ...modelPaths,
+  ];
+}
+
+function archiveModelInputs(models) {
+  const zip = new AdmZip();
+  const used = new Set();
+
+  for (const model of models) {
+    const original = path.basename(model.originalFilename || model.path);
+    const ext = path.extname(original);
+    const stem = original.slice(0, original.length - ext.length);
+    let name = original;
+    let counter = 2;
+
+    while (used.has(name)) {
+      name = `${stem}_${counter}${ext}`;
+      counter += 1;
+    }
+
+    used.add(name);
+    zip.addLocalFile(model.path, "", name);
+  }
+
+  return zip.toBuffer();
 }
 
 /**
@@ -106,15 +181,20 @@ function getMachineProfile(preset) {
  */
 async function sliceModel(params) {
   const {
-    modelPath,
-    originalFilename,
-    inputMimeType,
+    models,
     material,
     preset,
     infillDensity,
     infillPattern,
     color,
   } = params;
+
+  const modelPaths = models.map((model) => model.path);
+  const isMultiModel = models.length > 1;
+  const primaryModel = models[0];
+  const displayName = isMultiModel
+    ? `${primaryModel.originalFilename} +${models.length - 1}`
+    : primaryModel.originalFilename || path.basename(primaryModel.path);
 
   await ensureDirectories();
 
@@ -166,26 +246,18 @@ async function sliceModel(params) {
   const output3mfPath = path.join(TEMP_DIR, `${jobId}.gcode.3mf`);
   const logPath = path.join(TEMP_DIR, `${jobId}.log`);
 
-  // Build OrcaSlicer command (no --datadir needed, profiles are standalone)
-  const args = [
-    "--debug",
-    "2",
-    "--logfile",
-    logPath,
-    "--load-settings",
-    `${machineProfile};${tempProcessProfile}`,
-    "--load-filaments",
+  // Build OrcaSlicer command (no --datadir needed, profiles are standalone).
+  // Every model path goes into ONE invocation: --arrange 1 lays them out the
+  // same way pressing "A" does in the GUI, spilling onto further plates when
+  // they do not fit a single bed.
+  const args = buildSlicerArgs({
+    machineProfile,
+    processProfile: tempProcessProfile,
     filamentProfile,
-    "--orient",
-    "1",
-    "--arrange",
-    "1",
-    "--slice",
-    "0",
-    "--export-3mf",
-    output3mfPath,
-    modelPath,
-  ];
+    outputPath: output3mfPath,
+    logPath,
+    modelPaths,
+  });
 
   console.log("Running OrcaSlicer:", ORCA_SLICER_PATH, args.join(" "));
 
@@ -196,7 +268,7 @@ async function sliceModel(params) {
   try {
     // Run OrcaSlicer CLI
     const { stdout, stderr } = await execFileAsync(ORCA_SLICER_PATH, args, {
-      timeout: 120000, // 2 minutes timeout
+      timeout: 300000, // 5 minutes: multi-model sets take longer
       windowsHide: true,
     });
 
@@ -208,26 +280,28 @@ async function sliceModel(params) {
       throw new Error("Slicing failed: output file not created");
     }
 
-    // Extract 3MF and parse metadata
+    // Extract 3MF and parse metadata. A set of models can be spread over
+    // several plates, so every plate gcode contributes to the totals.
     const zip = new AdmZip(output3mfPath);
     const sliceInfoEntry = zip.getEntry("Metadata/slice_info.config");
-    const gcodeEntry = zip.getEntry("Metadata/plate_1.gcode");
+    const gcodeEntries = zip
+      .getEntries()
+      .filter((entry) => /^Metadata\/plate_\d+\.gcode$/.test(entry.entryName));
 
-    if (!sliceInfoEntry || !gcodeEntry) {
+    if (!sliceInfoEntry || gcodeEntries.length === 0) {
       throw new Error("Required metadata not found in 3MF output");
     }
 
     const sliceInfoContent = sliceInfoEntry.getData().toString("utf8");
-    const gcodeContent = gcodeEntry.getData().toString("utf8");
-
-    // Extract print time (in seconds from prediction)
-    const printTimeSeconds = extractPrintTimeSeconds(sliceInfoContent);
-
-    // Extract filament volume from gcode comments
-    const volumeMatch = gcodeContent.match(
-      /;\s*filament used \[cm3\]\s*=\s*([\d.]+)/,
+    const gcodeContents = gcodeEntries.map((entry) =>
+      entry.getData().toString("utf8"),
     );
-    const filamentVolumeCm3 = volumeMatch ? parseFloat(volumeMatch[1]) : 0;
+
+    // Extract print time and plate count across every plate
+    const { printTimeSeconds, plateCount } =
+      parseSliceMetadata(sliceInfoContent);
+
+    const { filamentVolumeCm3, layerCount } = parseGcodeStats(gcodeContents);
 
     // Calculate weight from volume (PLA density = 1.24 g/cm³, PETG = 1.27 g/cm³)
     // Use material-specific density
@@ -237,10 +311,6 @@ async function sliceModel(params) {
     };
     const density = densityMap[material] || 1.24;
     const weightGram = filamentVolumeCm3 * density;
-
-    // Extract layer count
-    const layerMatch = gcodeContent.match(/;\s*total layer number:\s*(\d+)/);
-    const layerCount = layerMatch ? parseInt(layerMatch[1], 10) : 0;
 
     // Calculate price (Rp 450/gram only)
     const filamentCost = Math.ceil(weightGram * 450);
@@ -254,21 +324,35 @@ async function sliceModel(params) {
     // happens in `persistSliceJob` after payment verification.
     const inputExt =
       path
-        .extname(originalFilename || path.basename(modelPath))
+        .extname(primaryModel.originalFilename || primaryModel.path)
         .toLowerCase() || ".stl";
-    inputStoragePath = path.join(STORAGE_UPLOADS_DIR, `${jobId}${inputExt}`);
+    inputStoragePath = path.join(
+      STORAGE_UPLOADS_DIR,
+      isMultiModel ? `${jobId}.zip` : `${jobId}${inputExt}`,
+    );
     outputStoragePath = path.join(STORAGE_SLICED_DIR, `${jobId}.gcode.3mf`);
     metaPath = path.join(STORAGE_SLICED_DIR, `${jobId}.meta.json`);
 
-    await renameAsync(modelPath, inputStoragePath);
+    if (isMultiModel) {
+      // Several originals, one BYTEA column: archive them together.
+      await writeFileAsync(inputStoragePath, archiveModelInputs(models));
+      await Promise.allSettled(models.map((model) => unlinkAsync(model.path)));
+    } else {
+      await renameAsync(primaryModel.path, inputStoragePath);
+    }
     await renameAsync(output3mfPath, outputStoragePath);
 
     const meta = {
       jobId,
-      originalFilename: originalFilename || path.basename(modelPath),
-      inputMimeType: inputMimeType || "application/octet-stream",
+      originalFilename: displayName,
+      inputMimeType: isMultiModel
+        ? "application/zip"
+        : primaryModel.mimeType || "application/octet-stream",
       inputStoragePath,
       outputStoragePath,
+      modelCount: models.length,
+      plateCount,
+      modelFilenames: models.map((model) => model.originalFilename),
       material,
       preset,
       infillDensity,
@@ -292,6 +376,8 @@ async function sliceModel(params) {
 
     return {
       jobId,
+      modelCount: models.length,
+      plateCount,
       weightGram: Math.round(weightGram * 100) / 100,
       layerCount,
       printTimeSeconds,
@@ -319,7 +405,7 @@ async function sliceModel(params) {
       tempProcessProfile,
       output3mfPath,
       logPath,
-      modelPath,
+      ...modelPaths,
       inputStoragePath,
       outputStoragePath,
       metaPath,
@@ -363,8 +449,9 @@ async function persistSliceJob(jobId, userId, orderId) {
        id, user_id, order_id, original_filename, input_mime_type, input_file,
        output_filename, output_mime_type, output_file, material, preset,
        infill, pattern, color, estimated_cost, estimated_time_seconds,
-       estimated_time_minutes, filament_used, layer_count
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
+       estimated_time_minutes, filament_used, layer_count, model_count,
+       plate_count
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)`,
     [
       jobId,
       userId,
@@ -385,6 +472,8 @@ async function persistSliceJob(jobId, userId, orderId) {
       meta.printTimeMinutes,
       meta.weightGram,
       meta.layerCount,
+      meta.modelCount || 1,
+      meta.plateCount || 1,
     ],
   );
 
@@ -400,6 +489,10 @@ async function persistSliceJob(jobId, userId, orderId) {
 
 module.exports = {
   extractPrintTimeSeconds,
+  parseSliceMetadata,
+  parseGcodeStats,
+  buildSlicerArgs,
+  archiveModelInputs,
   formatPrintTime,
   sliceModel,
   persistSliceJob,
