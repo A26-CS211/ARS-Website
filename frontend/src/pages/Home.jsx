@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { Pill, SectionTitle, Metric, ServiceCard } from "../components/ui/index.jsx";
 import { Link } from "react-router-dom";
@@ -8,10 +9,194 @@ import {
   CheckCircle2,
   Gauge,
   Layers3,
+  Loader2,
   Printer,
+  Search,
   Server,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
+import api from "../lib/api.js";
+
+function ProductRecommender() {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const [trending, setTrending] = useState([]);
+  const [trendingLoading, setTrendingLoading] = useState(true);
+  const [trendingError, setTrendingError] = useState(null);
+
+  async function handleSearch(e) {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed || loading) return;
+
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.post("/ai/recommend/3d", { query: trimmed, top_k: 4 });
+      setResults(res.data?.data?.recommendations || []);
+    } catch (err) {
+      setError(err.response?.data?.error || "Gagal mengambil rekomendasi.");
+      setResults([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function loadTrending() {
+    try {
+      setTrendingLoading(true);
+      const res = await api.get("/ai/recommend/3d/trending", { params: { top_k: 8 } });
+      setTrending(res.data?.data?.recommendations || []);
+    } catch (err) {
+      setTrendingError(err.response?.data?.error || "Gagal memuat produk trending.");
+    } finally {
+      setTrendingLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadTrending();
+  }, []);
+
+  function ProductCard({ item }) {
+    return (
+      <article
+        className="group rounded-xl border border-slate-200 bg-white p-4 transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-card flex flex-col justify-between"
+      >
+        <div>
+          {item.thumbnail_url ? (
+            <div className="aspect-square mb-3 rounded-lg bg-slate-100 overflow-hidden">
+              <img
+                src={item.thumbnail_url}
+                alt={item.title}
+                className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                loading="lazy"
+              />
+            </div>
+          ) : (
+            <div className="aspect-square mb-3 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400">
+              <Printer size={32} />
+            </div>
+          )}
+          <div className="flex items-start justify-between gap-2">
+            <Pill color={item.recommended_material?.toLowerCase().includes("petg") ? "amber" : "blue"}>
+              {item.recommended_material || "PLA"}
+            </Pill>
+            <span className="font-mono text-[10px] text-slate-400">{item.trend_tier}</span>
+          </div>
+          <h3 className="mt-2 font-display text-sm font-bold text-slate-900 line-clamp-2">{item.title}</h3>
+          <p className="mt-1 text-[11px] text-slate-500">{item.category}</p>
+        </div>
+        <div className="mt-4 border-t border-slate-100 pt-3">
+          <div className="flex items-center justify-between">
+            <p className="font-mono text-sm font-bold text-slate-900">
+              Rp{item.est_price_idr?.toLocaleString("id-ID") || "0"}
+            </p>
+            <span className="font-mono text-[10px] font-bold text-blue-600">
+              {Math.round((item.similarity_score || 0) * 100)}% match
+            </span>
+          </div>
+          <p className="mt-1 text-[10px] text-slate-400">Filamen: ~{item.est_filament_gram?.toFixed(1)}g</p>
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 border-t border-slate-200" aria-labelledby="recommender-heading">
+      <SectionTitle
+        eyebrow="AI PRODUCT DISCOVERY"
+        id="recommender-heading"
+        title="Temukan produk 3D printing yang cocok."
+      />
+      <p className="-mt-3 mb-6 max-w-2xl text-sm leading-6 text-slate-500">
+        Ketik kebutuhan Anda (contoh: fidget spinner, bracket server, pot), AI akan merekomendasikan desain dari katalog ter-indeks.
+      </p>
+
+      <div className="mx-auto max-w-3xl">
+        <form onSubmit={handleSearch} className="flex gap-3 mb-8">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Ketik kata kunci (contoh: fidget spinner, bracket server, gyro)..."
+            className="min-w-0 flex-1 rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+          />
+          <button
+            type="submit"
+            disabled={loading || !query.trim()}
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                Mencari...
+              </>
+            ) : (
+              <>
+                <Search size={16} />
+                Cari Produk
+              </>
+            )}
+          </button>
+        </form>
+
+        {error && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+            {error}
+          </div>
+        )}
+
+        {results.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {results.map((item) => <ProductCard key={item.design_id} item={item} />)}
+          </div>
+        )}
+
+        {!loading && results.length === 0 && !error && query && (
+          <div className="text-center py-8 text-slate-500">
+            <Sparkles size={32} className="mx-auto mb-2 text-slate-300" />
+            <p>Tidak ada produk cocok untuk "{query}". Coba kata kunci lain.</p>
+          </div>
+        )}
+
+        <div className="mt-12 pt-8 border-t border-slate-200">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-display text-lg font-bold text-slate-900">Trending Minggu Ini</h3>
+            <span className="font-mono text-[10px] text-slate-400">Berdasarkan popularitas download & like</span>
+          </div>
+          {trendingLoading ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((i) => (
+                <article key={i} className="rounded-xl border border-slate-200 bg-white p-4 animate-pulse">
+                  <div className="aspect-square mb-3 rounded-lg bg-slate-100" />
+                  <div className="h-4 bg-slate-200 rounded w-3/4 mb-2" />
+                  <div className="h-3 bg-slate-200 rounded w-1/2" />
+                </article>
+              ))}
+            </div>
+          ) : trendingError ? (
+            <div className="text-center py-8 text-slate-500">
+              <p>{trendingError}</p>
+            </div>
+          ) : trending.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {trending.map((item) => <ProductCard key={item.design_id} item={item} />)}
+            </div>
+          ) : (
+            <div className="text-center py-8 text-slate-500">
+              <Sparkles size={32} className="mx-auto mb-2 text-slate-300" />
+              <p>Belum ada data trending.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   return (
@@ -161,6 +346,7 @@ export default function Home() {
           />
         </div>
       </section>
+      <ProductRecommender />
       <section className="border-y border-slate-200 bg-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:px-8">
           <div>

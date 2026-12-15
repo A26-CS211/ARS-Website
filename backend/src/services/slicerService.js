@@ -16,7 +16,7 @@ const mkdirAsync = promisify(fs.mkdir);
 const ORCA_SLICER_PATH =
   process.platform === "win32"
     ? "C:\\Program Files\\OrcaSlicer\\orca-slicer.exe"
-    : "orca-slicer"; // Linux will use xvfb-run wrapper
+    : "usr/local/bin/orca-slicer"; // Adjust for Linux/macOS if needed
 
 const PROFILES_DIR = path.join(__dirname, "../../profiles");
 const TEMP_DIR = path.join(__dirname, "../../temp");
