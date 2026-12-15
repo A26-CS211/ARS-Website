@@ -12,7 +12,17 @@ const app = express();
 const PORT = 5000;
 
 // Middleware
-app.use(cors());
+app.use(
+  cors({
+    origin: [
+      "https://andalanrapisejahtera.com",
+      "http://localhost:5173",
+      "http://localhost:80",
+      "http://192.168.90.151:80",
+      "http://192.168.90.151",
+    ],
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -25,7 +35,7 @@ admin.initializeApp({
 });
 
 // Static files
-app.use('/uploads', express.static('uploads'));
+app.use("/uploads", express.static("uploads"));
 
 // Routes
 app.use("/api/v1", v1Routes);

@@ -17,3 +17,5 @@ Thumbs.db
 backend/storage/
 backend/temp/
 backend/result.json
+
+.venv

@@ -1,14 +1,40 @@
 import { useState } from "react";
-import { ArrowRight, Cpu, Headphones, MessageCircle } from "lucide-react";
+import { ArrowRight, Cpu, Headphones, Loader2, MessageCircle } from "lucide-react";
 import { Layout } from "../components/layout/AppLayout.jsx";
 import { PageHeading, Pill } from "../components/ui/index.jsx";
 import { WHATSAPP_URL } from "../app/constants.js";
+import api from "../lib/api.js";
+import ReactMarkdown from "react-markdown";
 
 const suggestionPrompts = [
   "Rekomendasi konfigurasi server 4U",
   "Pola infill untuk braket server",
   "Apa saja yang perlu disiapkan untuk onsite?",
 ];
+
+function MessageContent({ message }) {
+  if (message.role === "user") {
+    return <span>{message.text}</span>;
+  }
+  return (
+    <div className="prose prose-sm max-w-none text-slate-700">
+      <ReactMarkdown
+        components={{
+          p: ({ children, ...props }) => <p {...props} className="mb-2 last:mb-0">{children}</p>,
+          strong: ({ children }) => <strong className="font-bold">{children}</strong>,
+          em: ({ children }) => <em className="italic">{children}</em>,
+          code: ({ children }) => <code className="bg-slate-100 px-1.5 py-0.5 rounded text-sm font-mono">{children}</code>,
+          pre: ({ children }) => <pre className="bg-slate-900 text-slate-100 p-3 rounded-lg overflow-x-auto text-sm"><code>{children.props.children}</code></pre>,
+          ul: ({ children }) => <ul className="list-disc list-inside space-y-1 mb-2">{children}</ul>,
+          ol: ({ children }) => <ol className="list-decimal list-inside space-y-1 mb-2">{children}</ol>,
+          a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline hover:text-blue-700">{children}</a>,
+        }}
+      >
+        {message.text}
+      </ReactMarkdown>
+    </div>
+  );
+}
 
 export default function Consultation() {
   const [messages, setMessages] = useState([
@@ -18,32 +44,39 @@ export default function Consultation() {
     },
   ]);
   const [draft, setDraft] = useState("");
-  const replies = [
-    "Untuk server 4U, ruang lingkup dapat mencakup pemasangan rackmount, cable management, instalasi Linux headless, konfigurasi software RAID, dan uji termal. Biaya dasar racking 4U adalah Rp 450.000 per kunjungan. Seluruh hardware disediakan oleh klien.",
-    "Untuk braket server, rekomendasi awal adalah material PETG atau PETG-CF dengan pola Gyroid 40% dan preset 0.20mm Standard @BBL P2S. Parameter akhir perlu disesuaikan dengan geometri dan beban aktual.",
-    "Siapkan server dan seluruh komponennya, akses lokasi, kebutuhan sistem operasi dan jaringan, serta jadwal kunjungan. Tim ARS tidak menyediakan atau menjual hardware.",
-  ];
-  function send(text = draft) {
-    if (!text.trim() || messages.filter((m) => m.role === "user").length >= 5) return;
-    const reply = /braket|infill|cetak|3d/i.test(text)
-      ? replies[1]
-      : /siap|persiap|onsite/i.test(text)
-        ? replies[2]
-        : replies[0];
-    setMessages((current) => [
-      ...current,
-      { role: "user", text: text.trim() },
-      { role: "ars", text: reply },
-    ]);
+  const [loading, setLoading] = useState(false);
+
+  async function send(text = draft) {
+    const trimmed = text.trim();
+    if (!trimmed || loading || messages.filter((m) => m.role === "user").length >= 10) return;
+
     setDraft("");
+    setMessages((current) => [...current, { role: "user", text: trimmed }]);
+    setLoading(true);
+
+    try {
+      const res = await api.post("/ai/chat", { message: trimmed });
+      const replyText = res.data?.data?.reply || "Maaf, tidak ada respons dari AI.";
+      setMessages((current) => [...current, { role: "ars", text: replyText }]);
+    } catch (err) {
+      const errorMsg = err.response?.data?.error || "Gagal terhubung ke asisten AI.";
+      setMessages((current) => [
+        ...current,
+        { role: "ars", text: `[Error] ${errorMsg}` },
+      ]);
+    } finally {
+      setLoading(false);
+    }
   }
-  const limitReached = messages.filter((m) => m.role === "user").length >= 5;
+
+  const limitReached = messages.filter((m) => m.role === "user").length >= 10;
   return (
     <Layout>
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
         <PageHeading
           title="Konsultasi teknis"
-          description="Tanya-jawab awal untuk layanan server onsite dan cetak 3D. Jawaban di halaman ini contoh antarmuka, belum terhubung ke layanan AI."
+          eyebrow="ARS TECHNICAL DESK · LIVE AI"
+          description="Alur konsultasi interaktif dengan ARS Technical Assistant untuk layanan server onsite dan fabrikasi presisi."
           icon={MessageCircle}
         />
         <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
@@ -57,11 +90,11 @@ export default function Consultation() {
                   <h2 className="font-display text-sm font-bold tracking-tight text-slate-950">
                     Asisten teknis ARS
                   </h2>
-                  <p className="mt-0.5 font-mono text-[10px] text-emerald-600">Mode preview</p>
+                  <p className="mt-0.5 font-mono text-[10px] text-emerald-600">● AI CONNECTED</p>
                 </div>
               </div>
               <Pill color="slate">
-                {Math.max(0, 5 - messages.filter((m) => m.role === "user").length)} giliran
+                {Math.max(0, 10 - messages.filter((m) => m.role === "user").length)} giliran
               </Pill>
             </div>
             <div className="flex min-h-[380px] flex-col gap-4 bg-slate-50/70 p-4 sm:p-6">
@@ -70,15 +103,21 @@ export default function Consultation() {
                   key={i}
                   className={`max-w-[88%] rounded-[4px] px-4 py-3 text-sm leading-6 ${message.role === "user" ? "ml-auto bg-blue-600 text-white" : "border border-slate-200 bg-white text-slate-700"}`}
                 >
-                  <span className="mb-1 block font-mono text-[10px] opacity-60">
-                    {message.role === "user" ? "Anda" : "ARS · demo"}
+                  <span className="mb-1 block font-mono text-[9px] font-bold uppercase tracking-wider opacity-60">
+                    {message.role === "user" ? "Anda" : "ARS ASSISTANT"}
                   </span>
-                  {message.text}
+                  <MessageContent message={message} />
                 </div>
               ))}
+              {loading && (
+                <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500 w-fit">
+                  <Loader2 size={16} className="animate-spin text-blue-600" />
+                  Sedang memproses...
+                </div>
+              )}
               {limitReached && (
                 <div className="rounded-[4px] border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                  <b>Batas preview tercapai.</b> Hubungi ARS lewat WhatsApp untuk melanjutkan.
+                  <b>Batas sesi tercapai.</b> Hubungi tim dispatch untuk diskusi lanjutan.
                   <a
                     className="mt-3 inline-flex items-center gap-2 font-bold text-amber-900 underline"
                     href={`${WHATSAPP_URL}?text=Halo%20Tim%20Dispatch%20ARS%2C%20saya%20ingin%20melanjutkan%20konsultasi`}
@@ -96,13 +135,13 @@ export default function Consultation() {
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && send()}
-                  disabled={limitReached}
+                  disabled={limitReached || loading}
                   placeholder="Tulis kebutuhan teknis Anda..."
                   className="min-w-0 flex-1 rounded-[4px] border border-slate-200 px-3 py-3 text-sm outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600/30 disabled:bg-slate-100"
                 />
                 <button
                   onClick={() => send()}
-                  disabled={limitReached || !draft.trim()}
+                  disabled={limitReached || loading || !draft.trim()}
                   className="btn-industrial inline-flex items-center gap-2 rounded-[4px] bg-blue-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Kirim <ArrowRight size={15} />
