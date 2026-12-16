@@ -1,5 +1,7 @@
 # ARS — Platform Digital PT Andalan Rapi Sejahtera
 
+**Website:** [andalanrapisejahtera.com](https://andalanrapisejahtera.com/)
+
 Platform web untuk membantu pelanggan ARS memesan fabrikasi komponen 3D khusus dan layanan rekayasa server onsite. Proyek ini berfokus pada satu kebutuhan yang jelas: **pelanggan, termasuk UMKM dan prototyper, memerlukan estimasi awal biaya dan waktu cetak 3D yang transparan sebelum mengajukan pesanan, tanpa proses konsultasi manual yang berulang.**
 
 Website menyatukan kalkulator 3D slicing dan chatbot konsultasi teknis, lalu menghubungkan hasilnya ke katalog, keranjang, dan alur pemesanan.
@@ -58,7 +60,7 @@ Endpoint utama meliputi `/api/v1/slice`, `/api/v1/ai/chat`, `/api/v1/ai/recommen
 
 Antarmuka menggunakan palet kobalt dan amber, tipografi **Space Grotesk**, **IBM Plex Sans**, dan **IBM Plex Mono**, serta mendukung tema terang/gelap dan `prefers-reduced-motion`. Detail sistem desain tersedia di [`frontend/DESIGN.md`](frontend/DESIGN.md). Mockup/prototipe yang dibuat sebelum pengembangan dan persetujuan kontrak API lintas tim belum ditautkan di repository; tambahkan artefak atau catatan persetujuannya agar dapat diverifikasi.
 
-Repository ini dikelola di GitHub. **URL aplikasi publik belum tercantum di repository ini.** Agar pengguna dapat mengakses website melalui browser, termasuk ponsel, deploy frontend dan backend ke layanan hosting, konfigurasi database serta layanan AI, lalu tambahkan URL produksi di bagian ini setelah deployment berhasil.
+Repository ini dikelola di GitHub. Website publik: **[https://andalanrapisejahtera.com/](https://andalanrapisejahtera.com/)**. Pastikan frontend dan backend, database, serta layanan AI tetap terkonfigurasi pada lingkungan produksi agar fitur lengkap dapat digunakan melalui browser desktop maupun ponsel.
 
 ## Struktur proyek
 
