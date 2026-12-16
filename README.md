@@ -1,122 +1,124 @@
-# ARS — PT Andalan Rapi Sejahtera
+# ARS — Platform Digital PT Andalan Rapi Sejahtera
 
-Website **ARS Precision Engineering & IT Operations** menggunakan React/Vite di frontend dan Express di backend. Situs statis lama disimpan di `html_archive/` sebagai referensi saja.
+Platform web untuk memperkenalkan dan mengelola layanan **rekayasa server onsite** serta **fabrikasi komponen presisi dengan cetak 3D**. Proyek ini membantu usaha jasa dan produksi seperti ARS menjangkau pelanggan secara digital, menyederhanakan konsultasi dan pemesanan, serta memberi gambaran awal biaya dan proses sebelum pekerjaan dimulai.
 
-Layanan yang ditawarkan: cetak 3D (armada Bambu Lab P2S) dan instalasi server onsite (rack 1U–4U, Linux headless).
+## Latar belakang dan solusi
 
-## Struktur project
+Usaha kecil dan menengah di bidang jasa maupun produksi kerap menghadapi tantangan yang sama: informasi layanan tersebar, konsultasi dan pemesanan masih banyak dilakukan secara manual, dan pelanggan sulit memperkirakan kebutuhan serta biaya untuk pekerjaan khusus. ARS menjawab tantangan tersebut melalui satu website yang menyatukan informasi layanan, proses pemesanan, dan dukungan pelanggan.
+
+| Tantangan | Solusi pada platform |
+| --- | --- |
+| Pelanggan kesulitan menemukan informasi layanan dan cara pemesanan | Website responsif menampilkan layanan, katalog, dan alur pemesanan dalam satu tempat |
+| Permintaan komponen khusus membutuhkan spesifikasi dan estimasi awal | Fitur **3D Slicing** menerima model 3D dan menghitung estimasi biaya, waktu cetak, serta penggunaan filamen berdasarkan konfigurasi |
+| Pertanyaan teknis berulang memperlambat konsultasi | **Chatbot konsultasi AI** membantu menjawab pertanyaan awal dan menyediakan jalur lanjutan melalui WhatsApp |
+| Status transaksi dan administrasi tersebar | Fitur akun, keranjang, checkout, pesanan, faktur, dan tiket menyatukan alur layanan digital |
+
+## Fitur utama
+
+### Website layanan dan pemesanan
+- Menampilkan layanan cetak 3D dan instalasi server onsite.
+- Menyediakan katalog, autentikasi pengguna, keranjang belanja, alamat, dan checkout.
+- Mendukung pengelolaan pesanan, faktur, serta tiket layanan.
+- Menggunakan tampilan responsif dengan pilihan tema terang dan gelap.
+
+### 3D Slicing Studio
+Pelanggan dapat mengunggah model **`.stl`** atau **`.3mf`**, lalu memilih material, preset cetak, warna, pola, dan densitas infill. Sistem meneruskan konfigurasi ke OrcaSlicer dan menampilkan estimasi biaya, waktu cetak, penggunaan filamen, serta informasi job. Fitur ini membantu pelanggan memahami kebutuhan produksi sebelum mengajukan pesanan.
+
+### Chatbot konsultasi
+Widget **ARS Tech Assistant** membantu pelanggan menyampaikan kebutuhan, seperti komponen yang ingin dicetak atau kebutuhan instalasi server, dan memperoleh respons awal secara daring. Jika konsultasi perlu dilanjutkan, pelanggan dapat beralih ke WhatsApp. Chatbot membutuhkan layanan AI yang dapat dijangkau backend melalui `AI_BASE_URL` (nilai bawaan: `http://localhost:8000`).
+
+## Teknologi
+
+- **Frontend:** React 18, Vite, Tailwind CSS, Three.js
+- **Backend:** Node.js, Express, dan PostgreSQL
+- **Autentikasi:** Firebase client dan Firebase Admin
+- **Pemrosesan model 3D:** OrcaSlicer
+- **Pengujian frontend:** Vitest dan Testing Library
+
+## Struktur proyek
 
 ```text
 .
-├─ backend/                    # Express API, CommonJS
-│  ├─ src/
-│  │  ├─ config/               # PostgreSQL, inisialisasi skema, seed
-│  │  ├─ modules/              # Route per fitur (auth, slicing, orders,
-│  │  │                         # invoice, ticket, catalog, cart, address,
-│  │  │                         # checkout) + agregator v1
-│  │  └─ server.js             # Entry point Express
-│  ├─ profiles/                # Profil slicing OrcaSlicer (JSON)
-│  ├─ storage/                 # File job sementara (gitignored)
+├─ backend/                    # Express API
+│  ├─ src/config/               # PostgreSQL, skema, dan seed
+│  ├─ src/modules/              # Fitur API: auth, AI, slicing, pesanan,
+│  │                            # katalog, checkout, faktur, dan tiket
+│  ├─ profiles/                 # Profil slicing OrcaSlicer
+│  └─ storage/                  # File job sementara (gitignored)
+├─ frontend/                   # React + Vite SPA
+│  ├─ src/app/                  # Routing dan konstanta global
+│  ├─ src/components/           # Komponen layout, UI, dan Three.js
+│  ├─ src/features/             # Komponen dan data per fitur
+│  ├─ src/pages/                # Halaman aplikasi
+│  ├─ src/styles/               # Tailwind dan token desain
+│  ├─ DESIGN.md                 # Sistem desain
 │  └─ .env.example
-├─ frontend/                   # React 18 + Vite SPA
-│  ├─ public/                  # Arsip gambar publik: ARS_Logo.png, ARS_Icon.png
-│  ├─ src/
-│  │  ├─ app/                  # Routing dan konstanta global
-│  │  ├─ components/
-│  │  │  ├─ layout/            # Header, footer, widget konsultasi
-│  │  │  ├─ three/             # Scene 3D hero (Three.js)
-│  │  │  └─ ui/                # Primitif UI, modal, theme toggle
-│  │  ├─ config/               # Firebase client, base URL API
-│  │  ├─ contexts/             # AuthContext, ThemeContext
-│  │  ├─ features/             # Komponen/data spesifik fitur
-│  │  ├─ lib/                  # Axios instance
-│  │  ├─ pages/                # Halaman yang dipetakan ke route
-│  │  ├─ styles/               # Tailwind + token desain
-│  │  └─ test/                 # Vitest + Testing Library
-│  ├─ DESIGN.md                # Sistem desain: token, tipografi, gerak
-│  ├─ index.html
-│  └─ .env.example
-├─ docs/                       # PRD, panduan operasional, catatan desain
-├─ html_archive/               # Situs statis lama (referensi saja)
-├─ package.json                # npm workspaces & root commands
-└─ package-lock.json           # shared workspace lockfile
+├─ docs/                       # PRD dan dokumentasi proyek
+├─ html_archive/               # Situs lama untuk referensi
+├─ package.json                # npm workspaces dan perintah root
+└─ package-lock.json
 ```
 
 ## Menjalankan secara lokal
 
-Install dependencies sekali dari root (npm workspaces):
+Pastikan PostgreSQL, Firebase, OrcaSlicer, dan layanan AI tersedia sesuai kebutuhan fitur yang akan dijalankan. Dari direktori root, pasang dependency workspace:
 
-```powershell
+```bash
 npm install
 ```
 
-Salin `frontend/.env.example` menjadi `frontend/.env` lalu isi konfigurasi Firebase. Salin `backend/.env.example` menjadi `backend/.env`, isi PostgreSQL, JWT, `FIREBASE_PROJECTID`, dan JSON `FIREBASE_SERVICE_ACCOUNT_KEY`, lalu jalankan backend dari root:
+Salin `frontend/.env.example` menjadi `frontend/.env` dan isi konfigurasi Firebase. Salin `backend/.env.example` menjadi `backend/.env`, lalu isi konfigurasi PostgreSQL, JWT, Firebase Project ID, serta kredensial Firebase Admin yang diperlukan.
 
-```powershell
+Jalankan backend dari root:
+
+```bash
 npm run dev:backend
 ```
 
-Jalankan frontend di terminal terpisah:
+Di terminal terpisah, jalankan frontend:
 
-```powershell
+```bash
 npm run dev:frontend
 ```
 
-Frontend berjalan di `http://localhost:5173`. File `.env` berisi rahasia dan tidak boleh di-commit.
+Frontend berjalan di `http://localhost:5173`. Backend menggunakan port `5000`; nilai `PORT` pada `.env` saat ini belum digunakan. File `.env` berisi konfigurasi sensitif dan tidak boleh di-commit.
 
-Catatan backend:
+### Catatan operasional
 
-- Port `5000` masih hard-coded di `backend/src/server.js`; nilai `PORT` di `.env` belum dipakai.
-- PostgreSQL harus dapat diakses dan kredensial Firebase Admin valid, karena skema, akun admin awal, dan katalog diinisialisasi saat server mulai.
-- Endpoint API dipasang di bawah prefiks `/api/v1`. Pemotongan model memanggil OrcaSlicer di path tetap `C:\Program Files\OrcaSlicer\orca-slicer.exe` (`orca-slicer` di Linux), jadi fitur slicing tidak berjalan tanpa binary tersebut.
+- Backend memerlukan PostgreSQL dan kredensial Firebase Admin yang valid. Skema, akun admin awal, dan katalog diinisialisasi saat server dimulai.
+- Endpoint API menggunakan prefiks `/api/v1`; endpoint yang dilindungi memerlukan Bearer token.
+- Fitur slicing memerlukan binary OrcaSlicer. Lokasi yang digunakan saat ini adalah `C:\Program Files\OrcaSlicer\orca-slicer.exe` pada Windows atau `orca-slicer` pada Linux.
+- Fitur chatbot memerlukan layanan AI yang sesuai dan dapat diakses melalui `AI_BASE_URL`.
+- File job dan file sementara di `backend/storage/` serta `backend/temp/` tidak boleh di-commit.
 
-### Pemeriksaan API dasar
+## Pemeriksaan
 
-Dengan backend berjalan:
+Dengan backend berjalan, periksa health endpoint dan katalog:
 
-```powershell
-Invoke-RestMethod http://localhost:5000/health
-Invoke-RestMethod http://localhost:5000/api/v1/catalog
+```bash
+curl http://localhost:5000/health
+curl http://localhost:5000/api/v1/catalog
 ```
 
-Modul API aktif: `/api/v1/auth`, `/api/v1/slice` (buat job), `/api/v1/slices` (ambil file job), `/api/v1/orders`, `/api/v1/invoices`, `/api/v1/tickets`, `/api/v1/catalog`, `/api/v1/cart`, `/api/v1/addresses`, dan `/api/v1/checkout`. Endpoint yang membutuhkan autentikasi harus dipanggil dengan Bearer token.
+Jalankan tes dan build frontend dari root:
 
-## Pemeriksaan frontend
-
-Jalankan dari root:
-
-```powershell
+```bash
 npm test
 npm run build
 ```
 
-`npm test` menjalankan 46 tes di 13 file (Vitest + Testing Library). Backend belum memiliki tes otomatis.
+Suite frontend menggunakan Vitest dan Testing Library. Backend belum memiliki suite tes otomatis yang menyeluruh. Pemeriksaan `npm run lint` dan `npm run format:check` masih memiliki temuan pada sejumlah file lama; periksa hasil terbaru sebelum menjadikannya gate rilis.
 
-`npm run lint` dan `npm run format:check` saat ini **belum bersih** dan bukan gate rilis: lint masih melaporkan `react-hooks/set-state-in-effect` serta variabel tak terpakai di beberapa halaman lama, dan repo belum diformat Prettier. Perbaiki hanya pada file yang sedang disentuh.
+## Desain dan prinsip bisnis
 
-## Desain dan tema
+Antarmuka menggunakan palet kobalt dan amber, dengan **Space Grotesk** untuk display, **IBM Plex Sans** untuk teks, dan **IBM Plex Mono** untuk data. Detail token dan gerak tersedia di [`frontend/DESIGN.md`](frontend/DESIGN.md). Animasi mengikuti preferensi `prefers-reduced-motion`.
 
-Antarmuka memakai satu sistem desain industri: palet kobalt/amber yang diturunkan dari logo, tipografi Space Grotesk (display), IBM Plex Sans (body), dan IBM Plex Mono (data). Detail lengkap ada di [`frontend/DESIGN.md`](frontend/DESIGN.md).
+Prinsip layanan yang dijaga dalam produk:
 
-- `frontend/src/styles/styles.css` memetakan utilitas Tailwind (`bg-white`, `text-slate-*`, `bg-blue-600`, `border-slate-200`, dll.) ke CSS variable, sehingga mode terang/gelap berganti tanpa menulis ulang tiap halaman.
-- Tema disimpan di `ThemeContext` dan diterapkan lewat atribut `data-theme` pada `<html>`; kanvas 3D memantau atribut ini agar ikut berganti warna.
-- Token gerak: `--motion-fast` (120 ms), `--motion-med` (200 ms), `--ease-industrial`. Semua animasi dimatikan atau disederhanakan di bawah `prefers-reduced-motion`.
-- Aset merek: `frontend/public/ARS_Logo.png` (wordmark) dan `frontend/public/ARS_Icon.png` (ikon favicon persegi).
+- Pelanggan menyediakan sendiri hardware server; ARS menyediakan jasa dan fabrikasi komponen sesuai layanan.
+- Fokus layanan server pada infrastruktur onsite, on-premise, dan bare-metal.
+- Estimasi dan biaya disampaikan secara transparan, tanpa kode promo atau diskon palsu.
+- Status pekerjaan menggunakan informasi dan telemetri digital; dashboard tidak menampilkan live camera.
+- Aplikasi aktif berada di `frontend/`; `html_archive/` hanya dipertahankan sebagai referensi.
 
-## Aturan struktur
-
-- `frontend/src/pages/` berisi komposisi halaman; komponen yang spesifik fitur berada di `features/<fitur>/`.
-- `frontend/src/components/` hanya untuk komponen bersama lintas fitur.
-- `backend/src/modules/<fitur>/` mengelompokkan implementasi API per fitur.
-- Skema dan seed database dibuat di `backend/src/config/init.js` saat server mulai; tambahkan tabel/kolom di sana.
-- `html_archive/` hanya untuk referensi; perubahan pada aplikasi aktif dilakukan di `frontend/`.
-- Jangan commit isi `backend/storage/` atau `backend/temp/`.
-
-## Business constraints (dari `docs/PRD.md`)
-
-- Tanpa pengadaan hardware: klien menyediakan seluruh komponen.
-- Zero public cloud: fokus on-premise / bare-metal.
-- Tanpa live camera: status diverifikasi via telemetri sensor digital.
-- Tanpa kode promo / diskon palsu.
-- Tipografi: `Space Grotesk` (display), `IBM Plex Sans` (body), `IBM Plex Mono` (data/telemetri). Tidak menggunakan Inter.
-
+Informasi produk, batasan bisnis, dan kebutuhan fungsional lebih lengkap tersedia di [`docs/PRD.md`](docs/PRD.md).
