@@ -16,7 +16,7 @@ const mkdirAsync = promisify(fs.mkdir);
 const ORCA_SLICER_PATH =
   process.platform === "win32"
     ? "C:\\Program Files\\OrcaSlicer\\orca-slicer.exe"
-    : "usr/local/bin/orca-slicer"; // Adjust for Linux/macOS if needed
+    : "/usr/local/bin/orca-slicer"; // Adjust for Linux/macOS if needed
 
 const PROFILES_DIR = path.join(__dirname, "../../profiles");
 const TEMP_DIR = path.join(__dirname, "../../temp");
@@ -93,7 +93,10 @@ function parseSliceMetadata(sliceInfoContent) {
     throw new Error("OrcaSlicer tidak menghasilkan estimasi waktu printing");
   }
 
-  const plateCount = Math.max((sliceInfoContent.match(/<plate\b/gi) || []).length, 1);
+  const plateCount = Math.max(
+    (sliceInfoContent.match(/<plate\b/gi) || []).length,
+    1,
+  );
   return { printTimeSeconds, plateCount };
 }
 
@@ -102,7 +105,9 @@ function parseGcodeStats(gcodeContents) {
   let layerCount = 0;
 
   for (const content of gcodeContents) {
-    const volumeMatch = content.match(/;\s*filament used \[cm3\]\s*=\s*([\d.]+)/);
+    const volumeMatch = content.match(
+      /;\s*filament used \[cm3\]\s*=\s*([\d.]+)/,
+    );
     if (volumeMatch) filamentVolumeCm3 += Number.parseFloat(volumeMatch[1]);
 
     const layerMatch = content.match(/;\s*total layer number:\s*(\d+)/);
@@ -180,14 +185,8 @@ function archiveModelInputs(models) {
  * `slice_jobs` via `persistSliceJob` after the order has been paid.
  */
 async function sliceModel(params) {
-  const {
-    models,
-    material,
-    preset,
-    infillDensity,
-    infillPattern,
-    color,
-  } = params;
+  const { models, material, preset, infillDensity, infillPattern, color } =
+    params;
 
   const modelPaths = models.map((model) => model.path);
   const isMultiModel = models.length > 1;
