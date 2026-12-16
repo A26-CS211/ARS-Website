@@ -1,39 +1,64 @@
 # ARS — Platform Digital PT Andalan Rapi Sejahtera
 
-Platform web untuk memperkenalkan dan mengelola layanan **rekayasa server onsite** serta **fabrikasi komponen presisi dengan cetak 3D**. Proyek ini membantu usaha jasa dan produksi seperti ARS menjangkau pelanggan secara digital, menyederhanakan konsultasi dan pemesanan, serta memberi gambaran awal biaya dan proses sebelum pekerjaan dimulai.
+Platform web untuk membantu pelanggan ARS memesan fabrikasi komponen 3D khusus dan layanan rekayasa server onsite. Proyek ini berfokus pada satu kebutuhan yang jelas: **pelanggan, termasuk UMKM dan prototyper, memerlukan estimasi awal biaya dan waktu cetak 3D yang transparan sebelum mengajukan pesanan, tanpa proses konsultasi manual yang berulang.**
 
-## Latar belakang dan solusi
+Website menyatukan kalkulator 3D slicing dan chatbot konsultasi teknis, lalu menghubungkan hasilnya ke katalog, keranjang, dan alur pemesanan.
 
-Usaha kecil dan menengah di bidang jasa maupun produksi kerap menghadapi tantangan yang sama: informasi layanan tersebar, konsultasi dan pemesanan masih banyak dilakukan secara manual, dan pelanggan sulit memperkirakan kebutuhan serta biaya untuk pekerjaan khusus. ARS menjawab tantangan tersebut melalui satu website yang menyatukan informasi layanan, proses pemesanan, dan dukungan pelanggan.
+## Pengguna dan masalah yang diselesaikan
 
-| Tantangan | Solusi pada platform |
-| --- | --- |
-| Pelanggan kesulitan menemukan informasi layanan dan cara pemesanan | Website responsif menampilkan layanan, katalog, dan alur pemesanan dalam satu tempat |
-| Permintaan komponen khusus membutuhkan spesifikasi dan estimasi awal | Fitur **3D Slicing** menerima model 3D dan menghitung estimasi biaya, waktu cetak, serta penggunaan filamen berdasarkan konfigurasi |
-| Pertanyaan teknis berulang memperlambat konsultasi | **Chatbot konsultasi AI** membantu menjawab pertanyaan awal dan menyediakan jalur lanjutan melalui WhatsApp |
-| Status transaksi dan administrasi tersebar | Fitur akun, keranjang, checkout, pesanan, faktur, dan tiket menyatukan alur layanan digital |
+**Pengguna utama:** pelanggan usaha kecil/menengah, engineer, dan prototyper yang membutuhkan komponen cetak 3D sesuai desain, namun belum memiliki printer atau keahlian mengoperasikan slicer.
+
+**Masalah:** sebelum memesan, pelanggan sulit mengetahui pengaruh material dan konfigurasi terhadap biaya serta waktu cetak. Pertanyaan teknis juga sering perlu dijawab satu per satu oleh tim usaha.
+
+**Solusi:** pelanggan mengunggah model, mengatur parameter cetak, dan menerima estimasi dari hasil OrcaSlicer. Chatbot membantu menjawab pertanyaan awal; hasil slicing dapat diteruskan ke keranjang untuk melanjutkan pemesanan.
 
 ## Fitur utama
 
-### Website layanan dan pemesanan
-- Menampilkan layanan cetak 3D dan instalasi server onsite.
-- Menyediakan katalog, autentikasi pengguna, keranjang belanja, alamat, dan checkout.
-- Mendukung pengelolaan pesanan, faktur, serta tiket layanan.
-- Menggunakan tampilan responsif dengan pilihan tema terang dan gelap.
+### 1. Kalkulator 3D Slicing
+- Unggah hingga 10 model **`.stl`** atau **`.3mf`** dan lihat pratinjau model.
+- Atur material, warna, preset layer, pola infill, serta densitas infill.
+- Backend menjalankan OrcaSlicer dan mengembalikan estimasi biaya, waktu cetak, penggunaan filamen, jumlah model, dan jumlah plate.
+- Tambahkan konfigurasi yang sudah dihitung ke keranjang untuk meneruskan pemesanan.
 
-### 3D Slicing Studio
-Pelanggan dapat mengunggah model **`.stl`** atau **`.3mf`**, lalu memilih material, preset cetak, warna, pola, dan densitas infill. Sistem meneruskan konfigurasi ke OrcaSlicer dan menampilkan estimasi biaya, waktu cetak, penggunaan filamen, serta informasi job. Fitur ini membantu pelanggan memahami kebutuhan produksi sebelum mengajukan pesanan.
+### 2. Chatbot konsultasi teknis
+- **ARS Tech Assistant** membantu pertanyaan awal seputar fabrikasi 3D dan kebutuhan server onsite.
+- Pengguna dapat memulai dari contoh pertanyaan, melihat status saat balasan sedang diproses, dan menerima jawaban dari layanan AI.
+- Jika layanan AI gagal, antarmuka menampilkan pesan kegagalan. Pengguna juga dapat meneruskan konsultasi ke WhatsApp.
 
-### Chatbot konsultasi
-Widget **ARS Tech Assistant** membantu pelanggan menyampaikan kebutuhan, seperti komponen yang ingin dicetak atau kebutuhan instalasi server, dan memperoleh respons awal secara daring. Jika konsultasi perlu dilanjutkan, pelanggan dapat beralih ke WhatsApp. Chatbot membutuhkan layanan AI yang dapat dijangkau backend melalui `AI_BASE_URL` (nilai bawaan: `http://localhost:8000`).
+### Fitur pendukung
+Katalog, autentikasi, keranjang, checkout, pesanan, faktur, dan tiket layanan mendukung proses bisnis setelah pelanggan memperoleh informasi atau estimasi. Halaman utama juga menampilkan rekomendasi dan tren desain 3D dari layanan Data Science.
 
-## Teknologi
+## Alur penggunaan
 
-- **Frontend:** React 18, Vite, Tailwind CSS, Three.js
-- **Backend:** Node.js, Express, dan PostgreSQL
-- **Autentikasi:** Firebase client dan Firebase Admin
-- **Pemrosesan model 3D:** OrcaSlicer
-- **Pengujian frontend:** Vitest dan Testing Library
+1. Buat akun atau masuk ke website.
+2. Buka kalkulator cetak 3D, unggah file model, lalu pilih parameter yang sesuai.
+3. Tekan **Mulai slicing**. Selama proses, website menampilkan indikator pemrosesan; jika berhasil, ringkasan biaya, waktu, filamen, dan detail job akan ditampilkan. Jika gagal, pesan kesalahan ditampilkan agar pengguna dapat memperbaiki input atau mencoba lagi.
+4. Tinjau hasil dan tambahkan konfigurasi ke keranjang. Website memberi konfirmasi ketika berhasil.
+5. Untuk pertanyaan atau bantuan memilih konfigurasi, buka konsultasi, tulis pesan atau pilih contoh pertanyaan, lalu lanjutkan ke WhatsApp bila dibutuhkan.
+
+Tata letak responsif menggunakan breakpoint untuk layar ponsel dan desktop. Label, ringkasan konfigurasi, serta pesan status membantu pengguna memahami langkah dan hasil yang perlu ditinjau.
+
+## Arsitektur dan teknologi
+
+Frontend dan backend dikembangkan terpisah (*decoupled*) dan berkomunikasi melalui HTTP API. Frontend menggunakan Axios dengan URL dasar API dari konfigurasi aplikasi.
+
+| Lapisan | Teknologi dan tanggung jawab |
+| --- | --- |
+| Frontend | React 18, Vite, Tailwind CSS, komponen UI bersama, Three.js, dan Axios |
+| Backend | Node.js dan Express; endpoint REST menggunakan prefiks `/api/v1` |
+| Data | PostgreSQL untuk data aplikasi dan Firebase untuk autentikasi |
+| Slicing | OrcaSlicer untuk memproses model dan menghitung estimasi produksi |
+| AI dan Data Science | Diakses melalui backend; frontend tidak menghubungi layanan AI secara langsung |
+
+Backend menggunakan **Joi** untuk memvalidasi payload, termasuk permintaan chatbot, rekomendasi, dan slicing. Route AI meneruskan permintaan ke layanan AI/Data Science dan mengembalikan hasil melalui API. Jika layanan tidak dapat dijangkau, backend mengembalikan status `503`; kegagalan dari layanan diteruskan sebagai respons error yang dapat ditampilkan frontend.
+
+Endpoint utama meliputi `/api/v1/slice`, `/api/v1/ai/chat`, `/api/v1/ai/recommend/3d`, `/api/v1/ai/recommend/3d/trending`, dan `/api/v1/ai/recommend/server`. Endpoint yang memerlukan autentikasi menerima Bearer token.
+
+## Desain dan status kesiapan publik
+
+Antarmuka menggunakan palet kobalt dan amber, tipografi **Space Grotesk**, **IBM Plex Sans**, dan **IBM Plex Mono**, serta mendukung tema terang/gelap dan `prefers-reduced-motion`. Detail sistem desain tersedia di [`frontend/DESIGN.md`](frontend/DESIGN.md). Mockup/prototipe yang dibuat sebelum pengembangan dan persetujuan kontrak API lintas tim belum ditautkan di repository; tambahkan artefak atau catatan persetujuannya agar dapat diverifikasi.
+
+Repository ini dikelola di GitHub. **URL aplikasi publik belum tercantum di repository ini.** Agar pengguna dapat mengakses website melalui browser, termasuk ponsel, deploy frontend dan backend ke layanan hosting, konfigurasi database serta layanan AI, lalu tambahkan URL produksi di bagian ini setelah deployment berhasil.
 
 ## Struktur proyek
 
@@ -41,8 +66,8 @@ Widget **ARS Tech Assistant** membantu pelanggan menyampaikan kebutuhan, seperti
 .
 ├─ backend/                    # Express API
 │  ├─ src/config/               # PostgreSQL, skema, dan seed
-│  ├─ src/modules/              # Fitur API: auth, AI, slicing, pesanan,
-│  │                            # katalog, checkout, faktur, dan tiket
+│  ├─ src/modules/              # AI, auth, slicing, pesanan, katalog,
+│  │                            # checkout, faktur, dan tiket
 │  ├─ profiles/                 # Profil slicing OrcaSlicer
 │  └─ storage/                  # File job sementara (gitignored)
 ├─ frontend/                   # React + Vite SPA
@@ -61,7 +86,7 @@ Widget **ARS Tech Assistant** membantu pelanggan menyampaikan kebutuhan, seperti
 
 ## Menjalankan secara lokal
 
-Pastikan PostgreSQL, Firebase, OrcaSlicer, dan layanan AI tersedia sesuai kebutuhan fitur yang akan dijalankan. Dari direktori root, pasang dependency workspace:
+Prasyarat fitur: PostgreSQL, Firebase, OrcaSlicer, serta layanan AI yang dapat diakses backend. Dari direktori root, pasang dependency workspace:
 
 ```bash
 npm install
@@ -85,11 +110,10 @@ Frontend berjalan di `http://localhost:5173`. Backend menggunakan port `5000`; n
 
 ### Catatan operasional
 
-- Backend memerlukan PostgreSQL dan kredensial Firebase Admin yang valid. Skema, akun admin awal, dan katalog diinisialisasi saat server dimulai.
-- Endpoint API menggunakan prefiks `/api/v1`; endpoint yang dilindungi memerlukan Bearer token.
-- Fitur slicing memerlukan binary OrcaSlicer. Lokasi yang digunakan saat ini adalah `C:\Program Files\OrcaSlicer\orca-slicer.exe` pada Windows atau `orca-slicer` pada Linux.
-- Fitur chatbot memerlukan layanan AI yang sesuai dan dapat diakses melalui `AI_BASE_URL`.
-- File job dan file sementara di `backend/storage/` serta `backend/temp/` tidak boleh di-commit.
+- Skema database, akun admin awal, dan katalog diinisialisasi saat backend berjalan; pastikan PostgreSQL dan kredensial Firebase Admin valid.
+- Fitur slicing memerlukan binary OrcaSlicer. Lokasi saat ini adalah `C:\Program Files\OrcaSlicer\orca-slicer.exe` pada Windows atau `orca-slicer` pada Linux.
+- Fitur chatbot dan rekomendasi memerlukan layanan AI/Data Science yang dikonfigurasi melalui `AI_BASE_URL` (bawaan backend: `http://localhost:8000`).
+- Jangan commit file rahasia `.env` atau file sementara dari `backend/storage/` dan `backend/temp/`.
 
 ## Pemeriksaan
 
@@ -109,11 +133,7 @@ npm run build
 
 Suite frontend menggunakan Vitest dan Testing Library. Backend belum memiliki suite tes otomatis yang menyeluruh. Pemeriksaan `npm run lint` dan `npm run format:check` masih memiliki temuan pada sejumlah file lama; periksa hasil terbaru sebelum menjadikannya gate rilis.
 
-## Desain dan prinsip bisnis
-
-Antarmuka menggunakan palet kobalt dan amber, dengan **Space Grotesk** untuk display, **IBM Plex Sans** untuk teks, dan **IBM Plex Mono** untuk data. Detail token dan gerak tersedia di [`frontend/DESIGN.md`](frontend/DESIGN.md). Animasi mengikuti preferensi `prefers-reduced-motion`.
-
-Prinsip layanan yang dijaga dalam produk:
+## Prinsip layanan
 
 - Pelanggan menyediakan sendiri hardware server; ARS menyediakan jasa dan fabrikasi komponen sesuai layanan.
 - Fokus layanan server pada infrastruktur onsite, on-premise, dan bare-metal.
@@ -121,4 +141,4 @@ Prinsip layanan yang dijaga dalam produk:
 - Status pekerjaan menggunakan informasi dan telemetri digital; dashboard tidak menampilkan live camera.
 - Aplikasi aktif berada di `frontend/`; `html_archive/` hanya dipertahankan sebagai referensi.
 
-Informasi produk, batasan bisnis, dan kebutuhan fungsional lebih lengkap tersedia di [`docs/PRD.md`](docs/PRD.md).
+Kebutuhan produk dan batasan bisnis lebih lengkap tersedia di [`docs/PRD.md`](docs/PRD.md).
