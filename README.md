@@ -119,4 +119,4 @@ Antarmuka memakai satu sistem desain industri: palet kobalt/amber yang diturunka
 - Tanpa live camera: status diverifikasi via telemetri sensor digital.
 - Tanpa kode promo / diskon palsu.
 - Tipografi: `Space Grotesk` (display), `IBM Plex Sans` (body), `IBM Plex Mono` (data/telemetri). Tidak menggunakan Inter.
-- WhatsApp resmi: `https://wa.me/6281250887490`.
+
