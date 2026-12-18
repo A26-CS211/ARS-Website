@@ -58,9 +58,9 @@ Endpoint utama meliputi `/api/v1/slice`, `/api/v1/ai/chat`, `/api/v1/ai/recommen
 
 ## Desain dan status kesiapan publik
 
-Antarmuka menggunakan palet kobalt dan amber, tipografi **Space Grotesk**, **IBM Plex Sans**, dan **IBM Plex Mono**, serta mendukung tema terang/gelap dan `prefers-reduced-motion`. Detail sistem desain tersedia di [`frontend/DESIGN.md`](frontend/DESIGN.md). Mockup/prototipe yang dibuat sebelum pengembangan dan persetujuan kontrak API lintas tim belum ditautkan di repository; tambahkan artefak atau catatan persetujuannya agar dapat diverifikasi.
+Antarmuka menggunakan palet kobalt dan amber, tipografi **Space Grotesk**, **IBM Plex Sans**, dan **IBM Plex Mono**, serta mendukung tema terang/gelap dan `prefers-reduced-motion`. Detail sistem desain tersedia di [`frontend/DESIGN.md`](frontend/DESIGN.md). Mockup dan prototipe antarmuka (Stitch exports) tersedia di [`html_archive/_archive/stitch-exports`](html_archive/_archive/stitch-exports). Persetujuan kontrak API lintas tim masih perlu dicatat atau ditautkan bila diperlukan untuk verifikasi.
 
-Repository ini dikelola di GitHub. Website publik: **[https://andalanrapisejahtera.com/](https://andalanrapisejahtera.com/)**. Pastikan frontend dan backend, database, serta layanan AI tetap terkonfigurasi pada lingkungan produksi agar fitur lengkap dapat digunakan melalui browser desktop maupun ponsel.
+Repository ini dikelola dengan Git dan GitHub. Aplikasi di-deploy langsung pada **server milik UMKM (PT Andalan Rapi Sejahtera)** dan dapat diakses secara publik melalui **[https://andalanrapisejahtera.com/](https://andalanrapisejahtera.com/)**. Pastikan frontend, backend, database, serta layanan AI tetap terkonfigurasi pada lingkungan produksi agar seluruh fitur dapat digunakan melalui browser desktop maupun ponsel.
 
 ## Struktur proyek
 
